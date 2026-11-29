@@ -3,7 +3,8 @@
 **Anthem Madness by adjiebrotot**: anthem.adjiebrotots.com, a static GitHub Pages site (folder `docs/`) with free
 sheet music and MIDI of national anthems in full orchestral arrangements. The score is drawn in the reader's browser
 by Verovio and plays along with the orchestra MIDI in a SoundFont synth, the notes lighting up as they sound (like
-MuseScore).
+MuseScore). The Vocal button adds a synthesized voice (CHIMERA) singing the melody and its words, and a Voice staff
+with the words in the score.
 `/<country>/` is the full orchestra score, `/<country>/melody/` the lead sheet, `/<country>/<instrument>/` the parts.
 Every page is generated from an **adjiebrotot/anthem-orchestra** checkout by `build/`; never edit `docs/` pages by
 hand (rebuild instead). **At the end of every run, append new lessons to the log below.**
@@ -14,6 +15,8 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 |---|---|
 | `build/build.py` | the build: per arrangement, MusicXML per part, converted to compact MEI (`*.mei.xml`, the file the page draws), A4 page counts for the PDF buttons, the player's data (MIDI, its SoundFont files, tempo map, gain, each part's synth channel), per-part MIDI, one share image, the HTML pages; then `sitefiles.py`. `--no-render` keeps the share images |
 | `build/synth.mjs` + `build/package.json` | Node: splits the orchestra app's `Pawchestra.sf3` (adjiebrotot/orchestra `assets/soundfont/`) into `docs/assets/sf/<bank>/<program>.sf3` for the presets the MIDI files use (+ `index.json`), measures each orchestra MIDI's loudness as the synth plays it (`loudness.json`), bundles spessasynth_lib 4.4.5 + core 4.4.7 into `docs/assets/js/vendor/` |
+| `build/vocal.mjs` + `build/g2p.mjs` | the voice: per anthem `docs/<country>/<title>-vocal.json` (melody notes in beats, each with a CHIMERA syllable: onset, nucleus, coda in IPA; the voice, female or male an octave down, from the melody's range). g2p.mjs reads the lyrics: `LANGS` (slug -> language, per line where it changes), English and Russian through CHIMERA's dictionary / Cyrillic reader then shared over the score's syllables (`align()`), pinyin through CHIMERA with tone 1, the rest by spelling rules `L.<code>` ([regex, IPA], matched on the whole word, a match kept inside its syllable). build.py runs it once for all anthems (`build/.cache/vocal.json`); `--show <slug>|all` prints the readings |
+| `build/chimera.sh` + `build/chimera/` | builds CHIMERA (github.com/jamesondh/chimera-vocal-synth, MIT) at a pinned commit to `docs/assets/js/vendor/chimera/chimera.wasm` (rebuilt byte-identical with rustc 1.97; needs `rustup target add wasm32-unknown-unknown`); `build/chimera/cmudict.txt.gz` is its English dictionary (build only) |
 | `build/data.py` | reads one arrangement from anthem-orchestra (`work/<slug>/song.json`, `analysis.json`, `guide.json`, `lyrics-map.json`, `output/orchestra/<slug>.mid`, `work/youtube/anthems.py`, `DESCRIPTIONS.md`); staff abbreviations |
 | `build/engrave.py` | song.json notes to MusicXML: quantising (32nd and triplet grids), voices, ties, triplets, beams, rolls, let-ring, keys, dynamics, tempo and rehearsal marks |
 | `build/instruments.py` | which instrument page a part goes on, its clef and transposition, the percussion key map |
@@ -24,7 +27,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, no PDF or WebP |
 | `build/add.py` | one command to add or update anthems: preflight (anthem-orchestra files, RIGHTS, FLAGS + file, LANG_OF/WORDS), `check.py notes --only`, `build.py --only` (+ `synth.mjs` on a new MIDI), `check.py site` |
 | `build/manifest.json` | what is on the site (one row per anthem); partial builds merge into it |
-| `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, search, ads), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, PDF), `js/vendor/` (spessasynth), `sf/` (SoundFont per preset), the logo |
+| `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, search, ads), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, PDF), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (CHIMERA's AudioWorklet), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
 
 ## Commands
 
@@ -34,6 +37,8 @@ PY=~/.anthem-venv/bin/python
 $PY build/check.py notes                         # every note of every arrangement (about 10 min, must say 0 mismatches)
 (cd build && npm install)                        # once: spessasynth + esbuild, pinned (Node 24)
 node build/synth.mjs --soundfont ../adjiebrotot/orchestra/assets/soundfont/Pawchestra.sf3   # new MIDI or SoundFont (about 3 s per new MIDI)
+bash build/chimera.sh                            # only to update the voice engine (Rust + wasm32 target, 30 s)
+node build/vocal.mjs build/.cache/vocal.json --show <slug>   # after a build: how the voice reads an anthem's words
 $PY build/build.py --orchestra ../anthem-orchestra            # all anthems (about 8 min); --only <slug> ... for some
 $PY build/sitefiles.py                           # home, sitemap ... again (build.py runs it)
 $PY build/check.py site                          # must say "site ok"
@@ -51,6 +56,20 @@ class `playing`, a band behind the notes follows them (it covers the measure whi
 with the music, a click on a note plays from there, speed 0.5 to 1.25. Instrument pages highlight their part and
 offer the full orchestra, the part alone or the orchestra without it (channel mute; a part's channel is port * 16 +
 channel, spessasynth's multi-port numbering).
+
+**Vocal** (the `Vocal` button, off by default, remembered as `am-vocal`). score.js imports `vocal.js`, which
+loads CHIMERA (1.2 MB wasm, 425 KB gzipped) twice: on the main thread it plans each phrase (`planSong`: the
+`-vocal.json` syllables on their notes, seconds from the tempo map and the speed), in `voice-worklet.js` on the
+orchestra's AudioContext it sings them. A phrase is a run of notes without a rest (a run over 24 notes is cut at a
+line end or a long note, which gives up 0.15 s for a breath: the engine takes 4,000 gestures a call). Sync: score.js
+sends the voice an `anchor` (music time, speed) in the same task as the sequencer's play, jump or speed change, and
+the worklet takes its own `currentTime` for it, so both start on the same render quantum; phrases are sent 8 s
+ahead with their music time. score.js keeps its own clock of the music for this (`vpos`): spessasynth's main-thread
+`currentTime` is stale right after a jump and only corrected when 50 ms off. The orchestra steps back 2 dB while
+the voice sings (CHIMERA is about -12 LUFS raw; the voice gain -5 dB). With Vocal on, `withVoice()` merges the
+melody page's MEI (multi-measure rests written out, ids `v-`, its key changes kept for a transposing part) into the
+page's as a Voice staff on top, so the words show and light up; the melody page is its own lead sheet. PDFs print
+the page's own MEI (no Voice staff). EU and Spain have no words: the voice sings their tune on "ah" and "lo".
 
 **PDFs are not stored.** A PDF button (`data-pdf`, `data-src`, `data-full`, `data-print`, `data-footer`) draws the
 score again with Verovio at A4 (`print_options()` in build.py = `printOptions()` in score.js, plus the button's
@@ -90,6 +109,18 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 ## Lessons Learned log
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
+
+- 2026-11-29: Vocal: CHIMERA (Rust physical voice model, MIT) sings every anthem in the browser. Its own lyric
+  front ends re-syllabify words (and English pads with "~" melismas), so read whole words and share the phonemes
+  over the score's syllables yourself; toneless pinyin reads as English unless a tone number is added. Most
+  anthems' words are romanised, so ~35 spelling-rule tables (g2p.mjs) cover them; review with `--show all`: watch
+  vowels split by a consonant on one note (two syllables the lyrics put on one note), the German vocalised r, French
+  silent endings, doubled letters. Sync: never anchor the voice on spessasynth's main-thread `currentTime` (stale
+  for a few frames after a seek, then only fixed when 50 ms off; the voice was 90-160 ms late): anchor both
+  worklets in the same task (voice 12-39 ms early vs the sequencer, measured with a forced-sync reference).
+  `withVoice()` was checked on all 1,148 score files: the Voice staff's timemap onsets equal the melody page's.
+  Test audio headless with an AnalyserNode on the voice's AudioWorkletNode (wrap the constructor in an init script)
+  and a wrapper module around spessasynth.js to reach the Sequencer.
 
 - 2026-11-24: Six anthems added (Indonesia, Russia, Myanmar, South Sudan, Iraq, Israel; 59 in all, 1,024 pages):
   `build.py --only` for a NEW country failed copying its MIDI (no `docs/<country>/` yet): build_one now makes the

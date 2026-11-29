@@ -68,6 +68,7 @@ class Arrangement:
     keys: dict = field(default_factory=dict)       # key changes: division -> (fifths, mode)
     guide: list = field(default_factory=list)      # (start, end, pitch)
     lyrics: dict = field(default_factory=dict)     # guide note index -> lyric dict
+    sung: list = field(default_factory=list)       # every lyric syllable: text, word_end, line, line_end, notes (guide indexes)
     export_mid: Path | None = None
     chorus_mid: Path | None = None
     srt: Path | None = None
@@ -195,6 +196,10 @@ def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
                 first = pos.get(s['notes'][0])
                 if first is not None:
                     arr.lyrics[first] = dict(text=s['text'], syllabic=syl, extend=len(s['notes']) > 1)
+                notes = [pos[i] for i in s['notes'] if i in pos]
+                if notes:     # the voice (build/vocal.mjs): the syllable on its first note, held over the rest
+                    arr.sung.append(dict(text=s['text'], word_end=bool(s['word_end']), line=line['n'],
+                                         line_end=si == len(sylls) - 1, notes=notes))
     return arr
 
 

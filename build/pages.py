@@ -309,7 +309,10 @@ ICO_PAUSE = ('<svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><pat
 def player(c: Ctx, what: str, part: bool = False) -> str:
     """The orchestra MIDI played by a SoundFont synth in the browser, synced to the score (score.js)."""
     b = c.b
-    data = b.player
+    data = dict(b.player)
+    if data.get('vocal'):     # the voice (Vocal): score.js loads these the first time it is turned on
+        data.update(vocalJs=v('/assets/js/vocal.js'), vocalWorklet=v('/assets/js/voice-worklet.js'),
+                    vocalWasm=v('/assets/js/vendor/chimera/chimera.wasm'))
     js = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
     mix = ('<select class="pl-mix" aria-label="What the orchestra plays"><option value="all" selected>Full orchestra</option>'
            '<option value="solo">This part alone</option><option value="minus">Without this part</option></select>') if part else ''
@@ -324,6 +327,7 @@ def player(c: Ctx, what: str, part: bool = False) -> str:
     {mix}<select class="pl-speed" aria-label="Speed">{speeds}</select>
     <button type="button" class="pl-follow" aria-pressed="true" title="Scroll with the music">Follow</button>
     <button type="button" class="pl-repeat" aria-pressed="true" title="Play again from the start when the music ends">Repeat</button>
+    <button type="button" class="pl-vocal" aria-pressed="false" title="A voice sings the melody and its words, shown under the notes">Vocal</button>
     <button type="button" class="pl-zoom" data-zoom="-" aria-label="Smaller notes">−</button>
     <button type="button" class="pl-zoom" data-zoom="+" aria-label="Larger notes">+</button>
   </div>
@@ -546,6 +550,18 @@ def inspiration(c: Ctx) -> str:
     return e(first) + '.' if first else ''
 
 
+def vocal_answer(c: Ctx) -> str:
+    words = c.arr.sung
+    lang = c.m.get('language', '')
+    sung = (f'the melody and its words ({e(lang)}), and the score shows the words under the notes'
+            if words else 'the melody on a vowel, as the anthem has no words')
+    return (f'A synthesized voice, made in your browser as it plays: <a href="https://github.com/jamesondh/chimera-vocal-synth" '
+            f'rel="noopener">CHIMERA</a> by Jameson Hodge (MIT licence), a physical model of the human voice (lungs, '
+            f'vocal folds, mouth and nose). Turn on Vocal in the player and it sings {sung}, in time with the orchestra '
+            f'at any speed. The words are read from their spelling, so the voice is a guide to the tune and the '
+            f'syllables, not a native singer.')
+
+
 def common_faq(c: Ctx, what: str) -> list[tuple[str, str]]:
     m = c.m
     qa = [(f'Can I use this arrangement of {c.title}, and how do I credit it?', licence_answer(c), 'credit'),
@@ -554,6 +570,7 @@ def common_faq(c: Ctx, what: str) -> list[tuple[str, str]]:
            + f'. It was adopted {e(m["adopted"])}.')]
     if inspiration(c):
         qa.append(('What inspired the orchestration?', inspiration(c)))
+    qa.append(('Who is singing when I turn on Vocal?', vocal_answer(c), 'vocal'))
     qa.append(('What key and tempo is it in?',
                f'This arrangement is in {e(c.key_meter)}' + (f' and starts at about {c.bpm} beats per minute' if c.bpm else '')
                + (f'; it lasts {e(c.length)}.' if c.length else '.')))

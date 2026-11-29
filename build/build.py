@@ -260,7 +260,14 @@ def presets(mid: Path) -> list[str]:
     return sorted(set(files))
 
 
-def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list) -> Built:
+def vocal_job(arr: Arrangement, out: Path) -> dict:
+    """What build/vocal.mjs needs to write an anthem's voice: the melody (guide) notes in beats and the lyric
+    syllables on them (an anthem without words is sung on a vowel)."""
+    from engrave import DIV
+    return dict(slug=arr.slug, out=str(out), notes=[[s / DIV, e / DIV, p] for s, e, p in arr.guide], sung=arr.sung)
+
+
+def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, vocal_jobs: list) -> Built:
     arr = load(orch, slug, anthems, descs)
     m = arr.meta
     country = country_slug(m['country'])
@@ -306,11 +313,15 @@ def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list) -> 
     b.player = dict(midi=b.orchestra_mid, sf=presets(arr.export_mid), tempo=tempo_map(arr.export_mid),
                     length=round(mido.MidiFile(arr.export_mid).length, 2),
                     gain=gain_db(b.orchestra_mid, out / f'{title_slug}-orchestra.mid'))
+    # the voice that sings the melody (build/vocal.mjs writes the file, score.js sings it with CHIMERA)
+    b.player['vocal'] = f'/{country}/{title_slug}-vocal.json'
+    vocal_jobs.append(vocal_job(arr, out / f'{title_slug}-vocal.json'))
 
     # melody (lead sheet with the words), /<country>/melody/
     xml = build_score(parts=[guide_spec(arr)], dynamics={}, multirest=True, header_part_name='Melody', **common)
     b.melody = score('melody', 'Melody', 'Melody', xml, out / 'melody', f'/{country}/melody/')
     b.melody.mid = b.melody_mid
+    b.player['voice'] = b.melody.src      # the melody and its words: the Voice staff score.js adds with the voice on
 
     # parts by instrument page, in score order
     groups: dict[str, InstPage] = {}
@@ -374,6 +385,16 @@ def finish_jobs(jobs: list, render: bool = True):
         Path(job['png']).unlink()
 
 
+def finish_vocal(jobs: list):
+    """build/vocal.mjs: the lyrics read into sung syllables (CHIMERA's phonemes), one -vocal.json per anthem."""
+    if not jobs:
+        return
+    CACHE.mkdir(exist_ok=True)
+    jf = CACHE / 'vocal.json'
+    jf.write_text(json.dumps(jobs, ensure_ascii=False))
+    subprocess.run(['node', str(HERE / 'vocal.mjs'), str(jf)], check=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--orchestra', default=str(ROOT.parent / 'anthem-orchestra'))
@@ -389,10 +410,12 @@ def main():
     import pages
     built = []
     jobs: list = []
+    vocal_jobs: list = []
     for slug in slugs:
         print('building', slug, flush=True)
-        built.append(build_one(orch, slug, anthems, descs, jobs))
+        built.append(build_one(orch, slug, anthems, descs, jobs, vocal_jobs))
     finish_jobs(jobs, render=not a.no_render)
+    finish_vocal(vocal_jobs)
     all_built = pages.registry(built, anthems, orch, slugs_all=[s for s in anthems if s not in SKIP])
     pages.write_all(built, all_built)
     import sitefiles  # home, 404, sitemap, robots, llms.txt, ads.txt, CNAME
