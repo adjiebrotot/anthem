@@ -57,7 +57,10 @@ def preflight(orch: Path, slugs: list[str]) -> list[str]:
             problems.append(f'{s}: no DESCRIPTIONS.md overview row "| [{plain}](..."')
         if not (orch / 'work' / s / 'lyrics-map.json').exists():
             notes.append(f'{s}: no lyrics-map.json (the melody page will have no words; the voice sings on "ah")')
-        elif f"'{s}':" not in (BUILD / 'g2p.mjs').read_text():
+        elif not (BUILD / 'ipa' / f'{s}.tsv').exists():
+            notes.append(f'{s}: no build/ipa/{s}.tsv: run python3 build/wiki_ipa.py --only {s} (the voice reads the '
+                         f'words by spelling rules without it)')
+        if (orch / 'work' / s / 'lyrics-map.json').exists() and f"'{s}':" not in (BUILD / 'g2p.mjs').read_text():
             problems.append(f'{s}: add the language of its words to LANGS in build/g2p.mjs (the voice reads them; '
                             f'a new language needs a spelling-rules table L.<code> there)')
         if s not in RIGHTS:

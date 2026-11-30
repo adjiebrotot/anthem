@@ -16,6 +16,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/build.py` | the build: per arrangement, MusicXML per part, converted to compact MEI (`*.mei.xml`, the file the page draws), A4 page counts for the PDF buttons, the player's data (MIDI, its SoundFont files, tempo map, gain, each part's synth channel), per-part MIDI, one share image, the HTML pages; then `sitefiles.py`. `--no-render` keeps the share images |
 | `build/synth.mjs` + `build/package.json` | Node: splits the orchestra app's `Pawchestra.sf3` (adjiebrotot/orchestra `assets/soundfont/`) into `docs/assets/sf/<bank>/<program>.sf3` for the presets the MIDI files use (+ `index.json`), measures each orchestra MIDI's loudness as the synth plays it (`loudness.json`), bundles spessasynth_lib 4.4.5 + core 4.4.7 into `docs/assets/js/vendor/` |
 | `build/vocal.mjs` + `build/g2p.mjs` | the voice: per anthem `docs/<country>/<title>-vocal.json` (melody notes in beats, each with a CHIMERA syllable: onset, nucleus, coda in IPA; the voice, female or male an octave down, from the melody's range). g2p.mjs reads the lyrics: `LANGS` (slug -> language, per line where it changes), English and Russian through CHIMERA's dictionary / Cyrillic reader then shared over the score's syllables (`align()`), pinyin through CHIMERA with tone 1, the rest by spelling rules `L.<code>` ([regex, IPA], matched on the whole word, a match kept inside its syllable). build.py runs it once for all anthems (`build/.cache/vocal.json`); `--show <slug>|all` prints the readings |
+| `build/wiki_ipa.py` + `build/ipa/` | the sung words in IPA copied from Wikipedia: per anthem `build/ipa/<slug>.tsv` (score line, tab, IPA as written; source article and CC BY-SA in the first line). It matches each lyric line to the article's lyrics-table columns (parallel `<poem>` blocks: text, romanisation, IPA) by letters, else to the IPA read as Latin letters. g2p.mjs reads these lines before its rules: `ipaSyllables()` (the transcription's dots and liaisons are the syllable breaks) and `readIpaLine()` (a dynamic programme gives each note one IPA syllable, two for an elision, or none: that note is read by its spelling; consonants between notes split where they match the notes' letters). Not for China/Taiwan (pinyin) or India (the article is Bengali). 41 anthems, 579 of 889 sung lines |
 | `build/chimera.sh` + `build/chimera/` | builds CHIMERA (github.com/jamesondh/chimera-vocal-synth, MIT) at a pinned commit to `docs/assets/js/vendor/chimera/chimera.wasm` (rebuilt byte-identical with rustc 1.97; needs `rustup target add wasm32-unknown-unknown`); `build/chimera/cmudict.txt.gz` is its English dictionary (build only) |
 | `build/data.py` | reads one arrangement from anthem-orchestra (`work/<slug>/song.json`, `analysis.json`, `guide.json`, `lyrics-map.json`, `output/orchestra/<slug>.mid`, `work/youtube/anthems.py`, `DESCRIPTIONS.md`); staff abbreviations |
 | `build/engrave.py` | song.json notes to MusicXML: quantising (32nd and triplet grids), voices, ties, triplets, beams, rolls, let-ring, keys, dynamics, tempo and rehearsal marks |
@@ -59,14 +60,16 @@ channel, spessasynth's multi-port numbering).
 
 **Vocal** (the `Vocal` button, off by default, remembered as `am-vocal`). score.js imports `vocal.js`, which
 loads CHIMERA (1.2 MB wasm, 425 KB gzipped) twice: on the main thread it plans each phrase (`planSong`: the
-`-vocal.json` syllables on their notes, seconds from the tempo map and the speed), in `voice-worklet.js` on the
+`-vocal.json` syllables on their notes, seconds from the tempo map and the speed; pronounced from Wikipedia's IPA where
+`build/ipa/` has the line, else from the spelling), in `voice-worklet.js` on the
 orchestra's AudioContext it sings them. A phrase is a run of notes without a rest (a run over 24 notes is cut at a
 line end or a long note, which gives up 0.15 s for a breath: the engine takes 4,000 gestures a call). Sync: score.js
 sends the voice an `anchor` (music time, speed) in the same task as the sequencer's play, jump or speed change, and
 the worklet takes its own `currentTime` for it, so both start on the same render quantum; phrases are sent 8 s
 ahead with their music time. score.js keeps its own clock of the music for this (`vpos`): spessasynth's main-thread
-`currentTime` is stale right after a jump and only corrected when 50 ms off. The orchestra steps back 2 dB while
-the voice sings (CHIMERA is about -12 LUFS raw; the voice gain -5 dB). With Vocal on, `withVoice()` merges the
+`currentTime` is stale right after a jump and only corrected when 50 ms off. Level: CHIMERA is about -12 LUFS raw,
+the voice gain -10 dB (about -22 LUFS, under the orchestra's -16); the slider beside Vocal (`.pl-vvol`, stored as
+`am-vocal-vol`, 0.5 = that level) scales it by (2v)^2: +12 dB at the top, silent at 0. With Vocal on, `withVoice()` merges the
 melody page's MEI (multi-measure rests written out, ids `v-`, its key changes kept for a transposing part) into the
 page's as a Voice staff on top, so the words show and light up; the melody page is its own lead sheet. PDFs print
 the page's own MEI (no Voice staff). EU and Spain have no words: the voice sings their tune on "ah" and "lo".
@@ -109,6 +112,21 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 ## Lessons Learned log
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
+
+- 2026-11-30: The voice pronounces from Wikipedia's sung IPA (user's call: copy what exists, keep rules only for
+  regular spellings): `build/wiki_ipa.py` -> `build/ipa/<slug>.tsv`, 41 anthems, 579 of 889 lines. Wikimedia answers
+  429 to quick requests: fetch slowly with backoff and cache (`build/.cache/wiki`). Wikitext traps: `{{!}}` is a
+  literal pipe inside the IPA (protect it before splitting template arguments), `{{efn|...}}` nests templates (remove
+  with brace counting), `{{music repeat|...}}` wraps lines; columns are only parallel once those are handled. Many
+  tables have no romanisation column (Khmer, Burmese, Korean, Arabic): match the romanised lyric to the IPA read as
+  Latin letters. Splitting IPA over the notes: dots and liaisons (‿) are the syllable breaks; adjacent vowels are one
+  nucleus in a dotted transcription but only a falling diphthong in an undotted one (Maori "a.tu.a"), and always one
+  in one-syllable-word languages (Vietnamese is undotted); a "non-syllabic" ɐ̯ after a consonant is a syllable
+  (German "ˈbʁyːdɐ̯lɪç"); NFD splits ç into c + cedilla; plain p t k in IPA are unaspirated. Word-count alignment broke
+  on liaisons that join words ("du‿i.pi.ɾɐ̃.ɡɐ‿az"): a dynamic programme over notes (1 syllable, 2 merged, or none
+  = read by spelling) scored by letters fixed it, plus a letter-guided consonant split between notes. A gate drops
+  IPA whose syllable count cannot fit the line (wrong matches: South Africa's English/Afrikaans lines). The voice was
+  too loud (user): -10 dB default (about -22 LUFS) and a volume slider; the orchestra no longer steps back.
 
 - 2026-11-29: Vocal: CHIMERA (Rust physical voice model, MIT) sings every anthem in the browser. Its own lyric
   front ends re-syllabify words (and English pads with "~" melismas), so read whole words and share the phonemes

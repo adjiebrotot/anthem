@@ -12,7 +12,7 @@
 
 var PRE = 0.4;          // a phrase's plan starts this long (s) before its first beat: room for its first consonants
 var AHEAD = 8;          // phrases are sent this far (s) ahead of the music
-var VOICE_DB = -5;      // CHIMERA sings at about -12 LUFS: this puts it at about -17, just over the orchestra (score.js)
+var VOICE_DB = -10;     // CHIMERA sings at about -12 LUFS: this puts it at about -22, under the orchestra's -16
 var VIBRATO = 30;       // cents on held vowels
 
 /* ------------------------------------------------------------------ the singer */
@@ -48,7 +48,9 @@ export async function createVoice(o) {
     };
   });
   var gain = ctx.createGain();
-  gain.gain.value = Math.pow(10, VOICE_DB / 20);
+  // the reader's voice volume v (0 to 1, the slider; 0.5 is VOICE_DB): (2v)^2 times, so +12 dB at the top, silent at 0
+  function level(v) { return Math.pow(10, VOICE_DB / 20) * Math.pow(2 * Math.max(0, Math.min(1, v)), 2); }
+  gain.gain.value = level(o.volume === undefined ? 0.5 : o.volume);
   node.connect(gain);
   gain.connect(o.out);
   var notes = data.notes || [];
@@ -140,6 +142,8 @@ export async function createVoice(o) {
       clearInterval(timer); timer = 0;
       node.port.postMessage({ type: 'stop' });
     },
+    /** the voice volume, 0 to 1 (0.5: the default level) */
+    setVolume: function (v) { gain.gain.setTargetAtTime(level(v), ctx.currentTime, 0.03); },
     get rate() { return run ? run.rate : 1; }
   };
 }
