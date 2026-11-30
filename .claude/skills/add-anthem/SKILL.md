@@ -44,6 +44,7 @@ $PY build/add.py <slug> [<slug> ...] --preflight
 | `build/rights.py` `RIGHTS` | `'<slug>': (PD or CR, holder or None, year of the tune)` | PD (composer dead 70+ years, or an official symbol outside copyright) makes the arrangement CC BY-SA 4.0; CR asks only for credit (CC BY 4.0). Unsure: CR. Add `COMPOSER` / `LYRICIST` rows when anthems.py's music/words text does not read as a name ("students of ...", "written collectively": `''`) |
 | `build/pages.py` `FLAGS` | `'<country slug>': '<iso code>'` + `docs/assets/img/flags/<code>.svg` | `npm pack flag-icons@7.5.0`, copy `package/flags/4x3/<code>.svg` (Wikimedia answers 429). Never an emoji flag |
 | `build/i18n.py` `LANG_OF` (+ `WORDS`) | `'<slug>': '<lang>'` | Local-language search words for the titles and descriptions (GEO/SEO: "ноты скрипка Гимн России"). A new language needs a `WORDS` table: sheet, full score, orchestra, melody, the word order people search in, and the 18 instruments. English pieces need no row |
+| `build/g2p.mjs` `LANGS` (+ `L.<code>`) | `'<slug>': '<code>'` or `[[line, code], ...]` | How the voice (Vocal) reads the words: `en` and `ru` go through CHIMERA's dictionary and Cyrillic reader, `zh` its pinyin; the rest through spelling rules `L.<code>` (a new language, or a new romanisation, needs a table: ordered `[regex, IPA]`). Check the reading with `node build/vocal.mjs build/.cache/vocal.json --show <slug>` after a build: one syllable per note, no "letters no rule reads" |
 
 ## 3. Build, check, publish
 

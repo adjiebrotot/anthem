@@ -119,6 +119,7 @@ def check_site():
         errs.append(f'sitemap has {len(locs)} urls, site has {n_pages} pages')
     # the score files each page draws (and each PDF button prints), the MIDI and SoundFont files the players play
     buttons, players = 0, 0
+    vocal_seen: dict = {}
     for p in pages:
         h = p.read_text()
         for src in set(re.findall(r'data-src="([^"]+)"', h)):
@@ -142,6 +143,16 @@ def check_site():
                     errs.append(f'{p.relative_to(DOCS)}: player without SoundFont files')
                 if not d.get('tempo') or d['tempo'][0][:2] != [0, 0]:
                     errs.append(f'{p.relative_to(DOCS)}: tempo map does not start at beat 0')
+                # the voice (Vocal): its notes and words, the melody it adds to the score, its engine and scripts
+                vf = [d.get(k, '') for k in ('vocal', 'voice', 'vocalJs', 'vocalWorklet', 'vocalWasm')]
+                for f in vf:
+                    if not f or not (DOCS / f.split('?')[0].lstrip('/')).exists():
+                        errs.append(f'{p.relative_to(DOCS)}: voice file missing: {f!r}')
+                if vf[0] and (DOCS / vf[0].lstrip('/')).exists():
+                    if vf[0] not in vocal_seen:
+                        vocal_seen[vf[0]] = json.loads((DOCS / vf[0].lstrip('/')).read_text())
+                    if not vocal_seen[vf[0]].get('notes'):
+                        errs.append(f'{p.relative_to(DOCS)}: the voice has no notes to sing ({vf[0]})')
     import pages as pg  # every anthem's country has a flag file
     for v in json.loads((HERE / 'manifest.json').read_text()).values():
         code = pg.FLAGS.get(v['country_slug'])

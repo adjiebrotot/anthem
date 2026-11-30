@@ -4,6 +4,8 @@
    MEI file, laid out for the width of the screen. The player plays the orchestra MIDI in a SoundFont synth and lights
    up the notes it is playing: Verovio's timemap gives every note's start and end in beats, and the MIDI's tempo map
    (in the page, #amPlayer) turns the player's time into beats. Click a note to play from there.
+   Vocal: a voice sings the melody and its words with the orchestra (CHIMERA, vocal.js), and the score gets a Voice
+   staff with the words (the melody page has them already).
    PDF: the score again at A4 (the options build.py counts the pages with), the watermark behind the notes and a
    footer, through the browser's print dialog ("Save as PDF"). Nothing is stored as PDF. */
 (function () {
@@ -71,6 +73,11 @@
   var zoomKey = 'am-zoom-' + (full ? 'full' : 'part');
   var zoom = parseFloat(store(zoomKey)) || 1;
   var cursor = el('div', 'score-cursor'), curSystem = null, follow = store('am-follow') !== '0', repeat = store('am-repeat') !== '0', namesW = 0, showCursor = false;
+  var vocalOn = !!(data && data.vocal) && store('am-vocal') === '1', voice = null, voiceLoading = null, vocalMod = null;
+  function vocalModule() {   // vocal.js: the voice and the Voice staff (loaded the first time Vocal is on)
+    if (!vocalMod) vocalMod = import(data.vocalJs).catch(function (e) { vocalMod = null; throw e; });
+    return vocalMod;
+  }
 
   // on screen the score is one continuous line of music that scrolls sideways (the page already has the title)
   function screenOptions(w) {
@@ -137,12 +144,21 @@
     edge();
   }
 
+  // the page's MEI, or with the voice on, the same with the Voice staff and its words (not on the melody page: it is that)
+  function scoreText(src) {
+    if (!vocalOn || !data.voice || src === data.voice) return fetchText(src);
+    return Promise.all([fetchText(src), fetchText(data.voice), vocalModule()]).then(function (r) {
+      return r[2].withVoice(r[0], r[1], true);
+    }, function () { return fetchText(src); });
+  }
+  var loadToken = 0;
   function load(src) {
     loadedSrc = src;
+    var token = ++loadToken;
     view.setAttribute('aria-busy', 'true');
     if (!tk) status('Loading the score…', true);
-    return Promise.all([verovioReady(), fetchText(src)]).then(function (r) {
-      if (src !== loadedSrc) return;
+    return Promise.all([verovioReady(), scoreText(src)]).then(function (r) {
+      if (src !== loadedSrc || token !== loadToken) return;
       if (!tk) tk = new window.verovio.toolkit();
       tk.setOptions(screenOptions(view.clientWidth || 800));
       if (!tk.loadData(r[1])) throw new Error('the score could not be read');
@@ -153,7 +169,7 @@
       draw();
       seekTo(lastBeat, true);
     }).catch(function (e) {
-      if (src !== loadedSrc) return;
+      if (src !== loadedSrc || token !== loadToken) return;
       status('The score could not be drawn here (' + e.message + '). The MIDI downloads still work.', false);
     });
   }
@@ -262,7 +278,13 @@
      the app's SoundFont (Pawchestra: VSCO 2 CE and VCSL over GeneralUser GS), one file per instrument
      (build/synth.mjs): the page loads only the instruments its MIDI plays, on the first press of play. */
   var VENDOR = '/assets/js/vendor/';
-  var seq = null, synthRef = null, ctx = null, loading = null, raf = 0, wantPlay = false, pendingSec = 0, rate = 1;
+  var seq = null, synthRef = null, ctx = null, loading = null, raf = 0, wantPlay = false, pendingSec = 0, rate = 1, master = null, orch = null;
+  // the orchestra steps back 2 dB while the voice sings (it is at -16 LUFS, the voice at about -17: vocal.js)
+  function balance() {
+    if (!orch) return;
+    var g = Math.pow(10, ((data.gain || 0) - (vocalOn ? 2 : 0)) / 20);
+    orch.gain.setTargetAtTime(g, ctx.currentTime, 0.05);
+  }
   var mix = 'all', partChannel = view && view.hasAttribute('data-channel') ? +view.getAttribute('data-channel') : -1;
   // instrument pages: the full orchestra, the part alone, or the orchestra without it (to play along)
   function applyMix() {
@@ -279,6 +301,16 @@
   var total = data ? data.length || 0 : 0;
   function playing() { return !!(seq && !seq.paused); }
   function now() { return seq ? seq.currentHighResolutionTime : pendingSec; }
+  /* where the music is, for the voice: the sequencer plays in its worklet from the moment our play, jump or speed
+     change reaches it, and its main-thread clock catches up later (after a jump, or when off by over 50 ms). So the
+     voice follows a clock of its own, anchored at those moments (vpos), and only falls back on the sequencer's when
+     the two are far apart (a throttled tab). */
+  var vpos = null;
+  function vNow() { return vpos && ctx ? vpos.sec + (ctx.currentTime - vpos.at) * vpos.rate : pendingSec; }
+  function anchor(sec) {
+    vpos = ctx ? { sec: sec, at: ctx.currentTime, rate: rate } : null;
+    if (voice && vocalOn) voice.play(sec, rate);
+  }
   function fetchBuf(url) {
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ': ' + r.status); return r.arrayBuffer(); });
   }
@@ -305,6 +337,8 @@
       limiter.threshold.value = -2; limiter.knee.value = 0; limiter.ratio.value = 20;
       limiter.attack.value = 0.002; limiter.release.value = 0.15;
       synth.connect(gain); gain.connect(limiter); limiter.connect(ctx.destination);
+      master = limiter; orch = gain;
+      balance();
       // spessasynth reports a new channel's default settings before the channel itself (the orchestra MIDIs open a
       // second port, channels 17 to 32): skip those reports, the channel starts with the defaults anyway
       var receive = synth.receiveEventCallback;
@@ -345,6 +379,7 @@
     return loading;
   }
   function ended() {
+    if (voice) voice.stop();
     if (repeat && seq) {    // play again from the top (the Repeat button turns this off)
       clearAll(); lastBeat = 0; pendingSec = 0; curSystem = null;
       setTimeout(function () { if (!seq) return; seq.currentTime = 0; start(); }, 50);
@@ -368,6 +403,10 @@
       var t = now();
       seekTo(secToBeat(t));
       ui(t);
+      if (voice && vocalOn && playing() && vpos) {
+        if (Math.abs(vNow() - seq.currentTime) > 0.35 && ctx.currentTime - vpos.at > 2) anchor(seq.currentTime);
+        voice.tick();
+      }
       if (playing()) raf = requestAnimationFrame(tick);
       else setBtn(false);
     })();
@@ -376,6 +415,7 @@
     sec = Math.max(0, Math.min(sec, (total || 1e9) - 0.05));
     pendingSec = sec;
     if (seq) seq.currentTime = sec;
+    if (playing()) anchor(sec);
     curSystem = null;
     showCursor = true;
     seekTo(secToBeat(sec), !playing());
@@ -384,11 +424,38 @@
   function start() {
     if (ctx && ctx.state !== 'running') ctx.resume();
     seq.play();
+    anchor(pendingSec);
     setBtn(true);
     loop();
+    if (vocalOn) sing();
+  }
+  /* the voice (vocal.js, CHIMERA): loaded on the first play with Vocal on, then it sings from where the music is */
+  function ensureVoice() {
+    if (voiceLoading) return voiceLoading;
+    var said = false;
+    if (!voice) { say('Loading the voice…'); said = true; }
+    voiceLoading = vocalModule().then(function (m) {
+      return m.createVoice({ ctx: ctx, out: master, wasm: data.vocalWasm, worklet: data.vocalWorklet, data: data.vocal,
+        secToBeat: secToBeat, beatToSec: beatToSec });
+    }).then(function (v) { voice = v; if (said) say(''); return v; }, function (e) {
+      voiceLoading = null;
+      say('The voice could not sing here (' + e.message + ')');
+      setTimeout(function () { say(''); }, 4000);
+      throw e;
+    });
+    return voiceLoading;
+  }
+  function sing() {
+    if (!ctx || !master) return;
+    ensureVoice().then(function (v) { if (vocalOn && playing() && vpos) v.play(vNow(), rate); }, function () {});
   }
   function toggle() {
-    if (playing()) { seq.pause(); setBtn(false); pendingSec = seq.currentTime; return; }
+    if (playing()) {
+      var at = vpos ? vNow() : seq.currentTime;
+      seq.pause(); setBtn(false); pendingSec = at; vpos = null;
+      if (voice) voice.stop();
+      return;
+    }
     try { if (window.gtag && !toggle.sent) { toggle.sent = 1; window.gtag('event', 'play_score', { page_path: location.pathname }); } } catch (e) {}
     if (seq) { start(); return; }
     wantPlay = true;
@@ -403,7 +470,12 @@
     btn.addEventListener('click', function () { if (loading && !seq) { wantPlay = !wantPlay; setBtn(wantPlay); return; } toggle(); });
     seek.addEventListener('input', function () { jump(seek.value / 1000 * total); });
     var sp = bar.querySelector('.pl-speed');
-    if (sp) sp.addEventListener('change', function () { rate = parseFloat(sp.value) || 1; if (seq) seq.playbackRate = rate; });
+    if (sp) sp.addEventListener('change', function () {
+      rate = parseFloat(sp.value) || 1;
+      var at = vNow();
+      if (seq) seq.playbackRate = rate;
+      if (playing()) anchor(at);
+    });
     var mx = bar.querySelector('.pl-mix');
     if (mx) mx.addEventListener('change', function () { mix = mx.value; applyMix(); });
     var fb = bar.querySelector('.pl-follow');
@@ -421,6 +493,19 @@
       rb.addEventListener('click', function () {
         repeat = !repeat; store('am-repeat', repeat ? '1' : '0');
         rb.setAttribute('aria-pressed', repeat ? 'true' : 'false');
+      });
+    }
+    var vb = bar.querySelector('.pl-vocal');
+    if (vb && !data.vocal) vb.hidden = true;
+    else if (vb) {
+      vb.setAttribute('aria-pressed', vocalOn ? 'true' : 'false');
+      vb.addEventListener('click', function () {
+        vocalOn = !vocalOn; store('am-vocal', vocalOn ? '1' : '0');
+        balance();
+        vb.setAttribute('aria-pressed', vocalOn ? 'true' : 'false');
+        if (vocalOn) { if (seq && playing()) sing(); }
+        else if (voice) voice.stop();
+        if (view && loadedSrc && data.voice && loadedSrc !== data.voice) load(loadedSrc);   // the Voice staff on or off
       });
     }
     document.addEventListener('keydown', function (e) {
