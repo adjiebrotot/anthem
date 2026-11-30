@@ -141,6 +141,12 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
 .pl-follow[aria-pressed="true"], .pl-repeat[aria-pressed="true"], .pl-vocal[aria-pressed="true"] { border-color: var(--ink-line); background: var(--bg-subtle); }
 .pl-follow[aria-pressed="false"], .pl-repeat[aria-pressed="false"], .pl-vocal[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
 .pl-zoom { min-width: 32px; }
+.pl-vvol { width: 76px; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 99px; cursor: pointer; margin: 0 4px;
+           background: linear-gradient(to right, var(--brand) var(--p, 50%), var(--border) var(--p, 50%)); }
+.pl-vvol[hidden] { display: none; }
+.pl-vvol::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--panel);
+           border: 2px solid var(--brand); }
+.pl-vvol::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--panel); border: 2px solid var(--brand); }
 .pl-error .pl-title::after { content: " (the recording could not be loaded)"; color: var(--negative); }
 .player-note { margin: -6px 0 12px; font-size: .8rem; color: var(--muted); }
 

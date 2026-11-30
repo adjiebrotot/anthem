@@ -328,6 +328,7 @@ def player(c: Ctx, what: str, part: bool = False) -> str:
     <button type="button" class="pl-follow" aria-pressed="true" title="Scroll with the music">Follow</button>
     <button type="button" class="pl-repeat" aria-pressed="true" title="Play again from the start when the music ends">Repeat</button>
     <button type="button" class="pl-vocal" aria-pressed="false" title="A voice sings the melody and its words, shown under the notes">Vocal</button>
+    <input type="range" class="pl-vvol" min="0" max="100" value="50" step="1" aria-label="Voice volume" title="Voice volume" hidden/>
     <button type="button" class="pl-zoom" data-zoom="-" aria-label="Smaller notes">−</button>
     <button type="button" class="pl-zoom" data-zoom="+" aria-label="Larger notes">+</button>
   </div>
@@ -555,10 +556,20 @@ def vocal_answer(c: Ctx) -> str:
     lang = c.m.get('language', '')
     sung = (f'the melody and its words ({e(lang)}), and the score shows the words under the notes'
             if words else 'the melody on a vowel, as the anthem has no words')
+    # where the pronunciation comes from: the IPA transcription copied from Wikipedia (build/ipa, CC BY-SA), else
+    # the spelling (and for English, the CMU Pronouncing Dictionary)
+    ipa = ROOT / 'build' / 'ipa' / f'{c.arr.slug}.tsv'
+    src = ''
+    if words and ipa.exists():
+        url = ipa.read_text().split('\n', 1)[0].split(' from ')[1].split(' ')[0]
+        src = (f' It pronounces the words from the IPA transcription in <a href="{e(url)}" rel="noopener">Wikipedia\'s '
+               f'article</a> (CC BY-SA 4.0).')
+    elif words:
+        src = ' It reads the words from their spelling.'
     return (f'A synthesized voice, made in your browser as it plays: <a href="https://github.com/jamesondh/chimera-vocal-synth" '
             f'rel="noopener">CHIMERA</a> by Jameson Hodge (MIT licence), a physical model of the human voice (lungs, '
             f'vocal folds, mouth and nose). Turn on Vocal in the player and it sings {sung}, in time with the orchestra '
-            f'at any speed. The words are read from their spelling, so the voice is a guide to the tune and the '
+            f'at any speed; the slider beside the button sets its volume.{src} It is a guide to the tune and the '
             f'syllables, not a native singer.')
 
 

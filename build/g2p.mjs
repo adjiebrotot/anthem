@@ -18,7 +18,7 @@ const VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'y', 'æ', 'ø', 'œ', 'ɐ', '�
 const NUCLEI = { 'aɪ': 'aɪ', 'ai': 'aɪ', 'aʊ': 'aʊ', 'au': 'aʊ', 'ɔɪ': 'ɔɪ', 'ɔi': 'ɔɪ', 'oi': 'ɔɪ', 'eɪ': 'eɪ', 'ei': 'eɪ',
   'ɛi': 'eɪ', 'ɛɪ': 'eɪ', 'oʊ': 'oʊ', 'ou': 'oʊ', 'ɔu': 'oʊ', 'ia': 'ia', 'iɛ': 'iɛ', 'ie': 'iɛ', 'iɑ': 'iɑ', 'iʊ': 'iʊ',
   'iu': 'iʊ', 'ua': 'ua', 'uo': 'uo', 'uɔ': 'uɔ', 'uɑ': 'uɑ', 'uə': 'uə', 'yɛ': 'yɛ', 'ye': 'yɛ', 'aɛ': 'aɪ', 'ae': 'aɪ',
-  'ao': 'aʊ', 'aɔ': 'aʊ', 'ɑɪ': 'aɪ', 'ɑi': 'aɪ', 'ɑʊ': 'aʊ', 'ɑu': 'aʊ', 'æɪ': 'aɪ', 'æi': 'aɪ', 'eu': 'oʊ' };
+  'ao': 'aʊ', 'aɔ': 'aʊ', 'ɔy': 'ɔɪ', 'oy': 'ɔɪ', 'ɔø': 'ɔɪ', 'ay': 'aɪ', 'ɛy': 'eɪ', 'ey': 'eɪ', 'œy': 'ɔɪ', 'œɪ': 'ɔɪ', 'əʊ': 'oʊ', 'əu': 'oʊ', 'ɐw': 'aʊ', 'ɐu': 'aʊ', 'ɐɪ': 'aɪ', 'ɐi': 'aɪ', 'ɑj': 'aɪ', 'ɛɪ': 'eɪ', 'ɑɪ': 'aɪ', 'ɑi': 'aɪ', 'ɑʊ': 'aʊ', 'ɑu': 'aʊ', 'æɪ': 'aɪ', 'æi': 'aɪ', 'eu': 'oʊ' };
 const CLOSE = { i: 'j', ɪ: 'j', y: 'ɥ', u: 'w', ʊ: 'w', ɯ: 'ɰ', ɨ: 'j' };
 const MIDOPEN_FRONT = new Set(['e', 'ɛ', 'ə']);
 const MIDOPEN_BACK = new Set(['o', 'ɔ']);
@@ -486,4 +486,197 @@ export function readPieces(lang, pieces, chimera) {
     });
   }
   return readWord(lang, bare).map(shape);
+}
+
+/* ------------------------------------------------------------------ a line written in IPA (build/ipa/<slug>.tsv) */
+
+// IPA symbols CHIMERA has no target for, as the nearest it has (vowels, then consonants)
+const IPA_MAP = { 'ɘ': 'ə', 'ɵ': 'ø', 'ʉ': 'y', 'ɜ': 'ə', 'ɞ': 'œ', 'ɶ': 'a', 'ʏ': 'y', 'ɚ': 'ɝ', 'ᵻ': 'ɨ', 'ɷ': 'ʊ',
+  'ɡ': 'g', 'ɺ': 'ɾ', 'ɧ': 'ʃ', 'ʍ': 'w', 'ʜ': 'h', 'ʢ': 'ʕ', 'ʡ': 'ʔ', 'ǀ': 'k', 'ǁ': 'k', 'ǂ': 'k', 'ǃ': 'k',
+  'ɠ': 'g', 'ʄ': 'ɟ', 'ɗ': 'd', 'ɓ': 'b', 'ʛ': 'g', 'ʟ': 'l', 'ɹ̠': 'ɹ', 'ʙ': 'b', 'ɥ': 'ɥ' };
+const AFFRICATES = ['ts', 'dz', 'tʃ', 'dʒ', 'tɕ', 'dʑ', 'tʂ', 'dʐ', 'pf'];
+
+/** One IPA line -> its syllables ({onset, nucleus, coda}): the transcription's dots, spaces and liaisons mark where
+ *  syllables meet; stress, tone and length marks go; a vowel marked non-syllabic (̯) joins its neighbour's nucleus. */
+export function ipaSyllables(line, oneSyllableWords = false) {
+  const s = line.normalize('NFD').replace(/c\u0327/g, 'ç')
+    .replace(/[\[\]\/¦|‖()⟨⟩«»"“”,;:!?…]/g, ' ').replace(/[ˈˌ'ːˑ˥˦˧˨˩⁰¹²³⁴⁵⁶⁷⁸⁹0-9ꜜꜛ↗↘]/g, '')
+    .replace(/[̴̝̞̟̠̤̥̰̹̜̪̺̻̀́̂̄̋̌̏̆̈̊̽̚ˀʼˠˤʷ̚]/g, '')
+    .replace(/[͜͡]/g, '');                 // tie bars: the affricate is read as one below
+  const dotted = oneSyllableWords || /[.‿]/.test(line);
+  const units = [];                                  // segments, with '.' for a syllable boundary
+  const chars = [...s];
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    if (/\s/.test(c)) { units.push(' '); continue; }
+    if (c === '.' || c === '‿' || c === '-') { units.push('.'); continue; }
+    let mark = '';
+    while (i + 1 < chars.length && /[̀-ͯ]/.test(chars[i + 1])) mark += chars[++i];
+    let base = IPA_MAP[c] || c;
+    if (base === 'ʰ' || base === 'ʲ' || base === 'ʱ') {     // on the consonant before
+      const prev = units[units.length - 1];
+      if (prev && prev !== '.' && prev !== ' ') prev[{ 'ʰ': 'aspirated', 'ʲ': 'palatalized', 'ʱ': 'breathy' }[base]] = true;
+      continue;
+    }
+    if (base === 'ˁ' || base === 'ˤ' || base === 'ʼ' || base === 'ʷ' || base === 'ˠ' || base === 'ⁿ' || base === 'ˀ') continue;
+    const prev = units[units.length - 1];
+    if (prev && prev !== '.' && prev !== ' ' && AFFRICATES.includes(prev.ipa + base)) { prev.ipa += base; continue; }
+    if (prev && prev.ipa === 'ɟ' && base === 'ʝ') { prev.ipa = 'ʝ'; continue; }      // Spanish [ɟʝ]: the fricative
+    if (prev && prev.ipa === 'ʔ' && !VOWELS.has(base)) units.pop();                    // pre-glottalised [ʔɓ]: the consonant
+    const u = { ipa: base };
+    if (mark.includes('̃')) u.nasalized = true;
+    // non-syllabic: only beside a vowel (after a consonant it is the syllable's vowel: ˈbʁyːdɐ̯lɪç)
+    if (mark.includes('\u032f') && prev && prev !== '.' && prev !== ' ' && VOWELS.has(prev.ipa)) u.glide = true;
+    if (mark.includes('̩')) { units.push({ ipa: 'ə' }); }   // a syllabic consonant: sung on a schwa before it
+    units.push(u);
+  }
+  // syllables: one nucleus each (a run of vowels whose others are non-syllabic); a boundary mark ends one
+  const syl = [], vowel = (u) => VOWELS.has(u.ipa);
+  let cur = [], hasNuc = false, word = 0;
+  const close = () => { if (cur.length) { cur.word = word; syl.push(cur); } cur = []; hasNuc = false; };
+  for (let k = 0; k < units.length; k++) {
+    const u = units[k];
+    if (u === ' ') { if (hasNuc) { close(); word++; } continue; }
+    if (u === '.') { if (hasNuc) close(); continue; }
+    if (vowel(u) && !u.glide) {
+      const prev = cur[cur.length - 1];
+      // vowels with no boundary written between them: one nucleus in a transcription that marks its syllables
+      // (dots); in one that does not (spaces only), only a falling diphthong (ai, au, ou) is one
+      const joined = prev && vowel(prev) && (dotted || prev.glide || u.glide || CLOSE[u.ipa]);
+      if (hasNuc && !joined) {
+        // a second nucleus with no boundary written: the consonants between go with the later vowel (the last one,
+        // or a stop + liquid pair)
+        let j = cur.length;
+        while (j > 0 && !vowel(cur[j - 1])) j--;
+        const cons = cur.slice(j);
+        let take = cons.length ? 1 : 0;
+        if (cons.length >= 2 && /^[pbtdkgfv]$/.test(cons[cons.length - 2].ipa) && /^[lrɾɹʁ]$/.test(cons[cons.length - 1].ipa)) take = 2;
+        const carry = cur.splice(cur.length - take, take);
+        close();
+        cur = carry;
+      }
+      hasNuc = true;
+    }
+    cur.push(u);
+  }
+  close();
+  // a syllable with no vowel of its own (a lone consonant between boundaries) joins its neighbour
+  const out = [];
+  for (const sy of syl) {
+    if (!sy.some((u) => vowel(u))) {
+      if (out.length) out[out.length - 1].push(...sy); else out.push(sy);
+    } else if (out.length && !out[out.length - 1].some((u) => vowel(u))) { const w = sy.word; out[out.length - 1].push(...sy); out[out.length - 1].word = w; }
+    else out.push(sy);
+  }
+  return out.map((sy) => {
+    const vi = sy.findIndex((u) => vowel(u));
+    let vj = vi;
+    while (vj + 1 < sy.length && vowel(sy[vj + 1])) vj++;
+    const strip = (u) => { const o = { ...u }; delete o.glide; return clean(o); };
+    return { onset: sy.slice(0, vi).map(strip), nucleus: sy.slice(vi, vj + 1).map(strip), coda: sy.slice(vj + 1).map(strip), word: sy.word };
+  });
+}
+
+// IPA as a romanisation would spell it, to compare a score syllable's letters with an IPA syllable
+const LATIN = [['tɕ', 'ch'], ['dʑ', 'j'], ['tʃ', 'ch'], ['dʒ', 'j'], ['ʃ', 'sh'], ['ɕ', 'sh'], ['ʂ', 'sh'], ['ʒ', 'zh'],
+  ['ʐ', 'zh'], ['ŋ', 'ng'], ['ɲ', 'ny'], ['θ', 'th'], ['ð', 'dh'], ['χ', 'kh'], ['x', 'kh'], ['ħ', 'h'], ['ʕ', ''],
+  ['ʔ', ''], ['ɣ', 'gh'], ['ə', 'e'], ['ɐ', 'a'], ['ɑ', 'a'], ['æ', 'a'], ['ɛ', 'e'], ['ɔ', 'o'], ['ʌ', 'eo'],
+  ['ɯ', 'eu'], ['ɨ', 'y'], ['ɤ', 'oe'], ['ʊ', 'u'], ['ɪ', 'i'], ['ø', 'o'], ['œ', 'oe'], ['ɾ', 'r'], ['ɹ', 'r'],
+  ['ʁ', 'r'], ['ɫ', 'l'], ['ɭ', 'l'], ['ʎ', 'll'], ['β', 'b'], ['ʋ', 'v'], ['ɥ', 'u'], ['j', 'y'], ['ɦ', 'h'], ['ɰ', 'w'],
+  ['ç', 'ch'], ['ɟ', 'gy'], ['ɸ', 'f'], ['ɮ', 'l'], ['ɬ', 'hl'], ['ʈ', 't'], ['ɖ', 'd'], ['ɳ', 'n'], ['ɻ', 'r'], ['q', 'q']];
+function latinOf(segs) {
+  let s = segs.map((u) => u.ipa + (u.aspirated ? 'h' : '')).join('');
+  for (const [a, b] of LATIN) s = s.split(a).join(b);
+  return s;
+}
+const letters = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}]/gu, '');
+function sim(a, b) {         // 2 * longest common subsequence / total length
+  if (!a || !b) return 0;
+  const d = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = 0;
+    for (let j = 1; j <= b.length; j++) {
+      const t = d[j];
+      d[j] = a[i - 1] === b[j - 1] ? prev + 1 : Math.max(d[j], d[j - 1]);
+      prev = t;
+    }
+  }
+  return 2 * d[b.length] / (a.length + b.length);
+}
+
+/** A lyric line's pieces (its score syllables) from its IPA: each piece takes one IPA syllable, two (an elision:
+ *  "do I" on one note), or none (the transcription runs two notes' syllables into one, "gloire" for "gloi-re": the
+ *  spelling reads that piece, `fallback(piece)`), chosen by a dynamic programme on how well the piece's letters match
+ *  the syllable spelled out; then a consonant goes to the piece whose letters start or end with it. null when the
+ *  IPA cannot be this line (its syllables far from the notes: a wrong match). */
+export function readIpaLine(ipa, pieces, wordEnds, lang, fallback) {
+  // languages of one-syllable words, transcribed without dots (Vietnamese): a word's vowels are one nucleus
+  const syls = ipaSyllables(ipa, ['vi', 'th', 'lo', 'km', 'my', 'zh'].includes(lang));
+  const n = pieces.length, m = syls.length;
+  if (m < n - 2 || m > n + Math.max(2, Math.ceil(0.25 * n))) return null;
+  // a plain p t k in IPA is unaspirated (the transcription writes ʰ where it is not)
+  for (const sy of syls) for (const u of [...sy.onset, ...sy.coda]) if (/^(p|t|k|ts|tɕ|tʃ|c)$/.test(u.ipa) && !u.aspirated) u.aspirated = false;
+  const segs = syls.map((s) => [...s.onset, ...s.nucleus, ...s.coda]);
+  const lat = segs.map(latinOf), pl = pieces.map(letters);
+  const INF = 1e9, cost = [], from = [];
+  for (let i = 0; i <= m; i++) { cost.push(new Array(n + 1).fill(INF)); from.push(new Array(n + 1).fill(null)); }
+  cost[0][0] = 0;
+  for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) {
+    const c = cost[i][j];
+    if (c >= INF) continue;
+    const step = (di, dj, add) => { if (i + di <= m && j + dj <= n && c + add < cost[i + di][j + dj]) { cost[i + di][j + dj] = c + add; from[i + di][j + dj] = [di, dj]; } };
+    if (j < n) {
+      if (i < m) step(1, 1, 1 - sim(pl[j], lat[i]));
+      if (i + 1 < m) step(2, 1, 1.35 - sim(pl[j], lat[i] + lat[i + 1]));
+      step(0, 1, 1.1);                      // the piece read by its spelling
+    }
+    if (i < m && j > 0) step(1, 0, 1.2);    // a syllable no note sings: it joins the piece before
+  }
+  const take = Array.from({ length: n }, () => []), own = new Array(n).fill(true);
+  let i = m, j = n, exact = true;
+  while (i > 0 || j > 0) {
+    const [di, dj] = from[i][j];
+    if (dj === 1) { for (let k = i - di; k < i; k++) take[j - 1].push(k); own[j - 1] = di > 0; }
+    else take[j - 1 < 0 ? 0 : j - 1].unshift(i - 1);
+    if (!(di === 1 && dj === 1)) exact = false;
+    i -= di; j -= dj;
+  }
+  const flat = take.map((ks, k) => (own[k] && ks.length ? ks.flatMap((x) => segs[x]) : null));
+  // the consonants between two pieces' vowels split where their spelling best matches the letters that end the one
+  // piece and start the next ("kop·si" [kop]·[si], "spa·thiou" [spa]·[θʝu], "det·står" [te]·[stɒ]); a tie keeps the
+  // transcription's own split (a liaison: "lons·en" [lõ]·[zɑ̃])
+  const VL = /[aeiouyäöüåæøéèêáíóúàìòùâîôûãõąęıа-яё]/iu;
+  const tailC = (t) => { const m = t.match(/[^aeiouyäöüåæøéèêáíóúàìòùâîôûãõąęıа-яё]*$/iu); return m ? m[0] : ''; };
+  const headC = (t) => { const m = t.match(/^[^aeiouäöüåæøéèêáíóúàìòùâîôûãõąęıа-яё]*/iu); return m ? m[0] : ''; };
+  const suffix = (x, y) => { let k = 0; while (k < x.length && k < y.length && x[x.length - 1 - k] === y[y.length - 1 - k]) k++; return k; };
+  const prefix = (x, y) => { let k = 0; while (k < x.length && k < y.length && x[k] === y[k]) k++; return k; };
+  for (let k = 0; k + 1 < n; k++) {
+    const a = flat[k], b = flat[k + 1];
+    if (!a || !b || !pl[k] || !pl[k + 1]) continue;
+    const aEnd = a.length - [...a].reverse().findIndex(isVowel), bOn = b.findIndex(isVowel);
+    if (aEnd > a.length || bOn < 0) continue;
+    const cl = [...a.slice(aEnd), ...b.slice(0, bOn)], here = tailC(pl[k]), next = headC(pl[k + 1]);
+    let best = a.length - aEnd, score = -1;
+    for (let cut = 0; cut <= cl.length; cut++) {
+      const sc = suffix(latinOf(cl.slice(0, cut)), here) + prefix(latinOf(cl.slice(cut)), next) + (cut === a.length - aEnd ? 0.5 : 0);
+      if (sc > score) { score = sc; best = cut; }
+    }
+    flat[k] = [...a.slice(0, aEnd), ...cl.slice(0, best)];
+    flat[k + 1] = [...cl.slice(best), ...b.slice(bOn)];
+  }
+  const parts = flat.map((f, k) => (f ? shape(f) : fallback ? fallback(pieces[k]) : null));
+  return { parts, exact, n: m };
+}
+
+/** build/ipa/<slug>.tsv: lyric line (its syllables, space-separated) -> IPA */
+export function ipaTable(dir, slug, readFile) {
+  const out = new Map();
+  let text;
+  try { text = readFile(`${dir}/${slug}.tsv`, 'utf8'); } catch (e) { return out; }
+  for (const row of text.split('\n')) {
+    if (!row || row.startsWith('#')) continue;
+    const [line, ipa] = row.split('\t');
+    if (ipa) out.set(line.trim(), ipa.trim());
+  }
+  return out;
 }

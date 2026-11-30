@@ -278,13 +278,9 @@
      the app's SoundFont (Pawchestra: VSCO 2 CE and VCSL over GeneralUser GS), one file per instrument
      (build/synth.mjs): the page loads only the instruments its MIDI plays, on the first press of play. */
   var VENDOR = '/assets/js/vendor/';
-  var seq = null, synthRef = null, ctx = null, loading = null, raf = 0, wantPlay = false, pendingSec = 0, rate = 1, master = null, orch = null;
-  // the orchestra steps back 2 dB while the voice sings (it is at -16 LUFS, the voice at about -17: vocal.js)
-  function balance() {
-    if (!orch) return;
-    var g = Math.pow(10, ((data.gain || 0) - (vocalOn ? 2 : 0)) / 20);
-    orch.gain.setTargetAtTime(g, ctx.currentTime, 0.05);
-  }
+  var seq = null, synthRef = null, ctx = null, loading = null, raf = 0, wantPlay = false, pendingSec = 0, rate = 1, master = null;
+  var vvol = parseFloat(store('am-vocal-vol'));     // the voice's volume slider, 0 to 1 (0.5: vocal.js VOICE_DB)
+  if (!(vvol >= 0 && vvol <= 1)) vvol = 0.5;
   var mix = 'all', partChannel = view && view.hasAttribute('data-channel') ? +view.getAttribute('data-channel') : -1;
   // instrument pages: the full orchestra, the part alone, or the orchestra without it (to play along)
   function applyMix() {
@@ -337,8 +333,7 @@
       limiter.threshold.value = -2; limiter.knee.value = 0; limiter.ratio.value = 20;
       limiter.attack.value = 0.002; limiter.release.value = 0.15;
       synth.connect(gain); gain.connect(limiter); limiter.connect(ctx.destination);
-      master = limiter; orch = gain;
-      balance();
+      master = limiter;
       // spessasynth reports a new channel's default settings before the channel itself (the orchestra MIDIs open a
       // second port, channels 17 to 32): skip those reports, the channel starts with the defaults anyway
       var receive = synth.receiveEventCallback;
@@ -435,7 +430,7 @@
     var said = false;
     if (!voice) { say('Loading the voice…'); said = true; }
     voiceLoading = vocalModule().then(function (m) {
-      return m.createVoice({ ctx: ctx, out: master, wasm: data.vocalWasm, worklet: data.vocalWorklet, data: data.vocal,
+      return m.createVoice({ ctx: ctx, out: master, volume: vvol, wasm: data.vocalWasm, worklet: data.vocalWorklet, data: data.vocal,
         secToBeat: secToBeat, beatToSec: beatToSec });
     }).then(function (v) { voice = v; if (said) say(''); return v; }, function (e) {
       voiceLoading = null;
@@ -495,13 +490,23 @@
         rb.setAttribute('aria-pressed', repeat ? 'true' : 'false');
       });
     }
-    var vb = bar.querySelector('.pl-vocal');
-    if (vb && !data.vocal) vb.hidden = true;
+    var vb = bar.querySelector('.pl-vocal'), vv = bar.querySelector('.pl-vvol');
+    if (vv) {     // the voice's volume, shown while Vocal is on
+      vv.value = Math.round(vvol * 100);
+      vv.style.setProperty('--p', vv.value + '%');
+      vv.hidden = !vocalOn;
+      vv.addEventListener('input', function () {
+        vvol = vv.value / 100; store('am-vocal-vol', String(vvol));
+        vv.style.setProperty('--p', vv.value + '%');
+        if (voice) voice.setVolume(vvol);
+      });
+    }
+    if (vb && !data.vocal) { vb.hidden = true; if (vv) vv.hidden = true; }
     else if (vb) {
       vb.setAttribute('aria-pressed', vocalOn ? 'true' : 'false');
       vb.addEventListener('click', function () {
         vocalOn = !vocalOn; store('am-vocal', vocalOn ? '1' : '0');
-        balance();
+        if (vv) vv.hidden = !vocalOn;
         vb.setAttribute('aria-pressed', vocalOn ? 'true' : 'false');
         if (vocalOn) { if (seq && playing()) sing(); }
         else if (voice) voice.stop();

@@ -16,11 +16,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
-import { langOf, readPieces, unknown } from './g2p.mjs';
+import { ipaTable, langOf, readIpaLine, readPieces, unknown } from './g2p.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WASM = join(HERE, '..', 'docs', 'assets', 'js', 'vendor', 'chimera', 'chimera.wasm');
 const DICT = join(HERE, 'chimera', 'cmudict.txt.gz');
+const IPA_DIR = join(HERE, 'ipa');
 
 const mod = await WebAssembly.compile(readFileSync(WASM));
 const x = (await WebAssembly.instantiate(mod, {})).exports;
@@ -59,7 +60,7 @@ function voiceFor(pitches) {
 const melisma = (s) => ({ text: '~', onset: [], nucleus: { ...s.nucleus }, coda: [], melisma: true });
 const PUNCT = /[,.;:!?]\s*["”»)]*$/;
 
-function sing(job) {
+function sing(job, report) {
   const notes = job.notes;                          // [start, end, pitch] in beats, the guide's order
   const sung = new Map();                           // guide note index -> syllable
   const sylls = job.sung || [];
@@ -68,17 +69,14 @@ function sing(job) {
     const s = WORDLESS[job.slug] || AH;
     notes.forEach((n, i) => sung.set(i, { ...s, wordEnd: true, phraseEnd: false }));
   } else {
-    // whole words (score syllables up to a word end), each read in its line's language
-    let word = [];
-    const flush = () => {
-      if (!word.length) return;
-      const l = langOf(job.slug, word[0].line);
-      lang = lang || l;
-      const read = readPieces(l, word.map((w) => w.text), chimera);
-      let prev = null;
-      word.forEach((w, k) => {
+    // a line with its IPA (build/ipa/<slug>.tsv, from Wikipedia) is read from it; the others word by word (score
+    // syllables up to a word end), each read in its line's language
+    const table = ipaTable(IPA_DIR, job.slug, readFileSync);
+    let prev = null;
+    const place = (group, read) => {
+      group.forEach((w, k) => {
         const parts = read[k] || (prev ? { onset: [], nucleus: prev.nucleus, coda: [] } : { onset: [], nucleus: { ipa: 'ə', stress: 1 }, coda: [] });
-        const head = { text: w.text, ...parts, wordEnd: k === word.length - 1, phraseEnd: !!(w.line_end || PUNCT.test(w.text)) };
+        const head = { text: w.text, ...parts, wordEnd: !!(w.word_end || w.line_end), phraseEnd: !!(w.line_end || PUNCT.test(w.text)) };
         if (!read[k] && prev) head.melisma = true;
         prev = head;
         w.notes.forEach((ni, j) => sung.set(ni, j === 0 ? head : melisma(head)));
@@ -89,13 +87,36 @@ function sing(job) {
           head.wordEnd = false; head.phraseEnd = false;
         }
       });
-      word = [];
     };
+    const lines = [];
     for (const s of sylls) {
-      word.push(s);
-      if (s.word_end || s.line_end) flush();
+      if (!lines.length || lines[lines.length - 1][0].line !== s.line) lines.push([]);
+      lines[lines.length - 1].push(s);
     }
-    flush();
+    for (const line of lines) {
+      const l = langOf(job.slug, line[0].line);
+      lang = lang || l;
+      const text = line.map((w) => w.text).join(' ');
+      const ipa = table.get(text);
+      const r = ipa && readIpaLine(ipa, line.map((w) => w.text), line.map((w) => !!(w.word_end || w.line_end)), l,
+        (piece) => readPieces(l, [piece], chimera)[0]);
+      if (ipa && !r) report.wrong.push(text);
+      if (r) {
+        report.ipa++;
+        if (!r.exact) report.uneven.push(`${text} (${line.length} notes, ${r.n} IPA syllables)`);
+        place(line, r.parts);
+        continue;
+      }
+      report.rules++;
+      let word = [];
+      for (const w of line) {
+        word.push(w);
+        if (w.word_end || w === line[line.length - 1]) {
+          place(word, readPieces(l, word.map((x) => x.text), chimera));
+          word = [];
+        }
+      }
+    }
   }
   const idx = [...sung.keys()].sort((a, b) => notes[a][0] - notes[b][0] || notes[b][2] - notes[a][2]);
   // one note at a time: of two starting together the higher (the tune), a note cut where the next begins
@@ -140,9 +161,14 @@ const args = process.argv.slice(2);
 const jobs = JSON.parse(readFileSync(args[0], 'utf8'));
 const want = args.includes('--show') ? args[args.indexOf('--show') + 1] : null;
 for (const job of jobs) {
-  const data = sing(job);
+  const report = { ipa: 0, rules: 0, uneven: [], wrong: [] };
+  const data = sing(job, report);
+  data.ipa = report.ipa;
   writeFileSync(job.out, JSON.stringify(data));
   if (want === job.slug || want === 'all') show(job.slug, data);
-  else console.log(`vocal ${job.slug}: ${data.notes.length} notes, ${data.lang}, ${data.body.female ? 'female' : 'male'} ${data.shift ? data.shift : ''}`.trim());
+  else console.log(`vocal ${job.slug}: ${data.notes.length} notes, ${data.lang}, ${data.body.female ? 'female' : 'male'}`
+    + `${data.shift ? ' ' + data.shift : ''}, lines from IPA ${report.ipa} of ${report.ipa + report.rules}`
+    + (report.uneven.length ? `\n  not one IPA syllable per note: ${report.uneven.join(' | ')}` : '')
+    + (report.wrong.length ? `\n  IPA rejected (not this line): ${report.wrong.join(' | ')}` : ''));
 }
 if (unknown.size) console.log('letters no rule reads:', [...unknown].join(' '));
