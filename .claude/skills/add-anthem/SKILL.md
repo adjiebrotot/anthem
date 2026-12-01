@@ -30,8 +30,8 @@ If the arrangement is not on anthem-orchestra's default branch yet, check out it
   region): the page title, description, FAQ and JSON-LD come from it;
 - a `DESCRIPTIONS.md` overview row and section (key, meter, length, parts, character).
 
-A piece that is not an anthem works the same way: give it those files and an anthems.py entry (country = the name
-shown, e.g. a region or "Sample").
+A piece that is not an anthem gets an entry in `build/songs.py` instead of anthems.py (country = whose flag it shows,
+`page` = its own folder, `desc` = its DESCRIPTIONS.md name, region `songs`): it is listed under "Non-anthem".
 
 ## 2. Three small rows in this repo (the preflight lists exactly which are missing)
 

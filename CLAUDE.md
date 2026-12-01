@@ -16,11 +16,12 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/build.py` | the build: per arrangement, MusicXML per part, converted to compact MEI (`*.mei.xml`, the file the page draws), A4 page counts for the PDF buttons, the player's data (MIDI, its SoundFont files, tempo map, gain, each part's synth channel), per-part MIDI, one share image, the HTML pages; then `sitefiles.py`. `--no-render` keeps the share images |
 | `build/synth.mjs` + `build/package.json` | Node: splits the orchestra app's `Pawchestra.sf3` (adjiebrotot/orchestra `assets/soundfont/`) into `docs/assets/sf/<bank>/<program>.sf3` for the presets the MIDI files use (+ `index.json`), measures each orchestra MIDI's loudness as the synth plays it (`loudness.json`), bundles spessasynth_lib 4.4.5 + core 4.4.7 into `docs/assets/js/vendor/` |
 | `build/vocal.mjs` + `build/g2p.mjs` | the voice: per anthem `docs/<country>/<title>-vocal.json` (melody notes in beats, each with a CHIMERA syllable: onset, nucleus, coda in IPA; the voice, female or male an octave down, from the melody's range). g2p.mjs reads the lyrics: `LANGS` (slug -> language, per line where it changes), English and Russian through CHIMERA's dictionary / Cyrillic reader then shared over the score's syllables (`align()`), pinyin through CHIMERA with tone 1, the rest by spelling rules `L.<code>` ([regex, IPA], matched on the whole word, a match kept inside its syllable). build.py runs it once for all anthems (`build/.cache/vocal.json`); `--show <slug>|all` prints the readings |
-| `build/wiki_ipa.py` + `build/ipa/` | the sung words in IPA copied from Wikipedia: per anthem `build/ipa/<slug>.tsv` (score line, tab, IPA as written; source article and CC BY-SA in the first line). It matches each lyric line to the article's lyrics-table columns (parallel `<poem>` blocks: text, romanisation, IPA) by letters, else to the IPA read as Latin letters. g2p.mjs reads these lines before its rules: `ipaSyllables()` (the transcription's dots and liaisons are the syllable breaks) and `readIpaLine()` (a dynamic programme gives each note one IPA syllable, two for an elision, or none: that note is read by its spelling; consonants between notes split where they match the notes' letters). Not for China/Taiwan (pinyin) or India (the article is Bengali). 41 anthems, 579 of 889 sung lines |
+| `build/wiki_ipa.py` + `build/ipa/` | the sung words in IPA copied from Wikipedia: per anthem `build/ipa/<slug>.tsv` (score line, tab, IPA as written; source article and CC BY-SA in the first line). It matches each lyric line to the article's lyrics-table columns (parallel `<poem>` blocks: text, romanisation, IPA) by letters, else to the IPA read as Latin letters. g2p.mjs reads these lines before its rules: `ipaSyllables()` (the transcription's dots and liaisons are the syllable breaks) and `readIpaLine()` (a dynamic programme gives each note one IPA syllable, two for an elision, or none: that note is read by its spelling; consonants between notes split where they match the notes' letters). Not for China/Taiwan (pinyin) or India (the article is Bengali). 57 anthems |
 | `build/chimera.sh` + `build/chimera/` | builds CHIMERA (github.com/jamesondh/chimera-vocal-synth, MIT) at a pinned commit to `docs/assets/js/vendor/chimera/chimera.wasm` (rebuilt byte-identical with rustc 1.97; needs `rustup target add wasm32-unknown-unknown`); `build/chimera/cmudict.txt.gz` is its English dictionary (build only) |
 | `build/data.py` | reads one arrangement from anthem-orchestra (`work/<slug>/song.json`, `analysis.json`, `guide.json`, `lyrics-map.json`, `output/orchestra/<slug>.mid`, `work/youtube/anthems.py`, `DESCRIPTIONS.md`); staff abbreviations |
 | `build/engrave.py` | song.json notes to MusicXML: quantising (32nd and triplet grids), voices, ties, triplets, beams, rolls, let-ring, keys, dynamics, tempo and rehearsal marks |
 | `build/instruments.py` | which instrument page a part goes on, its clef and transposition, the percussion key map |
+| `build/songs.py` | pieces that are not anthems (`SONGS`: an anthems.py-style entry + `page` folder, `desc` name in DESCRIPTIONS.md, region `songs`): "Song from <country>" copy, the country's flag (`FLAGS` by page slug), the home page's last section "Non-anthem", never in "More national anthems"; key changes from form.txt when the source MIDI has none |
 | `build/i18n.py` | search words in each anthem's language (`LANG_OF`, `WORDS`) |
 | `build/pages.py` | HTML of the country (full score), melody and instrument pages, the player bar, the `/full-score/` redirect (SEO head, JSON-LD, ad slots) |
 | `build/sitefiles.py` | home, 404, privacy redirect, sitemap (with share images), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll |
@@ -113,6 +114,27 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-01: Non-anthem pieces (the user's call: publish them in a section of their own, with the country's flag):
+  Friendly Father (North Korea, Jong Chun Il / An Pun Hui, 2024, CC BY) at `/friendly-father/` (the country folder
+  is its anthem's), metadata in `build/songs.py` so anthem-orchestra's anthems.py (YouTube copy) stays anthems
+  only; it was in build.py's `SKIP` before. Its source piano MIDI has no key signatures: data.py reads the keys of
+  form.txt for songs.py pieces only (Qatar and UAE also have none and would have changed). DESCRIPTIONS.md finds an
+  anthem by country, so a song would have taken North Korea's anthem row: `desc` names its row. Morocco's
+  DESCRIPTIONS row has no closing pipe and its key, length and tempo were blank: the row regex now accepts that.
+  synth.mjs keeps measured MIDIs in `build/.cache/loudness.json` and writes them back: a renamed file's old entry
+  must go from the cache too.
+- 2026-12-01: 19 anthems added (Pakistan ... Oman batch; 78 in all, 1,370 pages). New WORDS tables hu, kk, uz, sw,
+  am, bn, ur and g2p tables `L.hu/kk/am/bn/ur/uz/sw`; IPA for 16 (wiki_ipa `ARTICLE` rows where the article is not the
+  title). `add.py` on a batch still stops at the first MIDI with no loudness: run `build.py --only <slug>` per slug
+  (each copies its MIDI, then fails), `synth.mjs` once, then the full build. slugify() drops Kazakh ı ("Menıñ" ->
+  "menn"): `TITLE_SLUG` in build.py overrides a file name before it is published (Turkey's lossy `istiklal-mars` is
+  published, so slugify stays). Voice bugs found with `--show`: a phrase bar written `ǀ` (U+01C0, a click letter) was
+  sung as k at line ends in 6 published anthems; a Wikipedia line that runs into the next sung line (Tanzania's
+  "mu.ᵑɡu" before "I-ba-ri-ki") forced its extra syllables onto the first note: readIpaLine may now drop IPA
+  syllables before the first note or after the last. JSON-LD composer/lyricist were the raw anthems.py text with years
+  ("Calixa Lavallée (1880)"): `agents_ld()` uses rights.py's credit names (Person list, Organization for a body,
+  none for "an unknown composer"). Kuwait, Oman, Yemen are region "asia" in anthems.py (as Iraq): the home page files
+  them under Asia, not Middle East.
 - 2026-11-30: The voice pronounces from Wikipedia's sung IPA (user's call: copy what exists, keep rules only for
   regular spellings): `build/wiki_ipa.py` -> `build/ipa/<slug>.tsv`, 41 anthems, 579 of 889 lines. Wikimedia answers
   429 to quick requests: fetch slowly with backoff and cache (`build/.cache/wiki`). Wikitext traps: `{{!}}` is a

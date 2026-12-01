@@ -30,7 +30,8 @@ def load_anthems(orch: Path) -> dict:
     spec = importlib.util.spec_from_file_location('anthems', orch / 'work' / 'youtube' / 'anthems.py')
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.ANTHEMS
+    from songs import SONGS
+    return {**mod.ANTHEMS, **SONGS}
 
 
 def preflight(orch: Path, slugs: list[str]) -> list[str]:

@@ -35,6 +35,12 @@ ARTICLE = {
     'peru-anthem': 'National Anthem of Peru', 'russia-anthem': 'National anthem of Russia',
     'saudi-arabia-anthem': 'National Anthem of Saudi Arabia', 'south-africa-anthem': 'National anthem of South Africa',
     'switzerland-anthem': 'Swiss Psalm', 'vatican-anthem': 'Pontifical Hymn', 'south-sudan-anthem': 'South Sudan, Oyee!',
+    'algeria-anthem': 'Kassaman', 'austria-anthem': 'National anthem of Austria',
+    'egypt-anthem': 'Bilady, Bilady, Bilady', 'ethiopia-anthem': 'March Forward, Dear Mother Ethiopia',
+    'kazakhstan-anthem': 'Menıñ Qazaqstanym', 'kuwait-anthem': 'National Anthem of Kuwait',
+    'morocco-anthem': 'Cherifian Anthem', 'oman-anthem': 'National anthem of Oman',
+    'sudan-anthem': 'National anthem of Sudan', 'uzbekistan-anthem': 'State Anthem of Uzbekistan',
+    'yemen-anthem': 'National anthem of Yemen',
 }
 # not taken from Wikipedia: CHIMERA reads pinyin itself; India's article transcribes Bengali, the anthem is sung in
 # its Sanskritised form (the spelling rules read that)

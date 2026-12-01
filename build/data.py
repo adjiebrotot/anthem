@@ -22,7 +22,8 @@ def load_anthems(orch: Path) -> dict:
     src = (orch / 'work/youtube/anthems.py').read_text(encoding='utf-8')
     env: dict = {}
     exec(compile(src, 'anthems.py', 'exec'), {'__builtins__': {'dict': dict}}, env)  # our own data file
-    return env['ANTHEMS']
+    from songs import SONGS      # pieces that are not anthems (songs.py), where anthem-orchestra has them
+    return {**env['ANTHEMS'], **{k: v for k, v in SONGS.items() if (orch / 'work' / k / 'song.json').exists()}}
 
 
 def load_descriptions(orch: Path) -> dict[str, dict]:
@@ -30,7 +31,7 @@ def load_descriptions(orch: Path) -> dict[str, dict]:
     out = {}
     text = (orch / 'output/orchestra/DESCRIPTIONS.md').read_text(encoding='utf-8')
     for line in text.splitlines():
-        m = re.match(r'\| \[([^\]]+)\]\(#[^)]*\) \| ([^|]+) \| ([^|]+) \| (\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|', line)
+        m = re.match(r'\| \[([^\]]+)\]\(#[^)]*\) \| ([^|]+) \| ([^|]+) \| (\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+?) *(?:\||$)', line)   # Morocco's row has no closing pipe
         if m:
             name, keymeter, length, parts, character, leads, left = (g.strip() for g in m.groups())
             out[name] = dict(key_meter=keymeter, length=length, parts=int(parts), character=character,
@@ -108,6 +109,19 @@ def _match_velocities(track_notes: list[dict], export: list[tuple[float, int, in
     return out
 
 
+def form_keys(f: Path) -> list:
+    """Key changes from form.txt's sections ("verse1 15-24 A"), [[source bar, key], ...], where the source MIDI has
+    no key signatures (Friendly Father, a piano MIDI): the hand-reviewed section keys."""
+    out = []
+    if not f.exists():
+        return out
+    for line in f.read_text().splitlines():
+        m = re.match(r'\s*\S+\s+(\d+)-\d+\s+([A-G][#b]?m?)\b', re.split(r'(?:^|\s)#', line)[0])
+        if m and (not out or out[-1][1] != m.group(2)):
+            out.append([int(m.group(1)), m.group(2)])
+    return out
+
+
 def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
     w = orch / 'work' / slug
     song = json.loads((w / 'song.json').read_text())
@@ -115,12 +129,12 @@ def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
     meta = anthems[slug]
     c = meta['country']
     plain = re.sub(r'\s*\(.*?\)', '', re.sub(r'^the\s+', '', c, flags=re.I))
-    desc = descs.get(c) or descs.get(plain) or next((v for k, v in descs.items() if plain.lower() in k.lower()), {})
+    desc = descs.get(meta.get('desc', '')) or descs.get(c) or descs.get(plain) or next((v for k, v in descs.items() if plain.lower() in k.lower()), {})
     bpb = song['clock']['meter'][0]
-    ks = ana.get('key_signatures') or []
+    ks = ana.get('key_signatures') or (form_keys(w / 'form.txt') if meta.get('page') else [])   # songs.py pieces
     key = ks[0][1] if ks else (desc.get('key_meter', 'C major').split(' ')[0])
     fifths, mode = key_fifths(key)
-    arr = Arrangement(slug=slug, country_slug=slugify(meta['country']), meta=meta, desc=desc, song=song,
+    arr = Arrangement(slug=slug, country_slug=meta.get('page') or slugify(meta['country']), meta=meta, desc=desc, song=song,
                       beats_per_bar=bpb, total_bars=0, key=key, fifths=fifths, mode=mode,
                       tempo=song['clock']['tempo'])
     exp = orch / 'output/orchestra' / f'{slug}.mid'

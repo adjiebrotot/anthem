@@ -37,7 +37,7 @@ DOCS = ROOT / 'docs'
 CACHE = HERE / '.cache'
 SITE = 'https://anthem.adjiebrotots.com'
 ARRANGER = 'Arr. Anthem Madness (adjiebrotot)'
-SKIP = {'friendly-father'}          # not an anthem
+SKIP: set[str] = set()   # arrangements never published (non-anthem pieces are in songs.py)
 VEROVIO = verovio.toolkit().getVersion().split('-')[0]   # score.js loads this version of Verovio's toolkit
 
 
@@ -267,11 +267,16 @@ def vocal_job(arr: Arrangement, out: Path) -> dict:
     return dict(slug=arr.slug, out=str(out), notes=[[s / DIV, e / DIV, p] for s, e, p in arr.guide], sung=arr.sung)
 
 
+# file names where slugify() would drop letters (Kazakh ı: "Menıñ" -> "menn"); Turkey's published "istiklal-mars"
+# keeps its lossy name (URLs are never renamed)
+TITLE_SLUG = {'kazakhstan-anthem': 'menin-qazaqstanym'}
+
+
 def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, vocal_jobs: list) -> Built:
     arr = load(orch, slug, anthems, descs)
     m = arr.meta
-    country = country_slug(m['country'])
-    title_slug = slugify(m['title'].split('(')[0])
+    country = m.get('page') or country_slug(m['country'])
+    title_slug = TITLE_SLUG.get(slug) or slugify(m['title'].split('(')[0])
     b = Built(arr=arr, country=country, title_slug=title_slug)
     out = DOCS / country
     cache = CACHE / country

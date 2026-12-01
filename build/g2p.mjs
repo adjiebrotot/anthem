@@ -271,6 +271,44 @@ L.ga = [
   ['á', 'a'], ['é', 'e'], ['í', 'i'], ['ó', 'o'], ['ú', 'u'], ['e' + END, 'ə'], ['c', 'k'], ['r', 'ɾ'],
 ];
 L.id = L.ms;
+// Hungarian: digraphs first; plain s is [ʃ], sz [s]; short a is the rounded [ɒ]
+L.hu = [
+  ['ccs', 'tʃ'], ['cs', 'tʃ'], ['dzs', 'dʒ'], ['dz', 'd z'], ['ggy', 'ɟ'], ['gy', 'ɟ'], ['lly', 'j'], ['ly', 'j'],
+  ['nny', 'ɲ'], ['ny', 'ɲ'], ['ssz', 's'], ['sz', 's'], ['tty', 't j'], ['ty', 't j'], ['zs', 'ʒ'], ['s', 'ʃ'],
+  ['c', 't s'], ['a', 'ɒ'], ['á', 'a'], ['e', 'ɛ'], ['é', 'e'], ['í', 'i'], ['ó', 'o'], ['[öő]', 'ø'], ['ú', 'u'],
+  ['[üű]', 'y'], ['j', 'j'], ['r', 'r'],
+];
+// Kazakh in its Latin alphabet (ı, ñ, ğ, ş, ä, ö, ü, ū; y is the back schwa)
+L.kk = [
+  ['ş', 'ʃ'], ['ç', 'tʃ'], ['ñ', 'ŋ'], ['ğ', 'ʁ'], ['q', 'q'], ['ai', 'a ɪ'], ['ei', 'e ɪ'], ['oi', 'o ɪ'],
+  ['ä', 'æ'], ['ö', 'ø'], ['ü', 'y'], ['ū', 'ʊ'], ['ı', 'ɪ'], ['y', 'ə'], ['i', 'i'], ['j', 'ʒ'], ['h', 'h'], ['r', 'r'],
+];
+// Amharic as Wikipedia romanises it: ä the central vowel, e the sixth-order vowel, ’ an ejective (or a glottal stop)
+L.am = [
+  ['ch', 'tʃ'], ['sh', 'ʃ'], ['zh', 'ʒ'], ['ñ', 'ɲ'], ['q', 'k'], ['(?<=[ptkscq])’', ''], ['[’ʼ]', 'ʔ'],
+  ['ä', 'ə'], ['[éê]', 'e'], ['e', 'ɨ'], ['y', 'j'], ['j', 'dʒ'], ['r', 'r'],
+];
+// Bengali as the anthem is usually romanised (o for the inherent vowel), aspirates written with h
+L.bn = [
+  ['chh', 'tʃʰ'], ['bh', 'bʱ'], ['dh', 'dʱ'], ['gh', 'gʱ'], ['jh', 'dʒʱ'], ['kh', 'kʰ'], ['th', 'tʰ'], ['ph', 'pʰ'],
+  ['ch', 'tʃ'], ['sh', 'ʃ'], ['ng', 'ŋ'], ['y', 'j'], ['j', 'dʒ'], ['r', 'r'],
+];
+// Urdu (Persianised) romanised with macrons: a short a is the schwa
+L.ur = [
+  ['kh', 'x'], ['gh', 'ɣ'], ['sh', 'ʃ'], ['ch', 'tʃ'], ['zh', 'ʒ'], ['bh', 'bʱ'], ['ph', 'pʰ'], ['th', 'tʰ'],
+  ['dh', 'dʱ'], ['q', 'q'], ['ā', 'a'], ['ī', 'i'], ['ū', 'u'], ['ai', 'ɛ'], ['au', 'ɔ'], ['a', 'ə'], ['[vw]', 'ʋ'],
+  ['y', 'j'], ['j', 'dʒ'], ['r', 'ɾ'], ["'", 'ʔ'],
+];
+// Uzbek in its Latin alphabet: oʻ [o], plain o [ɒ], gʻ [ʁ], x [χ]
+L.uz = [
+  ["o[ʻ'‘]", 'o'], ["g[ʻ'‘]", 'ʁ'], ['sh', 'ʃ'], ['ch', 'tʃ'], ['ng', 'ŋ'], ['x', 'χ'], ['q', 'q'], ['ʼ', 'ʔ'],
+  ['o', 'ɒ'], ['j', 'dʒ'], ['y', 'j'], ['r', 'r'],
+];
+// Swahili
+L.sw = [
+  ["ng[’']", 'ŋ'], ['ng', 'ŋ g'], ['ny', 'ɲ'], ['ch', 'tʃ'], ['sh', 'ʃ'], ['th', 'θ'], ['dh', 'ð'], ['gh', 'ɣ'],
+  ['kh', 'x'], ['y', 'j'], ['j', 'dʒ'], ['r', 'ɾ'],
+];
 
 const compiled = {};
 function rules(lang) {
@@ -457,6 +495,11 @@ export const LANGS = {
   'south-africa-anthem': [[1, 'zu'], [5, 'st'], [10, 'af'], [14, 'en']],
   'asean-anthem': 'en', 'australia-anthem': 'en', 'south-sudan-anthem': 'en', 'united-kingdom-anthem': 'en',
   'united-states-anthem': 'en',
+  'algeria-anthem': 'ar', 'egypt-anthem': 'ar', 'kuwait-anthem': 'ar', 'morocco-anthem': 'ar', 'oman-anthem': 'ar',
+  'sudan-anthem': 'ar', 'yemen-anthem': 'ar', 'austria-anthem': 'de', 'dr-congo-anthem': 'fr',
+  'hungary-anthem': 'hu', 'kazakhstan-anthem': 'kk', 'ethiopia-anthem': 'am', 'bangladesh-anthem': 'bn',
+  'pakistan-anthem': 'ur', 'uzbekistan-anthem': 'uz', 'kenya-anthem': 'sw', 'tanzania-anthem': 'sw',
+  'nigeria-anthem': 'en', 'uganda-anthem': 'en',
 };
 export function langOf(slug, line) {
   const l = LANGS[slug];
@@ -499,7 +542,8 @@ const AFFRICATES = ['ts', 'dz', 'tʃ', 'dʒ', 'tɕ', 'dʑ', 'tʂ', 'dʐ', 'pf'];
 /** One IPA line -> its syllables ({onset, nucleus, coda}): the transcription's dots, spaces and liaisons mark where
  *  syllables meet; stress, tone and length marks go; a vowel marked non-syllabic (̯) joins its neighbour's nucleus. */
 export function ipaSyllables(line, oneSyllableWords = false) {
-  const s = line.normalize('NFD').replace(/c\u0327/g, 'ç')
+  // a click letter standing alone (ǀ ǁ) is the transcription's phrase bar (Bangladesh), not a click
+  const s = line.replace(/(^|\s)[ǀǁ](?=\s|$)/gu, '$1 ').normalize('NFD').replace(/c\u0327/g, 'ç')
     .replace(/[\[\]\/¦|‖()⟨⟩«»"“”,;:!?…]/g, ' ').replace(/[ˈˌ'ːˑ˥˦˧˨˩⁰¹²³⁴⁵⁶⁷⁸⁹0-9ꜜꜛ↗↘]/g, '')
     .replace(/[̴̝̞̟̠̤̥̰̹̜̪̺̻̀́̂̄̋̌̏̆̈̊̽̚ˀʼˠˤʷ̚]/g, '')
     .replace(/[͜͡]/g, '');                 // tie bars: the affricate is read as one below
@@ -624,20 +668,23 @@ export function readIpaLine(ipa, pieces, wordEnds, lang, fallback) {
   for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) {
     const c = cost[i][j];
     if (c >= INF) continue;
-    const step = (di, dj, add) => { if (i + di <= m && j + dj <= n && c + add < cost[i + di][j + dj]) { cost[i + di][j + dj] = c + add; from[i + di][j + dj] = [di, dj]; } };
+    const step = (di, dj, add, drop = false) => { if (i + di <= m && j + dj <= n && c + add < cost[i + di][j + dj]) { cost[i + di][j + dj] = c + add; from[i + di][j + dj] = [di, dj, drop]; } };
     if (j < n) {
       if (i < m) step(1, 1, 1 - sim(pl[j], lat[i]));
       if (i + 1 < m) step(2, 1, 1.35 - sim(pl[j], lat[i] + lat[i + 1]));
       step(0, 1, 1.1);                      // the piece read by its spelling
     }
     if (i < m && j > 0) step(1, 0, 1.2);    // a syllable no note sings: it joins the piece before
+    // a syllable before the line's first note or after its last: Wikipedia's line runs on into the sung line before
+    // or after (Tanzania's "mu.ᵑɡu i.ɓɑ.ri.ki" for "I-ba-ri-ki"): not sung here
+    if (i < m && (j === 0 || j === n)) step(1, 0, 0.6, true);
   }
   const take = Array.from({ length: n }, () => []), own = new Array(n).fill(true);
   let i = m, j = n, exact = true;
   while (i > 0 || j > 0) {
-    const [di, dj] = from[i][j];
+    const [di, dj, drop] = from[i][j];
     if (dj === 1) { for (let k = i - di; k < i; k++) take[j - 1].push(k); own[j - 1] = di > 0; }
-    else take[j - 1 < 0 ? 0 : j - 1].unshift(i - 1);
+    else if (!drop) take[j - 1 < 0 ? 0 : j - 1].unshift(i - 1);
     if (!(di === 1 && dj === 1)) exact = false;
     i -= di; j -= dj;
   }

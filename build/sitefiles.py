@@ -14,20 +14,25 @@ from xml.sax.saxutils import escape as xesc
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from pages import (kind, BRAND, DOCS, MANIFEST, PERSON, PUB, REGION_NAMES, SITE, SLOT_BETWEEN, SLOT_MULTI2, SLOT_TOP, TODAY,  # noqa: E402
+from pages import (kind, kind_of, BRAND, DOCS, MANIFEST, PERSON, PUB, REGION_NAMES, SITE, SLOT_BETWEEN, SLOT_MULTI2, SLOT_TOP, TODAY,  # noqa: E402
                    ad, country_title, e, flag, faq_block, faq_ld, footer, head, header)
 
 from rights import CR, RIGHTS  # noqa: E402
+from songs import is_song  # noqa: E402
 
-REGION_ORDER = ['asia', 'europe', 'americas', 'middle-east', 'africa', 'oceania']
+REGION_ORDER = ['asia', 'europe', 'americas', 'middle-east', 'africa', 'oceania', 'songs']   # songs: the non-anthem pieces, last
 
 
 def home(man: dict) -> str:
     items_k = sorted(man.items(), key=lambda kv: country_title(kv[1]['country']).lower())
     items = [v for _k, v in items_k]
     total_parts = sum(v['parts'] for v in items)
+    n_anthems = sum(1 for k, _v in items_k if not is_song(k))
+    songs = [(k, v) for k, v in items_k if is_song(k)]
+    also = (' Also here, not an anthem: ' + ', '.join(f'{e(v["title"])} ({kind_of(k)[1]} {e(country_title(v["country"]))})'
+                                                      for k, v in songs) + '.') if songs else ''
     title = 'National Anthem Sheet Music & Orchestra MIDI | Anthem Madness'
-    desc = (f'Free sheet music and MIDI of {len(items)} national anthems in full orchestral arrangements: read the full '
+    desc = (f'Free sheet music and MIDI of {n_anthems} national anthems in full orchestral arrangements: read the full '
             f'score as the orchestra plays, the melody with lyrics and every instrument as a PDF part (violin, flute, trumpet ...).')
     sections = []
     regions = [r for r in REGION_ORDER if any(v['region'] == r for v in items)]
@@ -49,7 +54,7 @@ def home(man: dict) -> str:
             cards.append(ad(SLOT_BETWEEN, fmt='horizontal', cls='ad-cell', extra=' data-full-width-responsive="false"'))
         sections.append(f'<section class="region" aria-labelledby="r-{r}"><h2 id="r-{r}">{REGION_NAMES[r]}</h2>'
                         f'<div class="an-grid">{"".join(cards)}</div></section>')
-    copyrighted = [country_title(v['country']) for k, v in items_k if RIGHTS.get(k, ('',))[0] == CR]
+    copyrighted = [country_title(v['country']) for k, v in items_k if RIGHTS.get(k, ('',))[0] == CR and not is_song(k)]
     faq = [('What licence are the arrangements under?',
             'It depends on the melody. Most national anthems are in the public domain: their arrangements here, with '
             'the sheet music and MIDI files, are licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, '
@@ -71,14 +76,14 @@ def home(man: dict) -> str:
          'isPartOf': {'@id': SITE + '/#website'}, 'dateModified': TODAY.isoformat(),
          'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(items), 'itemListElement': [
              {'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/{v["country_slug"]}/',
-              'name': f'{v["title"]} ({kind(k)} of {country_title(v["country"])})'} for i, (k, v) in enumerate(items_k)]}},
+              'name': f'{v["title"]} ({kind_of(k)[0]} {country_title(v["country"])})'} for i, (k, v) in enumerate(items_k)]}},
         {'@type': 'Person', '@id': PERSON, 'name': 'Adjie Brotosukmono', 'alternateName': 'adjiebrotot',
          'url': 'https://www.adjiebrotots.com/'},
         faq_ld(faq)]}
     body = f'''<main class="container">
 <div class="page-title home-title">
   <h1>National anthem sheet music &amp; orchestra MIDI</h1>
-  <p class="geo">Sheet music and MIDI of {len(items)} national anthems arranged for full orchestra: the full score, a part for every instrument and the melody with its words. {total_parts} parts in all.</p>
+  <p class="geo">Sheet music and MIDI of {n_anthems} national anthems arranged for full orchestra: the full score, a part for every instrument and the melody with its words. {total_parts} parts in all.{also}</p>
 </div>
 {ad(SLOT_TOP, fmt='horizontal', cls='ad-top')}
 <label class="search"><span class="field-label">Find an anthem</span>
@@ -221,9 +226,12 @@ def llms(man: dict) -> str:
              'horn (French horn in F), trumpet (in B flat), trombone, tuba, timpani, percussion, harp, piano, choir.',
              '- The melodies are the official tunes, note for note; only the orchestration is new.', '',
              '## Anthems', '']
-    for k, v in items_k:
+    for k, v in [kv for kv in items_k if not is_song(kv[0])] + ([('', None)] if any(is_song(k) for k, _ in items_k) else []) + [kv for kv in items_k if is_song(kv[0])]:
+        if v is None:
+            lines += ['', '## Non-anthem', '']
+            continue
         nat = v['native'][0] if v.get('native') and v['native'][0] != v['title'] else ''
-        lines.append(f'- [{v["title"]}]({SITE}/{v["country_slug"]}/): {kind(k).lower()} of {country_title(v["country"])}'
+        lines.append(f'- [{v["title"]}]({SITE}/{v["country_slug"]}/): {kind_of(k)[1].replace("the ", "", 1)} {country_title(v["country"])}'
                      + (f' ({nat})' if nat else '') + f'; {v.get("key_meter", "")}, {v.get("length", "")}; '
                      f'instruments: {", ".join(v["insts"])}.')
     return '\n'.join(lines) + '\n'
