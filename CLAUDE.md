@@ -21,6 +21,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/data.py` | reads one arrangement from anthem-orchestra (`work/<slug>/song.json`, `analysis.json`, `guide.json`, `lyrics-map.json`, `output/orchestra/<slug>.mid`, `work/youtube/anthems.py`, `DESCRIPTIONS.md`); staff abbreviations |
 | `build/engrave.py` | song.json notes to MusicXML: quantising (32nd and triplet grids), voices, ties, triplets, beams, rolls, let-ring, keys, dynamics, tempo and rehearsal marks |
 | `build/instruments.py` | which instrument page a part goes on, its clef and transposition, the percussion key map |
+| `build/songs.py` | pieces that are not anthems (`SONGS`: an anthems.py-style entry + `page` folder, `desc` name in DESCRIPTIONS.md, region `songs`): "Song from <country>" copy, the country's flag (`FLAGS` by page slug), the home page's last section "Non-anthem", never in "More national anthems"; key changes from form.txt when the source MIDI has none |
 | `build/i18n.py` | search words in each anthem's language (`LANG_OF`, `WORDS`) |
 | `build/pages.py` | HTML of the country (full score), melody and instrument pages, the player bar, the `/full-score/` redirect (SEO head, JSON-LD, ad slots) |
 | `build/sitefiles.py` | home, 404, privacy redirect, sitemap (with share images), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll |
@@ -113,6 +114,15 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-01: Non-anthem pieces (the user's call: publish them in a section of their own, with the country's flag):
+  Friendly Father (North Korea, Jong Chun Il / An Pun Hui, 2024, CC BY) at `/friendly-father/` (the country folder
+  is its anthem's), metadata in `build/songs.py` so anthem-orchestra's anthems.py (YouTube copy) stays anthems
+  only; it was in build.py's `SKIP` before. Its source piano MIDI has no key signatures: data.py reads the keys of
+  form.txt for songs.py pieces only (Qatar and UAE also have none and would have changed). DESCRIPTIONS.md finds an
+  anthem by country, so a song would have taken North Korea's anthem row: `desc` names its row. Morocco's
+  DESCRIPTIONS row has no closing pipe and its key, length and tempo were blank: the row regex now accepts that.
+  synth.mjs keeps measured MIDIs in `build/.cache/loudness.json` and writes them back: a renamed file's old entry
+  must go from the cache too.
 - 2026-12-01: 19 anthems added (Pakistan ... Oman batch; 78 in all, 1,370 pages). New WORDS tables hu, kk, uz, sw,
   am, bn, ur and g2p tables `L.hu/kk/am/bn/ur/uz/sw`; IPA for 16 (wiki_ipa `ARTICLE` rows where the article is not the
   title). `add.py` on a batch still stops at the first MIDI with no loudness: run `build.py --only <slug>` per slug

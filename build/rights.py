@@ -15,6 +15,7 @@ BY_SA = ('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/')
 BY = ('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/')
 
 RIGHTS = {
+    'friendly-father': (CR, None, 2024),
     'algeria-anthem': (CR, None, 1956),
     'austria-anthem': (PD, None, 1791),
     'bangladesh-anthem': (PD, None, 1905),
@@ -130,6 +131,7 @@ COMPOSER = {
     'venezuela-anthem': 'Juan José Landaeta (attributed)',
 }
 LYRICIST = {   # '' = no lyricist to name
+    'friendly-father': 'An Pun Hui',   # the song's words (the arrangement is instrumental)
     'austria-anthem': 'Paula von Preradović',
     'kazakhstan-anthem': 'Jumeken Näjımedenov and Nursultan Nazarbayev',
     'kenya-anthem': 'the Kenya Anthem Commission',

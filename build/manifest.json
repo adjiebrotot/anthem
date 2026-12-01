@@ -663,6 +663,39 @@
   "title": "La Marseillaise",
   "updated": "2026-12-01"
  },
+ "friendly-father": {
+  "country": "North Korea",
+  "country_slug": "friendly-father",
+  "english": null,
+  "image": "/friendly-father/img/friendly-father-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C, then A, D, Bb, B major, 4/4",
+  "length": "3:53",
+  "native": [
+   "친근한 어버이"
+  ],
+  "parts": 20,
+  "region": "songs",
+  "title": "Friendly Father",
+  "updated": "2026-12-01"
+ },
  "germany-anthem": {
   "country": "Germany",
   "country_slug": "germany",
@@ -1267,8 +1300,8 @@
    "cello",
    "double-bass"
   ],
-  "key_meter": "",
-  "length": "",
+  "key_meter": "F minor, 4/4",
+  "length": "1:30",
   "native": [
    "النشيد الشريف"
   ],

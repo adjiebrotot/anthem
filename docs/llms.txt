@@ -56,7 +56,7 @@ Access: free, no account. Licence: CC BY-SA 4.0 where the melody is in the publi
 - [Negaraku](https://anthem.adjiebrotots.com/malaysia/): national anthem of Malaysia; F major, 4/4, 1:22; instruments: flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba, timpani, percussion, harp, violin, viola, cello, double-bass.
 - [Himno Nacional Mexicano](https://anthem.adjiebrotots.com/mexico/): national anthem of Mexico; C major (C minor / Eb in the stanza's second half), 4/4, 2:13; instruments: flute, clarinet, horn, trumpet, trombone, tuba, timpani, percussion, harp, violin, viola, cello, double-bass.
 - [Mongol Ulsyn Töriin Duulal](https://anthem.adjiebrotots.com/mongolia/): national anthem of Mongolia (Монгол Улсын төрийн дуулал); Ab major, 4/4, 0:57; instruments: horn, trumpet, trombone, tuba, timpani, percussion, choir, violin, viola, cello, double-bass.
-- [Hymne Chérifien](https://anthem.adjiebrotots.com/morocco/): national anthem of Morocco (النشيد الشريف); , ; instruments: flute, oboe, clarinet, trumpet, trombone, tuba, timpani, percussion, harp, choir, violin, viola, cello, double-bass.
+- [Hymne Chérifien](https://anthem.adjiebrotots.com/morocco/): national anthem of Morocco (النشيد الشريف); F minor, 4/4, 1:30; instruments: flute, oboe, clarinet, trumpet, trombone, tuba, timpani, percussion, harp, choir, violin, viola, cello, double-bass.
 - [Kaba Ma Kyei](https://anthem.adjiebrotots.com/myanmar/): national anthem of Myanmar (ကမ္ဘာမကျေ); Ab major, 2/4, 1:49; instruments: flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba, timpani, percussion, harp, choir, violin, viola, cello, double-bass.
 - [Het Wilhelmus](https://anthem.adjiebrotots.com/netherlands/): national anthem of Netherlands; G major, 4/4, 1:45; instruments: oboe, bassoon, horn, trombone, tuba, timpani, percussion, harp, choir, violin, viola, cello, double-bass.
 - [God Defend New Zealand / Aotearoa](https://anthem.adjiebrotots.com/new-zealand/): national anthem of New Zealand (Aotearoa); G major, 4/4, 1:48; instruments: flute, horn, trumpet, trombone, tuba, timpani, percussion, piano, choir, violin, viola, cello, double-bass.
@@ -95,3 +95,7 @@ Access: free, no account. Licence: CC BY-SA 4.0 where the melody is in the publi
 - [Gloria al Bravo Pueblo](https://anthem.adjiebrotots.com/venezuela/): national anthem of Venezuela; A major, 2/4, 1:35; instruments: flute, oboe, clarinet, horn, trumpet, trombone, tuba, timpani, percussion, harp, violin, viola, cello, double-bass.
 - [Tiến Quân Ca](https://anthem.adjiebrotots.com/vietnam/): national anthem of Vietnam; Bb major, 4/4, 0:57; instruments: horn, trumpet, trombone, tuba, timpani, percussion, violin, viola, cello, double-bass.
 - [Raddidi Ayyatuha d-Dunya Nashidi](https://anthem.adjiebrotots.com/yemen/): national anthem of Yemen (رددي أيتها الدنيا نشيدي); F major, 4/4 (triplet swing), 2:19; instruments: flute, oboe, clarinet, bassoon, trumpet, trombone, tuba, timpani, percussion, harp, choir, violin, viola, cello, double-bass.
+
+## Non-anthem
+
+- [Friendly Father](https://anthem.adjiebrotots.com/friendly-father/): a song from North Korea (친근한 어버이); C, then A, D, Bb, B major, 4/4, 3:53; instruments: flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba, timpani, percussion, harp, choir, violin, viola, cello, double-bass.

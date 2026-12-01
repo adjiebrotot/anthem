@@ -37,7 +37,7 @@ DOCS = ROOT / 'docs'
 CACHE = HERE / '.cache'
 SITE = 'https://anthem.adjiebrotots.com'
 ARRANGER = 'Arr. Anthem Madness (adjiebrotot)'
-SKIP = {'friendly-father'}          # not an anthem
+SKIP: set[str] = set()   # arrangements never published (non-anthem pieces are in songs.py)
 VEROVIO = verovio.toolkit().getVersion().split('-')[0]   # score.js loads this version of Verovio's toolkit
 
 
@@ -275,7 +275,7 @@ TITLE_SLUG = {'kazakhstan-anthem': 'menin-qazaqstanym'}
 def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, vocal_jobs: list) -> Built:
     arr = load(orch, slug, anthems, descs)
     m = arr.meta
-    country = country_slug(m['country'])
+    country = m.get('page') or country_slug(m['country'])
     title_slug = TITLE_SLUG.get(slug) or slugify(m['title'].split('(')[0])
     b = Built(arr=arr, country=country, title_slug=title_slug)
     out = DOCS / country
