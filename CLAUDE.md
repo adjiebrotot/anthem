@@ -54,8 +54,8 @@ get more room on a phone). Play loads spessasynth (an AudioWorklet SoundFont syn
 runs) with only the presets the page's orchestra MIDI uses, then plays that MIDI through the anthem's gain (to -16
 LUFS, as the app does) and a limiter. `#amPlayer` holds the MIDI's tempo map ([beat, second, bpm]), which turns the
 sequencer's time into beats, and Verovio's timemap gives every note's start and end in beats: notes sounding get the
-class `playing`, a band behind the notes follows them (it covers the measure while the part rests), the page scrolls
-with the music, a click on a note plays from there, speed 0.5 to 1.25. Instrument pages highlight their part and
+class `playing`, a band behind the notes follows them (it covers the measure while the part rests), Follow scrolls the
+score's line sideways with the music (never the page), a click on a note plays from there, speed 0.5 to 1.25. Instrument pages highlight their part and
 offer the full orchestra, the part alone or the orchestra without it (channel mute; a part's channel is port * 16 +
 channel, spessasynth's multi-port numbering).
 
@@ -114,6 +114,9 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-01: Follow also scrolled the window vertically to keep the playing system in view, which fought the
+  reader scrolling the page (user): `placeCursor()` now only scrolls the score's own line sideways (`keepInLine`);
+  the vertical `scrollByPx` is gone. Shipped by swapping score.js's `?v=` hash in every page.
 - 2026-12-01: Non-anthem pieces (the user's call: publish them in a section of their own, with the country's flag):
   Friendly Father (North Korea, Jong Chun Il / An Pun Hui, 2024, CC BY) at `/friendly-father/` (the country folder
   is its anthem's), metadata in `build/songs.py` so anthem-orchestra's anthems.py (YouTube copy) stays anthems

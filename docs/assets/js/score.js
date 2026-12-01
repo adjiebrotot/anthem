@@ -232,26 +232,8 @@
     cursor.style.height = (bottom - top + 8) + 'px';
     if (follow && (playing() || showCursor)) keepInLine(page.parentNode, hr.left + hr.width / 2);
     showCursor = false;
-    if (!follow || quiet || !playing()) { curSystem = sys; return; }
-    var barEl = document.getElementById('player');
-    var minTop = barEl ? barEl.getBoundingClientRect().bottom + 12 : 12, maxBottom = window.innerHeight - 12;
-    if (sys !== curSystem && bottom - top <= maxBottom - minTop) {
-      // a new line of music: bring the whole system into view if it is not
-      curSystem = sys;
-      if (top < minTop || bottom > maxBottom) scrollByPx(top - minTop);
-      return;
-    }
+    // Follow scrolls the score's own line sideways only: the page's vertical scroll stays with the reader
     curSystem = sys;
-    // a system taller than the screen (a full score on a phone): keep the notes being played in view
-    var a = Infinity, z = -Infinity;
-    Object.keys(on).forEach(function (id) {
-      var x = document.getElementById(id);
-      if (!x) return;
-      var r = x.getBoundingClientRect();
-      a = Math.min(a, r.top); z = Math.max(z, r.bottom);
-    });
-    if (a === Infinity) return;
-    if (a < minTop || z > maxBottom) scrollByPx(Math.min(a - minTop, z - maxBottom + (maxBottom - minTop) / 3));
   }
   // sideways: the notes being played stay in the left part of the line, clear of the pinned names
   var lastSide = 0;
@@ -264,13 +246,6 @@
     lastSide = now;
     var target = scroll.scrollLeft + x - (r.left + namesW + (scroll.clientWidth - namesW) * 0.2);
     scroll.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
-  }
-  var lastScroll = 0;
-  function scrollByPx(dy) {
-    var now = Date.now();
-    if (Math.abs(dy) < 2 || now - lastScroll < 350) return;
-    lastScroll = now;
-    window.scrollTo({ top: window.scrollY + dy, behavior: 'smooth' });
   }
 
   /* ------------------------------------------------------------------ player
