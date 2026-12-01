@@ -15,6 +15,25 @@ BY_SA = ('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/')
 BY = ('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/')
 
 RIGHTS = {
+    'algeria-anthem': (CR, None, 1956),
+    'austria-anthem': (PD, None, 1791),
+    'bangladesh-anthem': (PD, None, 1905),
+    'dr-congo-anthem': (CR, None, 1960),
+    'egypt-anthem': (PD, None, 1923),
+    'ethiopia-anthem': (CR, None, 1992),
+    'hungary-anthem': (PD, None, 1844),
+    'kazakhstan-anthem': (CR, None, 1956),
+    'kenya-anthem': (CR, 'the Government of Kenya', 1963),
+    'kuwait-anthem': (CR, None, 1978),
+    'morocco-anthem': (CR, None, 1952),
+    'nigeria-anthem': (CR, 'the Government of Nigeria', 1960),
+    'oman-anthem': (CR, None, 1932),
+    'pakistan-anthem': (PD, None, 1949),
+    'sudan-anthem': (CR, None, 1956),
+    'tanzania-anthem': (PD, None, 1897),
+    'uganda-anthem': (CR, None, 1962),
+    'uzbekistan-anthem': (CR, None, 1947),
+    'yemen-anthem': (CR, None, 1979),
     'argentina-anthem': (PD, None, 1813),
     'asean-anthem': (CR, 'the ASEAN Secretariat', 2008),
     'australia-anthem': (PD, None, 1878),
@@ -89,6 +108,11 @@ def licence(slug: str) -> tuple[str, str]:
 # ------------------------------------------------------------------------------------------------ credit lines
 # The names in an attribution, where anthems.py's music / words text (years, notes, phrases) does not read as one.
 COMPOSER = {
+    'austria-anthem': 'Wolfgang Amadeus Mozart (attributed; also credited to Johann Holzer)',
+    'bangladesh-anthem': 'Rabindranath Tagore, on a Baul tune by Gagan Harkara',
+    'egypt-anthem': 'Sayed Darwish',
+    'kenya-anthem': 'the Kenya Anthem Commission, on a traditional Pokomo lullaby',
+    'tanzania-anthem': 'Enoch Mankayi Sontonga',
     'israel-anthem': 'Samuel Cohen, after the folk song "Carul cu boi"',
     'south-sudan-anthem': 'students and faculty of the University of Juba',
     'bahrain-anthem': 'an uncredited composer',
@@ -106,6 +130,10 @@ COMPOSER = {
     'venezuela-anthem': 'Juan José Landaeta (attributed)',
 }
 LYRICIST = {   # '' = no lyricist to name
+    'austria-anthem': 'Paula von Preradović',
+    'kazakhstan-anthem': 'Jumeken Näjımedenov and Nursultan Nazarbayev',
+    'kenya-anthem': 'the Kenya Anthem Commission',
+    'tanzania-anthem': '',
     'south-sudan-anthem': '',
     'australia-anthem': 'Peter Dodds McCormick',
     'belgium-anthem': 'Jenneval and Charles Rogier',

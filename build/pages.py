@@ -13,6 +13,7 @@ from pathlib import Path
 
 from i18n import LANG_OF, native_phrase, words
 import random
+import re
 
 from rights import CR, composer, licence, lyricist, rights
 
@@ -60,6 +61,10 @@ def country_title(c: str) -> str:
 # flag file (docs/assets/img/flags/<code>.svg, from the flag-icons package, MIT) per country slug. An SVG, not an
 # emoji: Windows draws flag emoji as two letters.
 FLAGS = {
+    'algeria': 'dz', 'austria': 'at', 'bangladesh': 'bd', 'dr-congo': 'cd', 'egypt': 'eg', 'ethiopia': 'et',
+    'hungary': 'hu', 'kazakhstan': 'kz', 'kenya': 'ke', 'kuwait': 'kw', 'morocco': 'ma', 'nigeria': 'ng',
+    'oman': 'om', 'pakistan': 'pk', 'sudan': 'sd', 'tanzania': 'tz', 'uganda': 'ug', 'uzbekistan': 'uz',
+    'yemen': 'ye',
     'argentina': 'ar', 'asean': 'asean', 'australia': 'au', 'bahrain': 'bh', 'belgium': 'be', 'brazil': 'br',
     'brunei': 'bn', 'cambodia': 'kh', 'canada': 'ca', 'china': 'cn', 'colombia': 'co', 'denmark': 'dk',
     'european-union': 'eu', 'finland': 'fi', 'france': 'fr', 'germany': 'de', 'greece': 'gr', 'india': 'in',
@@ -268,6 +273,20 @@ class Ctx:
         return self.w['inst'].get(slug, '')
 
 
+def agents_ld(name: str):
+    """A credit line (rights.composer / lyricist) as schema.org agents: the people named, an Organization for a body
+    ("the Kenya Anthem Commission"), None for an unnamed one ("an unknown composer")."""
+    base = re.split(r',\s*(?:on|after|harmonised|his)\b|\s*\(', name or '')[0].strip()
+    if not base or base.startswith(('an ', 'a ')):
+        return None
+    if base[0].islower() or re.search(r'\b(Commission|Government|Secretariat)\b', base):
+        base = re.sub(r'^the ', '', base)
+        return {'@type': 'Organization', 'name': base[0].upper() + base[1:]}
+    people = [x.strip() for x in re.split(r',\s*|\s+and\s+', base) if x.strip() and x.strip() != 'others']
+    ld = [{'@type': 'Person', 'name': x} for x in people]
+    return ld[0] if len(ld) == 1 else ld
+
+
 def composition_ld(c: Ctx) -> dict:
     m = c.m
     alt = [x for x in c.native if x != c.title][:3]
@@ -275,11 +294,13 @@ def composition_ld(c: Ctx) -> dict:
         alt.insert(0, m['english'])
     d = {'@type': 'MusicComposition', '@id': f'{SITE}{c.base}#anthem', 'name': c.title, 'alternateName': alt,
          'description': f"{c.Kind[0]}{c.Kind[1:].lower()} of {c.country}.", 'url': SITE + c.base,
-         'composer': {'@type': 'Person', 'name': m['music']}, 'inLanguage': m['language'],
+         'inLanguage': m['language'],
          'musicArrangement': {'@type': 'MusicComposition', 'name': f'{c.title} (orchestral arrangement)',
                               'creator': {'@id': PERSON}, 'license': c.lic_url}}
-    if m.get('words') and 'instrumental' not in m['language'].lower():
-        d['lyricist'] = {'@type': 'Person', 'name': m['words']}
+    if comp := agents_ld(composer(c.arr.slug, m.get('music', ''))):
+        d['composer'] = comp
+    if lyr := agents_ld(lyricist(c.arr.slug, m.get('words', ''), m.get('language', ''))):
+        d['lyricist'] = lyr
     return d
 
 

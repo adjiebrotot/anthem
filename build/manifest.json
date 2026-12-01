@@ -1,4 +1,36 @@
 {
+ "algeria-anthem": {
+  "country": "Algeria",
+  "country_slug": "algeria",
+  "english": "We Pledge",
+  "image": "/algeria/img/kassaman-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F major, 2/4",
+  "length": "1:13",
+  "native": [
+   "قَسَمًا"
+  ],
+  "parts": 19,
+  "region": "africa",
+  "title": "Kassaman",
+  "updated": "2026-12-01"
+ },
  "argentina-anthem": {
   "country": "Argentina",
   "country_slug": "argentina",
@@ -31,7 +63,7 @@
   "parts": 21,
   "region": "americas",
   "title": "Himno Nacional Argentino",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "asean-anthem": {
   "country": "ASEAN",
@@ -63,7 +95,7 @@
   "parts": 19,
   "region": "asia",
   "title": "The ASEAN Way",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "australia-anthem": {
   "country": "Australia",
@@ -95,7 +127,40 @@
   "parts": 20,
   "region": "oceania",
   "title": "Advance Australia Fair",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "austria-anthem": {
+  "country": "Austria",
+  "country_slug": "austria",
+  "english": "Land of Mountains, Land on the River",
+  "image": "/austria/img/land-der-berge-land-am-strome-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Eb major, 3/4",
+  "length": "3:29",
+  "native": [
+   "Land der Berge, Land am Strome"
+  ],
+  "parts": 21,
+  "region": "europe",
+  "title": "Land der Berge, Land am Strome",
+  "updated": "2026-12-01"
  },
  "bahrain-anthem": {
   "country": "Bahrain",
@@ -127,7 +192,39 @@
   "parts": 18,
   "region": "middle-east",
   "title": "Bahrainona",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "bangladesh-anthem": {
+  "country": "Bangladesh",
+  "country_slug": "bangladesh",
+  "english": "My Golden Bengal",
+  "image": "/bangladesh/img/amar-shonar-bangla-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "D (mixolydian), 6/8",
+  "length": "3:06",
+  "native": [
+   "আমার সোনার বাংলা"
+  ],
+  "parts": 21,
+  "region": "asia",
+  "title": "Amar Shonar Bangla",
+  "updated": "2026-12-01"
  },
  "belgium-anthem": {
   "country": "Belgium",
@@ -158,7 +255,7 @@
   "parts": 19,
   "region": "europe",
   "title": "La Brabançonne",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "brazil-anthem": {
   "country": "Brazil",
@@ -190,7 +287,7 @@
   "parts": 18,
   "region": "americas",
   "title": "Hino Nacional Brasileiro",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "brunei-anthem": {
   "country": "Brunei",
@@ -222,7 +319,7 @@
   "parts": 16,
   "region": "asia",
   "title": "Allah Peliharakan Sultan",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "cambodia-anthem": {
   "country": "Cambodia",
@@ -255,7 +352,7 @@
   "parts": 18,
   "region": "asia",
   "title": "Nokoreach",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "canada-anthem": {
   "country": "Canada",
@@ -287,7 +384,7 @@
   "parts": 21,
   "region": "americas",
   "title": "O Canada",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "china-anthem": {
   "country": "China",
@@ -315,7 +412,7 @@
   "parts": 13,
   "region": "asia",
   "title": "March of the Volunteers",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "colombia-anthem": {
   "country": "Colombia",
@@ -346,7 +443,7 @@
   "parts": 19,
   "region": "americas",
   "title": "Himno Nacional de la República de Colombia",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "denmark-anthem": {
   "country": "Denmark",
@@ -376,7 +473,103 @@
   "parts": 17,
   "region": "europe",
   "title": "Der er et yndigt land",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "dr-congo-anthem": {
+  "country": "DR Congo",
+  "country_slug": "dr-congo",
+  "english": "Arise, Congolese",
+  "image": "/dr-congo/img/debout-congolais-orchestra-score.png",
+  "insts": [
+   "flute",
+   "clarinet",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major, 4/4",
+  "length": "1:28",
+  "native": [
+   "Debout Congolais"
+  ],
+  "parts": 22,
+  "region": "africa",
+  "title": "Debout Congolais",
+  "updated": "2026-12-01"
+ },
+ "egypt-anthem": {
+  "country": "Egypt",
+  "country_slug": "egypt",
+  "english": "My Homeland, My Homeland, My Homeland",
+  "image": "/egypt/img/bilady-bilady-bilady-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F major, 2/4",
+  "length": "1:43",
+  "native": [
+   "بلادي بلادي بلادي"
+  ],
+  "parts": 20,
+  "region": "africa",
+  "title": "Bilady, Bilady, Bilady",
+  "updated": "2026-12-01"
+ },
+ "ethiopia-anthem": {
+  "country": "Ethiopia",
+  "country_slug": "ethiopia",
+  "english": "March Forward, Dear Mother Ethiopia",
+  "image": "/ethiopia/img/wedefit-gesgeshi-widd-innat-ityopp-ya-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major (pentatonic), 2/4",
+  "length": "1:24",
+  "native": [
+   "ወደፊት ገስግሺ ውድ እናት ኢትዮጵያ"
+  ],
+  "parts": 23,
+  "region": "africa",
+  "title": "Wedefit Gesgeshi, Widd Innat Ityopp'ya",
+  "updated": "2026-12-01"
  },
  "european-union-anthem": {
   "country": "the European Union",
@@ -409,7 +602,7 @@
   "parts": 21,
   "region": "europe",
   "title": "Anthem of Europe (Ode to Joy)",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "finland-anthem": {
   "country": "Finland",
@@ -439,7 +632,7 @@
   "parts": 15,
   "region": "europe",
   "title": "Maamme",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "france-anthem": {
   "country": "France",
@@ -468,7 +661,7 @@
   "parts": 16,
   "region": "europe",
   "title": "La Marseillaise",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "germany-anthem": {
   "country": "Germany",
@@ -500,7 +693,7 @@
   "parts": 19,
   "region": "europe",
   "title": "Das Lied der Deutschen",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "greece-anthem": {
   "country": "Greece",
@@ -534,7 +727,41 @@
   "parts": 18,
   "region": "europe",
   "title": "Ymnos eis tin Eleftherian",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "hungary-anthem": {
+  "country": "Hungary",
+  "country_slug": "hungary",
+  "english": "Hymn",
+  "image": "/hungary/img/himnusz-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "piano",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major, 4/4",
+  "length": "2:37",
+  "native": [
+   "Himnusz"
+  ],
+  "parts": 22,
+  "region": "europe",
+  "title": "Himnusz",
+  "updated": "2026-12-01"
  },
  "india-anthem": {
   "country": "India",
@@ -567,7 +794,7 @@
   "parts": 18,
   "region": "asia",
   "title": "Jana Gana Mana",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "indonesia-anthem": {
   "country": "Indonesia",
@@ -600,7 +827,7 @@
   "parts": 24,
   "region": "asia",
   "title": "Indonesia Raya",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "iran-anthem": {
   "country": "Iran",
@@ -632,7 +859,7 @@
   "parts": 22,
   "region": "middle-east",
   "title": "Sorud-e Melli-ye Jomhuri-ye Eslami-ye Iran",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "iraq-anthem": {
   "country": "Iraq",
@@ -665,7 +892,7 @@
   "parts": 21,
   "region": "asia",
   "title": "Mawtini",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "ireland-anthem": {
   "country": "Ireland",
@@ -699,7 +926,7 @@
   "parts": 20,
   "region": "europe",
   "title": "Amhrán na bhFiann",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "israel-anthem": {
   "country": "Israel",
@@ -732,7 +959,7 @@
   "parts": 21,
   "region": "asia",
   "title": "Hatikvah",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "italy-anthem": {
   "country": "Italy",
@@ -762,7 +989,7 @@
   "parts": 17,
   "region": "europe",
   "title": "Il Canto degli Italiani",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "japan-anthem": {
   "country": "Japan",
@@ -796,7 +1023,104 @@
   "parts": 18,
   "region": "asia",
   "title": "Kimigayo",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "kazakhstan-anthem": {
+  "country": "Kazakhstan",
+  "country_slug": "kazakhstan",
+  "english": "My Kazakhstan",
+  "image": "/kazakhstan/img/menin-qazaqstanym-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "D minor / F major, 2/4",
+  "length": "2:08",
+  "native": [
+   "Менің Қазақстаным"
+  ],
+  "parts": 22,
+  "region": "asia",
+  "title": "Menıñ Qazaqstanym",
+  "updated": "2026-12-01"
+ },
+ "kenya-anthem": {
+  "country": "Kenya",
+  "country_slug": "kenya",
+  "english": "O God of All Creation",
+  "image": "/kenya/img/ee-mungu-nguvu-yetu-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "A minor, 4/4",
+  "length": "2:04",
+  "native": [
+   "Ee Mungu Nguvu Yetu"
+  ],
+  "parts": 24,
+  "region": "africa",
+  "title": "Ee Mungu Nguvu Yetu",
+  "updated": "2026-12-01"
+ },
+ "kuwait-anthem": {
+  "country": "Kuwait",
+  "country_slug": "kuwait",
+  "english": "National Anthem of Kuwait",
+  "image": "/kuwait/img/al-nasheed-al-watani-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major, 6/8",
+  "length": "1:38",
+  "native": [
+   "النشيد الوطني الكويتي"
+  ],
+  "parts": 22,
+  "region": "asia",
+  "title": "Al-Nasheed al-Watani",
+  "updated": "2026-12-01"
  },
  "laos-anthem": {
   "country": "Laos",
@@ -830,7 +1154,7 @@
   "parts": 23,
   "region": "asia",
   "title": "Pheng Xat Lao",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "malaysia-anthem": {
   "country": "Malaysia",
@@ -862,7 +1186,7 @@
   "parts": 17,
   "region": "asia",
   "title": "Negaraku",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "mexico-anthem": {
   "country": "Mexico",
@@ -892,7 +1216,7 @@
   "parts": 18,
   "region": "americas",
   "title": "Himno Nacional Mexicano",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "mongolia-anthem": {
   "country": "Mongolia",
@@ -920,7 +1244,38 @@
   "parts": 14,
   "region": "asia",
   "title": "Mongol Ulsyn Töriin Duulal",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "morocco-anthem": {
+  "country": "Morocco",
+  "country_slug": "morocco",
+  "english": "Cherifian Anthem",
+  "image": "/morocco/img/hymne-cherifien-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "",
+  "length": "",
+  "native": [
+   "النشيد الشريف"
+  ],
+  "parts": 21,
+  "region": "africa",
+  "title": "Hymne Chérifien",
+  "updated": "2026-12-01"
  },
  "myanmar-anthem": {
   "country": "Myanmar",
@@ -953,7 +1308,7 @@
   "parts": 21,
   "region": "asia",
   "title": "Kaba Ma Kyei",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "netherlands-anthem": {
   "country": "the Netherlands",
@@ -983,7 +1338,7 @@
   "parts": 21,
   "region": "europe",
   "title": "Het Wilhelmus",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "new-zealand-anthem": {
   "country": "New Zealand",
@@ -1013,7 +1368,39 @@
   "parts": 19,
   "region": "oceania",
   "title": "God Defend New Zealand / Aotearoa",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "nigeria-anthem": {
+  "country": "Nigeria",
+  "country_slug": "nigeria",
+  "english": "Nigeria, We Hail Thee",
+  "image": "/nigeria/img/nigeria-we-hail-thee-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major, 4/4",
+  "length": "1:46",
+  "native": [
+   "Nigeria, We Hail Thee"
+  ],
+  "parts": 24,
+  "region": "africa",
+  "title": "Nigeria, We Hail Thee",
+  "updated": "2026-12-01"
  },
  "north-korea-anthem": {
   "country": "North Korea",
@@ -1043,7 +1430,7 @@
   "parts": 15,
   "region": "asia",
   "title": "Aegukka",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "norway-anthem": {
   "country": "Norway",
@@ -1073,7 +1460,71 @@
   "parts": 18,
   "region": "europe",
   "title": "Ja, vi elsker dette landet",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "oman-anthem": {
+  "country": "Oman",
+  "country_slug": "oman",
+  "english": "The Sultan's Anthem",
+  "image": "/oman/img/nashid-as-salam-as-sultani-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major, 4/4",
+  "length": "1:42",
+  "native": [
+   "السلام السلطاني"
+  ],
+  "parts": 20,
+  "region": "asia",
+  "title": "Nashid as-Salam as-Sultani",
+  "updated": "2026-12-01"
+ },
+ "pakistan-anthem": {
+  "country": "Pakistan",
+  "country_slug": "pakistan",
+  "english": "The National Anthem",
+  "image": "/pakistan/img/qaumi-taranah-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major, 4/4",
+  "length": "1:28",
+  "native": [
+   "قومی ترانہ"
+  ],
+  "parts": 19,
+  "region": "asia",
+  "title": "Qaumi Taranah",
+  "updated": "2026-12-01"
  },
  "peru-anthem": {
   "country": "Peru",
@@ -1104,7 +1555,7 @@
   "parts": 15,
   "region": "americas",
   "title": "Himno Nacional del Perú",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "philippines-anthem": {
   "country": "the Philippines",
@@ -1136,7 +1587,7 @@
   "parts": 17,
   "region": "asia",
   "title": "Lupang Hinirang",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "poland-anthem": {
   "country": "Poland",
@@ -1167,7 +1618,7 @@
   "parts": 22,
   "region": "europe",
   "title": "Mazurek Dąbrowskiego",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "portugal-anthem": {
   "country": "Portugal",
@@ -1196,7 +1647,7 @@
   "parts": 16,
   "region": "europe",
   "title": "A Portuguesa",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "qatar-anthem": {
   "country": "Qatar",
@@ -1228,7 +1679,7 @@
   "parts": 19,
   "region": "middle-east",
   "title": "As-Salam al-Amiri",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "romania-anthem": {
   "country": "Romania",
@@ -1261,7 +1712,7 @@
   "parts": 21,
   "region": "europe",
   "title": "Deșteaptă-te, române!",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "russia-anthem": {
   "country": "Russia",
@@ -1295,7 +1746,7 @@
   "parts": 21,
   "region": "europe",
   "title": "State Anthem of the Russian Federation",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "saudi-arabia-anthem": {
   "country": "Saudi Arabia",
@@ -1325,7 +1776,7 @@
   "parts": 19,
   "region": "middle-east",
   "title": "Aash al-Malik",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "singapore-anthem": {
   "country": "Singapore",
@@ -1356,7 +1807,7 @@
   "parts": 18,
   "region": "asia",
   "title": "Majulah Singapura",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "south-africa-anthem": {
   "country": "South Africa",
@@ -1387,7 +1838,7 @@
   "parts": 16,
   "region": "africa",
   "title": "Nkosi Sikelel' iAfrika / Die Stem van Suid-Afrika",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "south-korea-anthem": {
   "country": "South Korea",
@@ -1420,7 +1871,7 @@
   "parts": 20,
   "region": "asia",
   "title": "Aegukga",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "south-sudan-anthem": {
   "country": "South Sudan",
@@ -1451,7 +1902,7 @@
   "parts": 25,
   "region": "africa",
   "title": "South Sudan Oyee!",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "spain-anthem": {
   "country": "Spain",
@@ -1483,7 +1934,39 @@
   "parts": 19,
   "region": "europe",
   "title": "Marcha Real",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "sudan-anthem": {
+  "country": "Sudan",
+  "country_slug": "sudan",
+  "english": "We Are the Army of God and of Our Land",
+  "image": "/sudan/img/nahnu-jund-allah-jund-al-watan-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Eb major, 4/4",
+  "length": "1:33",
+  "native": [
+   "نحن جند الله جند الوطن"
+  ],
+  "parts": 19,
+  "region": "africa",
+  "title": "Nahnu Jund Allah Jund al-Watan",
+  "updated": "2026-12-01"
  },
  "sweden-anthem": {
   "country": "Sweden",
@@ -1514,7 +1997,7 @@
   "parts": 21,
   "region": "europe",
   "title": "Du gamla, du fria",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "switzerland-anthem": {
   "country": "Switzerland",
@@ -1546,7 +2029,7 @@
   "parts": 19,
   "region": "europe",
   "title": "Schweizerpsalm",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "taiwan-anthem": {
   "country": "Taiwan (Republic of China)",
@@ -1576,7 +2059,38 @@
   "parts": 17,
   "region": "asia",
   "title": "Sanmin Zhuyi",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "tanzania-anthem": {
+  "country": "Tanzania",
+  "country_slug": "tanzania",
+  "english": "God Bless Africa",
+  "image": "/tanzania/img/mungu-ibariki-afrika-orchestra-score.png",
+  "insts": [
+   "flute",
+   "clarinet",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F major, 4/4",
+  "length": "2:03",
+  "native": [
+   "Mungu ibariki Afrika"
+  ],
+  "parts": 22,
+  "region": "africa",
+  "title": "Mungu ibariki Afrika",
+  "updated": "2026-12-01"
  },
  "thailand-anthem": {
   "country": "Thailand",
@@ -1610,7 +2124,7 @@
   "parts": 22,
   "region": "asia",
   "title": "Phleng Chat Thai",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "turkiye-anthem": {
   "country": "Türkiye",
@@ -1639,7 +2153,7 @@
   "parts": 16,
   "region": "europe",
   "title": "İstiklâl Marşı",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "uae-anthem": {
   "country": "the UAE",
@@ -1672,7 +2186,41 @@
   "parts": 17,
   "region": "middle-east",
   "title": "Ishy Bilady",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "uganda-anthem": {
+  "country": "Uganda",
+  "country_slug": "uganda",
+  "english": "Oh Uganda, Land of Beauty",
+  "image": "/uganda/img/oh-uganda-land-of-beauty-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "piano",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major, 4/4",
+  "length": "1:19",
+  "native": [
+   "Oh Uganda, Land of Beauty"
+  ],
+  "parts": 23,
+  "region": "africa",
+  "title": "Oh Uganda, Land of Beauty",
+  "updated": "2026-12-01"
  },
  "ukraine-anthem": {
   "country": "Ukraine",
@@ -1700,7 +2248,7 @@
   "parts": 16,
   "region": "europe",
   "title": "Shche ne vmerla Ukrainy",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "united-kingdom-anthem": {
   "country": "the United Kingdom",
@@ -1731,7 +2279,7 @@
   "parts": 16,
   "region": "europe",
   "title": "God Save the King",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "united-states-anthem": {
   "country": "the United States",
@@ -1760,7 +2308,39 @@
   "parts": 16,
   "region": "americas",
   "title": "The Star-Spangled Banner",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "uzbekistan-anthem": {
+  "country": "Uzbekistan",
+  "country_slug": "uzbekistan",
+  "english": "State Anthem of Uzbekistan",
+  "image": "/uzbekistan/img/state-anthem-of-the-republic-of-uzbekistan-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major, 4/4",
+  "length": "2:21",
+  "native": [
+   "Oʻzbekiston Respublikasining Davlat madhiyasi"
+  ],
+  "parts": 21,
+  "region": "asia",
+  "title": "State Anthem of the Republic of Uzbekistan",
+  "updated": "2026-12-01"
  },
  "vatican-anthem": {
   "country": "Vatican City",
@@ -1788,7 +2368,7 @@
   "parts": 14,
   "region": "europe",
   "title": "Inno e Marcia Pontificale",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "venezuela-anthem": {
   "country": "Venezuela",
@@ -1819,7 +2399,7 @@
   "parts": 19,
   "region": "americas",
   "title": "Gloria al Bravo Pueblo",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  },
  "vietnam-anthem": {
   "country": "Vietnam",
@@ -1846,6 +2426,38 @@
   "parts": 13,
   "region": "asia",
   "title": "Tiến Quân Ca",
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
+ },
+ "yemen-anthem": {
+  "country": "Yemen",
+  "country_slug": "yemen",
+  "english": "Repeat, O World, My Song",
+  "image": "/yemen/img/raddidi-ayyatuha-d-dunya-nashidi-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F major, 4/4 (triplet swing)",
+  "length": "2:19",
+  "native": [
+   "رددي أيتها الدنيا نشيدي"
+  ],
+  "parts": 22,
+  "region": "asia",
+  "title": "Raddidi Ayyatuha d-Dunya Nashidi",
+  "updated": "2026-12-01"
  }
 }
