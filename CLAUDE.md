@@ -114,6 +114,10 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-02: Google Tag Manager (GTM-KGM2M2GV, `GTM` in pages.py) loads right after the existing gtag block in
+  `head()`: it shares that `dataLayer`, its consent defaults and its `gtag('js')` (the GTM start event), so the
+  pasted snippet's own dataLayer/gtag lines were not repeated. Shipped by inserting the line into every page that has
+  the gtag block (1,311; redirect stubs have neither).
 - 2026-12-01: Follow also scrolled the window vertically to keep the playing system in view, which fought the
   reader scrolling the page (user): `placeCursor()` now only scrolls the score's own line sideways (`keepInLine`);
   the vertical `scrollByPx` is gone. Shipped by swapping score.js's `?v=` hash in every page.
