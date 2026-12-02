@@ -25,6 +25,7 @@ SITE = 'https://anthem.adjiebrotots.com'
 BRAND = 'Anthem Madness'
 PUB = 'ca-pub-8730116101825381'
 GA = 'G-VYTV157ST0'
+GTM = 'GTM-KGM2M2GV'   # Google Tag Manager container
 TODAY = dt.date.today()
 PERSON = 'https://www.adjiebrotots.com/#person'
 
@@ -171,6 +172,7 @@ def head(*, title: str, desc: str, url: str, image: str, jsonld: dict, keywords:
   gtag('js', new Date());
   gtag('config', '{GA}');
 </script>
+<script async src="https://www.googletagmanager.com/gtm.js?id={GTM}"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={PUB}" crossorigin="anonymous"></script>
 <script src="/consent.js" defer></script>
 <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False, separators=(',', ':'))}</script>
