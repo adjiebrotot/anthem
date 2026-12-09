@@ -30,6 +30,7 @@ from PIL import Image  # noqa: E402
 
 from data import Arrangement, guide_spec, load, load_anthems, load_descriptions, part_dynamics, part_spec, slugify  # noqa: E402
 from engrave import build_score  # noqa: E402
+import share  # noqa: E402
 from instruments import Instrument  # noqa: E402
 
 ROOT = HERE.parent
@@ -298,8 +299,6 @@ def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, voc
         name = f'{title_slug}-{key}.mei.xml'   # .xml: GitHub Pages gzips it (about 20x)
         (folder / name).write_text(mei)
         pages, first, extra = a4_pages(mei, full)
-        if full:
-            (cache / 'share.svg').write_text(first)
         return ScoreFile(key=key, label=label, src=f'{url}{name}', pages=pages, full=full, print=extra,
                          pdf=f'{title_slug}-{key}-sheet-music.pdf',
                          footer=f'Free download: anthem.adjiebrotots.com{url}')
@@ -366,9 +365,10 @@ def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, voc
                       **common)
     b.full = score('full-score', 'Full score', 'Full score (concert pitch)', xml, out, f'/{country}/', full=True)
     b.full.mid = b.orchestra_mid
-    # share image: the top of the full score's first page
+    # share image (share.py): flag, name and the first sung bars of the melody page; the file name is kept
     b.image = f'/{country}/img/{title_slug}-orchestra-score.png'
-    jobs.append(dict(svg=str(cache / 'share.svg'), png=str(cache / 'share.png'), out=str(out / 'img' / f'{title_slug}-orchestra-score.png')))
+    jobs.append(share.job(slug, country, m['country'], m['title'], out / 'melody' / f'{title_slug}-melody.mei.xml',
+                          out / 'img' / f'{title_slug}-orchestra-score.png'))
     return b
 
 
@@ -380,14 +380,7 @@ def finish_jobs(jobs: list, render: bool = True):
         if missing:
             raise SystemExit(f'--no-render but {len(missing)} share images are missing, e.g. {missing[0]}')
         return
-    jf = CACHE / 'jobs.json'
-    jf.write_text(json.dumps(jobs))
-    subprocess.run(['node', str(HERE / 'render.cjs'), str(jf)], check=True)
-    for job in jobs:
-        Path(job['out']).parent.mkdir(parents=True, exist_ok=True)
-        im = Image.open(job['png']).convert('L').resize((1200, 630), Image.LANCZOS)
-        im.save(job['out'], 'PNG', optimize=True)
-        Path(job['png']).unlink()
+    share.finish(jobs)
 
 
 def finish_vocal(jobs: list):

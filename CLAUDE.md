@@ -25,7 +25,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/i18n.py` | search words in each anthem's language (`LANG_OF`, `WORDS`) |
 | `build/pages.py` | HTML of the country (full score), melody and instrument pages, the player bar, the `/full-score/` redirect (SEO head, JSON-LD, ad slots) |
 | `build/sitefiles.py` | home, 404, privacy redirect, sitemap (with share images), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll |
-| `build/render.cjs` | Playwright Chromium: the share image (top of the full score's first A4 page) |
+| `build/share.py` + `build/render.cjs` | the share image (og:image, sitemap), 1200 x 630: flag, country, the anthem's name (two lines at most, shrunk to fit) and the first sung bars of the melody page with their words, light on the night palette, so it reads in a ~400 px chat preview. Drawn from `docs/` (melody MEI, flag) + `manifest.json`, so `$PY build/share.py [slug ...]` redraws them without anthem-orchestra; build.py calls the same `job()`/`finish()`, so a new anthem gets its card with no extra step. render.cjs is Playwright Chromium. The file name `<title>-orchestra-score.png` is kept (sitemap, og:image) |
 | `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, no PDF or WebP |
 | `build/add.py` | one command to add or update anthems: preflight (anthem-orchestra files, RIGHTS, FLAGS + file, LANG_OF/WORDS), `check.py notes --only`, `build.py --only` (+ `synth.mjs` on a new MIDI), `check.py site` |
 | `build/manifest.json` | what is on the site (one row per anthem); partial builds merge into it |
@@ -45,6 +45,7 @@ $PY build/build.py --orchestra ../anthem-orchestra            # all anthems (abo
 $PY build/sitefiles.py                           # home, sitemap ... again (build.py runs it)
 $PY build/check.py site                          # must say "site ok"
 $PY build/build.py --no-render                   # no Chromium: keeps the share images
+$PY build/share.py [slug ...]                    # redraw share images from docs/ (about 1 s each)
 ```
 
 **How a page works** (`docs/assets/js/score.js`). Verovio's JS toolkit (jsDelivr, `verovio@6.4.1`, the version the
@@ -114,6 +115,12 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-09: Share images redesigned (the user's rules: one subject, bold text, strong contrast, readable at chat
+  preview size): the top of an A4 page was mostly white with unreadable notes. `build/share.py` draws flag + name +
+  the first sung bars with words on the night palette. Verovio selects bars by their place in the file, not their
+  `n` (multi-rests make them differ); staff lines have no stroke of their own (they inherit black from the SVG), so
+  colour `.staff > path` explicitly; Verovio spaces lyrics for its own serif font, so DM Sans 600 needs
+  `lyricWordSpace` 2.6 or words collide ("ciousKing"). Same file names, so no page changed.
 - 2026-12-02: Google Tag Manager (GTM-KGM2M2GV, `GTM` in pages.py) loads right after the existing gtag block in
   `head()`: it shares that `dataLayer`, its consent defaults and its `gtag('js')` (the GTM start event), so the
   pasted snippet's own dataLayer/gtag lines were not repeated. Shipped by inserting the line into every page that has
