@@ -17,6 +17,7 @@ import re
 
 from rights import CR, composer, licence, lyricist, rights
 from songs import is_song
+from support import message as treat
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / 'docs'
@@ -200,7 +201,18 @@ def header() -> str:
 '''
 
 
-def footer() -> str:
+def support(msg: str) -> str:
+    """The support button, as on the blog's posts: Buy Me a Coffee, or Trakteer for a reader in Indonesia (bmc.js,
+    the same file as the blog's and the tool site's), with a note about a treat of the page's country (support.py).
+    Only on the anthem pages, not the home page or 404."""
+    return (f'<script src="{v('/assets/js/bmc.js')}" defer></script>\n'
+            '<script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" '
+            'data-id="adjiebrotot" data-description="Support me on Buy me a coffee!" '
+            f'data-message="{e(msg)}" data-color="#FF813F" data-position="Right" data-x_margin="16" data-y_margin="16"></script>\n')
+
+
+def footer(bmc: str = '') -> str:
+    """bmc: the support button's note (support.message); empty on the home page and 404, which have no button."""
     return f'''<footer class="container page-footer"><section class="page-footer-info card footer-made">
   <img class="footer-flag" src="/assets/img/australian.png" alt="Australian flag" width="36" height="36" loading="lazy"/>
   <img class="footer-badge" src="/assets/img/indonesian.png" alt="Indonesian badge" width="48" height="16" loading="lazy"/>
@@ -209,7 +221,7 @@ def footer() -> str:
 <script src="/assets/js/dropdown.js"></script>
 <script src="{v('/assets/js/site.js')}"></script>
 <script src="{v('/assets/js/score.js')}"></script>
-</body>
+{support(bmc) if bmc else ''}</body>
 </html>
 '''
 
@@ -668,7 +680,7 @@ def inst_page(c: Ctx, g) -> str:
                   side_dl=download_card(c, parts, whole_extra(c)), current=inst.slug, faq=faq)
     kw = ', '.join(x for x in [f'{c.title} {name.lower()} sheet music', f'{c.title} {name.lower()} pdf',
                               f'{c.title} {name.lower()} midi', f'{c.kw_of} {c.ct} {name.lower()}', nat] if x)
-    return head(title=title, desc=desc, url=url, image=c.b.image, jsonld=ld, keywords=kw) + header() + body + footer()
+    return head(title=title, desc=desc, url=url, image=c.b.image, jsonld=ld, keywords=kw) + header() + body + footer(treat(c.b.country))
 
 
 def country_page(c: Ctx) -> str:
@@ -700,7 +712,7 @@ def country_page(c: Ctx) -> str:
                   side_dl=download_card(c, [fs], whole_extra(c, full_pdf=False)), current='full-score', faq=faq)
     kw = ', '.join([f'{c.kw_of} {c.ct}', f'{c.title} sheet music', f'{c.title} midi', f'{c.title} orchestra',
                     f'{c.title} full score', *c.native[:3]] + ([nat] if nat else []))
-    return head(title=title, desc=desc, url=url, image=c.b.image, jsonld=ld, keywords=kw) + header() + body + footer()
+    return head(title=title, desc=desc, url=url, image=c.b.image, jsonld=ld, keywords=kw) + header() + body + footer(treat(c.b.country))
 
 
 def melody_page(c: Ctx) -> str:
@@ -725,7 +737,7 @@ def melody_page(c: Ctx) -> str:
                   side_dl=download_card(c, [mel], whole_extra(c, melody=False)), current='melody', faq=faq)
     kw = ', '.join(x for x in [f'{c.title} melody', f'{c.title} lyrics sheet music' if c.arr.lyrics else '',
                               f'{c.title} lead sheet', f'{c.kw_of} {c.ct} melody', nat] if x)
-    return head(title=title, desc=desc, url=url, image=c.b.image, jsonld=ld, keywords=kw) + header() + body + footer()
+    return head(title=title, desc=desc, url=url, image=c.b.image, jsonld=ld, keywords=kw) + header() + body + footer(treat(c.b.country))
 
 
 def moved_page(to: str, title: str) -> str:
