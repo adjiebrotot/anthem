@@ -115,6 +115,14 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-09: 23 anthems added in one run (Angola ... Wales; 102 in all, 1,818 pages, `check.py notes` 79,535 notes 0
+  mismatches, `check.py site` ok). The manifest, not the folder list, says what is missing (compare anthem-orchestra's
+  `output/orchestra/*-anthem.mid` with `build/manifest.json`). New WORDS tables hr, cy, pap, ne, si and g2p tables
+  `L.hr/pap/si/cy` (`L.ne = L.hi`), all unreviewed by a speaker: listen before trusting them. Flags came from
+  `npm pack flag-icons@7.5.0` (`gb-sct`, `gb-wls`, `cw`, `ps` exist). `add.py` on a batch again stopped at the first MIDI
+  with no loudness: `build.py --only <slug>` once per slug (copies the MIDI, then fails), `synth.mjs` once, then `add.py`.
+  A rebuild with `--only` left other pages untouched (no `.mei.xml` churn to restore). Cameroon's sung text is the
+  English version (`en`); Ghana and Scotland `en`; Cape Verde and Mozambique `pt`.
 - 2026-12-09: Share images redesigned (the user's rules: one subject, bold text, strong contrast, readable at chat
   preview size): the top of an A4 page was mostly white with unreadable notes. `build/share.py` draws flag + name +
   the first sung bars with words on the night palette. Verovio selects bars by their place in the file, not their

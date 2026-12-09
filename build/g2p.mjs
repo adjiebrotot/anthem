@@ -304,6 +304,31 @@ L.uz = [
   ["o[ʻ'‘]", 'o'], ["g[ʻ'‘]", 'ʁ'], ['sh', 'ʃ'], ['ch', 'tʃ'], ['ng', 'ŋ'], ['x', 'χ'], ['q', 'q'], ['ʼ', 'ʔ'],
   ['o', 'ɒ'], ['j', 'dʒ'], ['y', 'j'], ['r', 'r'],
 ];
+// Croatian: ije/je are one vowel in a syllable, lj and nj single sounds
+L.hr = [
+  ['dž', 'dʒ'], ['lj', 'ʎ'], ['nj', 'ɲ'], ['č', 'tʃ'], ['ć', 'tɕ'], ['đ', 'dʑ'], ['š', 'ʃ'], ['ž', 'ʒ'], ['c', 't s'],
+  ['h', 'x'], ['j', 'j'], ['r', 'r'],
+];
+// Papiamentu (its own orthography: ch, sh, j [ʒ], y, ò [ɔ], ù)
+L.pap = [
+  ['ch', 'tʃ'], ['sh', 'ʃ'], ['j', 'ʒ'], ['y', 'j'], ['ñ', 'ɲ'], ['ò', 'ɔ'], ['[ùú]', 'u'], ['[èé]', 'e'], ['r', 'ɾ'],
+  ['qu(?=[ei])', 'k'], ['c(?=[ei])', 's'], ['c', 'k'],
+];
+// Nepali as Wikipedia romanises it (macrons for long vowels, ũ nasal): the Hindi aspirates and schwa
+L.ne = L.hi;
+// Sinhala as Wikipedia romanises it (macrons, dots under retroflexes, ṃ/ṅ for the nasal)
+L.si = [
+  ['ch', 'tʃ'], ['kh', 'kʰ'], ['th', 't'], ['dh', 'd'], ['bh', 'b'], ['ph', 'p'], ['gh', 'g'], ['jh', 'dʒ'],
+  ['ś', 'ʃ'], ['ṣ', 'ʃ'], ['[ṅṃ]', 'ŋ'], ['ñ', 'ɲ'], ['ṇ', 'n'], ['ṭ', 't'], ['ḍ', 'd'], ['ḷ', 'l'],
+  ['ā', 'a'], ['ī', 'i'], ['ū', 'u'], ['ē', 'e'], ['ō', 'o'], ['ǣ', 'æ'], ['a(?=ṅ|ṃ)', 'a'], ['y', 'j'], ['j', 'dʒ'], ['r', 'r'],
+];
+// Welsh: ll [ɬ], ch [χ], dd [ð], f [v], ff [f], th [θ], u and y the close central vowel, w a vowel or [w]
+L.cy = [
+  ['ll', 'ɬ'], ['ch', 'χ'], ['dd', 'ð'], ['ff', 'f'], ['ph', 'f'], ['th', 'θ'], ['rh', 'r'], ['ng', 'ŋ'],
+  ['ae', 'a ɪ'], ['ai', 'a ɪ'], ['au', 'a ɪ'], ['ei', 'ɛ ɪ'], ['eu', 'ɛ ɪ'], ['ew', 'ɛ ʊ'], ['aw', 'a ʊ'],
+  ['oe', 'ɔ ɪ'], ['wy', 'ʊ ɨ'], ['iw', 'ɪ ʊ'], ['yw', 'ɨ ʊ'], ['uw', 'ɨ ʊ'], ['w(?=[aeiouyâêîôû])', 'w'], ['w', 'u'],
+  ['[uyŷ]', 'ɨ'], ['f', 'v'], ['c', 'k'], ['â', 'a'], ['ô', 'o'], ['î', 'i'], ['ê', 'e'], ['ŵ', 'u'], ['r', 'r'],
+];
 // Swahili
 L.sw = [
   ["ng[’']", 'ŋ'], ['ng', 'ŋ g'], ['ny', 'ɲ'], ['ch', 'tʃ'], ['sh', 'ʃ'], ['th', 'θ'], ['dh', 'ð'], ['gh', 'ɣ'],
@@ -500,6 +525,7 @@ export const LANGS = {
   'hungary-anthem': 'hu', 'kazakhstan-anthem': 'kk', 'ethiopia-anthem': 'am', 'bangladesh-anthem': 'bn',
   'pakistan-anthem': 'ur', 'uzbekistan-anthem': 'uz', 'kenya-anthem': 'sw', 'tanzania-anthem': 'sw',
   'nigeria-anthem': 'en', 'uganda-anthem': 'en',
+  'angola-anthem': 'pt', 'cameroon-anthem': 'en', 'cape-verde-anthem': 'pt', 'chile-anthem': 'es', 'croatia-anthem': 'hr', 'curacao-anthem': 'pap', 'ecuador-anthem': 'es', 'ghana-anthem': 'en', 'haiti-anthem': 'fr', 'ivory-coast-anthem': 'fr', 'jordan-anthem': 'ar', 'lebanon-anthem': 'ar', 'mozambique-anthem': 'pt', 'nepal-anthem': 'ne', 'palestine-anthem': 'ar', 'panama-anthem': 'es', 'paraguay-anthem': 'es', 'scotland-anthem': 'en', 'senegal-anthem': 'fr', 'sri-lanka-anthem': 'si', 'tunisia-anthem': 'ar', 'uruguay-anthem': 'es', 'wales-anthem': 'cy',
 };
 export function langOf(slug, line) {
   const l = LANGS[slug];

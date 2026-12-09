@@ -77,6 +77,7 @@ FLAGS = {
     'switzerland': 'ch', 'taiwan': 'tw', 'thailand': 'th', 'turkiye': 'tr', 'uae': 'ae', 'ukraine': 'ua',
     'united-kingdom': 'gb', 'united-states': 'us', 'vatican-city': 'va', 'venezuela': 've', 'vietnam': 'vn',
     'indonesia': 'id', 'iraq': 'iq', 'israel': 'il', 'myanmar': 'mm', 'russia': 'ru', 'south-sudan': 'ss',
+    'angola': 'ao', 'cameroon': 'cm', 'cape-verde': 'cv', 'chile': 'cl', 'croatia': 'hr', 'curacao': 'cw', 'ecuador': 'ec', 'ghana': 'gh', 'haiti': 'ht', 'ivory-coast': 'ci', 'jordan': 'jo', 'lebanon': 'lb', 'mozambique': 'mz', 'nepal': 'np', 'palestine': 'ps', 'panama': 'pa', 'paraguay': 'py', 'scotland': 'gb-sct', 'senegal': 'sn', 'sri-lanka': 'lk', 'tunisia': 'tn', 'uruguay': 'uy', 'wales': 'gb-wls',
 }
 
 

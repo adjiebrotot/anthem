@@ -15,6 +15,29 @@ BY_SA = ('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/')
 BY = ('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/')
 
 RIGHTS = {
+    'angola-anthem': (CR, None, 1975),
+    'cameroon-anthem': (CR, None, 1957),
+    'cape-verde-anthem': (CR, None, 1996),
+    'chile-anthem': (PD, None, 1828),
+    'croatia-anthem': (PD, None, 1846),
+    'curacao-anthem': (CR, None, 1978),
+    'ecuador-anthem': (PD, None, 1870),
+    'ghana-anthem': (CR, None, 1957),
+    'haiti-anthem': (PD, None, 1904),
+    'ivory-coast-anthem': (CR, None, 1960),
+    'jordan-anthem': (CR, None, 1946),
+    'lebanon-anthem': (PD, None, 1927),
+    'mozambique-anthem': (CR, None, 2002),
+    'nepal-anthem': (CR, None, 2007),
+    'palestine-anthem': (CR, None, 1972),
+    'panama-anthem': (PD, None, 1903),
+    'paraguay-anthem': (PD, None, 1846),
+    'scotland-anthem': (CR, None, 1967),
+    'senegal-anthem': (CR, None, 1960),
+    'sri-lanka-anthem': (CR, None, 1940),
+    'tunisia-anthem': (CR, None, 1957),
+    'uruguay-anthem': (PD, None, 1833),
+    'wales-anthem': (PD, None, 1856),
     'friendly-father': (CR, None, 2024),
     'algeria-anthem': (CR, None, 1956),
     'austria-anthem': (PD, None, 1791),
@@ -109,6 +132,9 @@ def licence(slug: str) -> tuple[str, str]:
 # ------------------------------------------------------------------------------------------------ credit lines
 # The names in an attribution, where anthems.py's music / words text (years, notes, phrases) does not read as one.
 COMPOSER = {
+    'paraguay-anthem': 'Francisco José Débali (attributed)',
+    'mozambique-anthem': 'Salomão J. Manhiça (probably with Justino Sigaulane Chemane)',
+    'tunisia-anthem': 'Mohammed Abdel Wahab (attributed)',
     'austria-anthem': 'Wolfgang Amadeus Mozart (attributed; also credited to Johann Holzer)',
     'bangladesh-anthem': 'Rabindranath Tagore, on a Baul tune by Gagan Harkara',
     'egypt-anthem': 'Sayed Darwish',
@@ -131,6 +157,7 @@ COMPOSER = {
     'venezuela-anthem': 'Juan José Landaeta (attributed)',
 }
 LYRICIST = {   # '' = no lyricist to name
+    'cameroon-anthem': 'a student group with René Djam Afame, Samuel Minkio Bamba and Moïse Nyatte Nko\'o',
     'friendly-father': 'An Pun Hui',   # the song's words (the arrangement is instrumental)
     'austria-anthem': 'Paula von Preradović',
     'kazakhstan-anthem': 'Jumeken Näjımedenov and Nursultan Nazarbayev',
