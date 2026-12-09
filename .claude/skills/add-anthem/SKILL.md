@@ -55,7 +55,7 @@ $PY build/add.py <slug> [<slug> ...] --soundfont ../orchestra/assets/soundfont/P
 
 It runs, and stops with a clear message at the first failure:
 1. `check.py notes --only`: every engraved note against the arrangement (must be 0 mismatches);
-2. `build.py --only` (creates the country folder, copies the MIDIs, engraves MEI, A4 page counts, share image);
+2. `build.py --only` (creates the country folder, copies the MIDIs, engraves MEI, A4 page counts, share image: `build/share.py`, flag + name + the first sung bars; look at it, and if the name or the words read badly, fix share.py, never the PNG);
    on "no loudness for this MIDI yet" it runs `node build/synth.mjs` once and builds again;
 3. `check.py site`: links, JSON-LD, sitemap, score and player files (must say "site ok").
 
