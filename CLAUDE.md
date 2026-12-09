@@ -21,6 +21,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/data.py` | reads one arrangement from anthem-orchestra (`work/<slug>/song.json`, `analysis.json`, `guide.json`, `lyrics-map.json`, `output/orchestra/<slug>.mid`, `work/youtube/anthems.py`, `DESCRIPTIONS.md`); staff abbreviations |
 | `build/engrave.py` | song.json notes to MusicXML: quantising (32nd and triplet grids), voices, ties, triplets, beams, rolls, let-ring, keys, dynamics, tempo and rehearsal marks |
 | `build/instruments.py` | which instrument page a part goes on, its clef and transposition, the percussion key map |
+| `build/support.py` | the note beside the support button (Buy Me a Coffee, or Trakteer for a reader in Indonesia) per page folder: a snack, dish or café drink of that country, in English; a new anthem needs a row (else `DEFAULT`) |
 | `build/songs.py` | pieces that are not anthems (`SONGS`: an anthems.py-style entry + `page` folder, `desc` name in DESCRIPTIONS.md, region `songs`): "Song from <country>" copy, the country's flag (`FLAGS` by page slug), the home page's last section "Non-anthem", never in "More national anthems"; key changes from form.txt when the source MIDI has none |
 | `build/i18n.py` | search words in each anthem's language (`LANG_OF`, `WORDS`) |
 | `build/pages.py` | HTML of the country (full score), melody and instrument pages, the player bar, the `/full-score/` redirect (SEO head, JSON-LD, ad slots) |
@@ -29,7 +30,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, no PDF or WebP |
 | `build/add.py` | one command to add or update anthems: preflight (anthem-orchestra files, RIGHTS, FLAGS + file, LANG_OF/WORDS), `check.py notes --only`, `build.py --only` (+ `synth.mjs` on a new MIDI), `check.py site` |
 | `build/manifest.json` | what is on the site (one row per anthem); partial builds merge into it |
-| `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, search, ads), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, PDF), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (CHIMERA's AudioWorklet), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
+| `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, search, ads), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, PDF), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (CHIMERA's AudioWorklet), `bmc.js` (the support button, the same file as the blog's `assets/js/bmc.js` and the tool site's: change all three together), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
 
 ## Commands
 
@@ -115,6 +116,12 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-09: Support button on every anthem page (country, melody, instrument; not home, 404 or the full-score
+  redirect), as on the blog's posts (the user's call): the Buy Me a Coffee widget + `bmc.js` copied byte for byte from
+  the blog (Trakteer for a reader whose time zone is WIB, WITA or WIT; `?tip=trakteer` / `?tip=bmc` forces either).
+  `support()` in pages.py writes the two scripts, `footer(bmc)` takes the note from `build/support.py` (one treat per
+  country, English even for Indonesia, under 90 characters). Shipped without anthem-orchestra by inserting
+  `pages.support(...)` before `</body>` in the 1,715 pages that have the player, so a rebuild writes the same HTML.
 - 2026-12-09: 23 anthems added in one run (Angola ... Wales; 102 in all, 1,818 pages, `check.py notes` 79,535 notes 0
   mismatches, `check.py site` ok). The manifest, not the folder list, says what is missing (compare anthem-orchestra's
   `output/orchestra/*-anthem.mid` with `build/manifest.json`). New WORDS tables hr, cy, pap, ne, si and g2p tables
