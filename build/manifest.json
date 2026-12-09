@@ -31,6 +31,39 @@
   "title": "Kassaman",
   "updated": "2026-12-01"
  },
+ "angola-anthem": {
+  "country": "Angola",
+  "country_slug": "angola",
+  "english": "Forward Angola",
+  "image": "/angola/img/angola-avante-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major, 4/4",
+  "length": "1:32",
+  "native": [
+   "Angola Avante"
+  ],
+  "parts": 25,
+  "region": "africa",
+  "title": "Angola Avante",
+  "updated": "2026-12-09"
+ },
  "argentina-anthem": {
   "country": "Argentina",
   "country_slug": "argentina",
@@ -354,6 +387,39 @@
   "title": "Nokoreach",
   "updated": "2026-12-01"
  },
+ "cameroon-anthem": {
+  "country": "Cameroon",
+  "country_slug": "cameroon",
+  "english": "O Cameroon, Thou Cradle of our Fathers",
+  "image": "/cameroon/img/o-cameroon-cradle-of-our-forefathers-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major, 4/4",
+  "length": "2:12",
+  "native": [
+   "Ô Cameroun, berceau de nos ancêtres"
+  ],
+  "parts": 25,
+  "region": "africa",
+  "title": "O Cameroon, Cradle of Our Forefathers",
+  "updated": "2026-12-09"
+ },
  "canada-anthem": {
   "country": "Canada",
   "country_slug": "canada",
@@ -385,6 +451,72 @@
   "region": "americas",
   "title": "O Canada",
   "updated": "2026-12-01"
+ },
+ "cape-verde-anthem": {
+  "country": "Cape Verde",
+  "country_slug": "cape-verde",
+  "english": "Chant of Freedom",
+  "image": "/cape-verde/img/cantico-da-liberdade-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major, 4/4",
+  "length": "1:32",
+  "native": [
+   "Cântico da Liberdade"
+  ],
+  "parts": 22,
+  "region": "africa",
+  "title": "Cântico da Liberdade",
+  "updated": "2026-12-09"
+ },
+ "chile-anthem": {
+  "country": "Chile",
+  "country_slug": "chile",
+  "english": "National Anthem of Chile",
+  "image": "/chile/img/himno-nacional-de-chile-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major, 4/4",
+  "length": "2:16",
+  "native": [
+   "Himno Nacional de Chile"
+  ],
+  "parts": 22,
+  "region": "americas",
+  "title": "Himno Nacional de Chile",
+  "updated": "2026-12-09"
  },
  "china-anthem": {
   "country": "China",
@@ -444,6 +576,73 @@
   "region": "americas",
   "title": "Himno Nacional de la República de Colombia",
   "updated": "2026-12-01"
+ },
+ "croatia-anthem": {
+  "country": "Croatia",
+  "country_slug": "croatia",
+  "english": "Our Beautiful Homeland",
+  "image": "/croatia/img/lijepa-nasa-domovino-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major, 4/4",
+  "length": "1:52",
+  "native": [
+   "Lijepa naša domovino"
+  ],
+  "parts": 24,
+  "region": "europe",
+  "title": "Lijepa naša domovino",
+  "updated": "2026-12-09"
+ },
+ "curacao-anthem": {
+  "country": "Curaçao",
+  "country_slug": "curacao",
+  "english": "Anthem of Curaçao",
+  "image": "/curacao/img/himno-di-korsou-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "A major, 4/4",
+  "length": "1:59",
+  "native": [
+   "Himno di Kòrsou"
+  ],
+  "parts": 23,
+  "region": "americas",
+  "title": "Himno di Kòrsou",
+  "updated": "2026-12-09"
  },
  "denmark-anthem": {
   "country": "Denmark",
@@ -505,6 +704,39 @@
   "region": "africa",
   "title": "Debout Congolais",
   "updated": "2026-12-01"
+ },
+ "ecuador-anthem": {
+  "country": "Ecuador",
+  "country_slug": "ecuador",
+  "english": "Hail, Oh Fatherland!",
+  "image": "/ecuador/img/salve-oh-patria-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major (stanza in C), 4/4",
+  "length": "2:55",
+  "native": [
+   "¡Salve, Oh Patria!"
+  ],
+  "parts": 24,
+  "region": "americas",
+  "title": "Salve, Oh Patria",
+  "updated": "2026-12-09"
  },
  "egypt-anthem": {
   "country": "Egypt",
@@ -728,6 +960,38 @@
   "title": "Das Lied der Deutschen",
   "updated": "2026-12-01"
  },
+ "ghana-anthem": {
+  "country": "Ghana",
+  "country_slug": "ghana",
+  "english": "God Bless Our Homeland Ghana",
+  "image": "/ghana/img/god-bless-our-homeland-ghana-orchestra-score.png",
+  "insts": [
+   "flute",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Ab major, then Bb, 4/4 (12/8 triplet swing)",
+  "length": "3:08",
+  "native": [
+   "God Bless Our Homeland Ghana"
+  ],
+  "parts": 22,
+  "region": "africa",
+  "title": "God Bless Our Homeland Ghana",
+  "updated": "2026-12-09"
+ },
  "greece-anthem": {
   "country": "Greece",
   "country_slug": "greece",
@@ -761,6 +1025,40 @@
   "region": "europe",
   "title": "Ymnos eis tin Eleftherian",
   "updated": "2026-12-01"
+ },
+ "haiti-anthem": {
+  "country": "Haiti",
+  "country_slug": "haiti",
+  "english": "The Dessalinian",
+  "image": "/haiti/img/la-dessalinienne-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major, 4/4",
+  "length": "1:37",
+  "native": [
+   "La Dessalinienne"
+  ],
+  "parts": 26,
+  "region": "americas",
+  "title": "La Dessalinienne",
+  "updated": "2026-12-09"
  },
  "hungary-anthem": {
   "country": "Hungary",
@@ -1024,6 +1322,37 @@
   "title": "Il Canto degli Italiani",
   "updated": "2026-12-01"
  },
+ "ivory-coast-anthem": {
+  "country": "Ivory Coast",
+  "country_slug": "ivory-coast",
+  "english": "The Song of Abidjan",
+  "image": "/ivory-coast/img/l-abidjanaise-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major, 4/4",
+  "length": "1:34",
+  "native": [
+   "L'Abidjanaise"
+  ],
+  "parts": 22,
+  "region": "africa",
+  "title": "L'Abidjanaise",
+  "updated": "2026-12-09"
+ },
  "japan-anthem": {
   "country": "Japan",
   "country_slug": "japan",
@@ -1057,6 +1386,38 @@
   "region": "asia",
   "title": "Kimigayo",
   "updated": "2026-12-01"
+ },
+ "jordan-anthem": {
+  "country": "Jordan",
+  "country_slug": "jordan",
+  "english": "The Royal Anthem of Jordan",
+  "image": "/jordan/img/as-salam-al-malaki-al-urduni-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F major, 4/4",
+  "length": "1:48",
+  "native": [
+   "السلام الملكي الأردني"
+  ],
+  "parts": 22,
+  "region": "asia",
+  "title": "As-Salam al-Malaki al-Urduni",
+  "updated": "2026-12-09"
  },
  "kazakhstan-anthem": {
   "country": "Kazakhstan",
@@ -1189,6 +1550,38 @@
   "title": "Pheng Xat Lao",
   "updated": "2026-12-01"
  },
+ "lebanon-anthem": {
+  "country": "Lebanon",
+  "country_slug": "lebanon",
+  "english": "All of Us, for Our Country",
+  "image": "/lebanon/img/kulluna-lil-watan-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major, 4/4",
+  "length": "1:56",
+  "native": [
+   "كلنا للوطن"
+  ],
+  "parts": 24,
+  "region": "asia",
+  "title": "Kullunā lil-Waṭan",
+  "updated": "2026-12-09"
+ },
  "malaysia-anthem": {
   "country": "Malaysia",
   "country_slug": "malaysia",
@@ -1310,6 +1703,39 @@
   "title": "Hymne Chérifien",
   "updated": "2026-12-01"
  },
+ "mozambique-anthem": {
+  "country": "Mozambique",
+  "country_slug": "mozambique",
+  "english": "Beloved Fatherland",
+  "image": "/mozambique/img/patria-amada-orchestra-score.png",
+  "insts": [
+   "flute",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "piano",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major, 4/4",
+  "length": "1:27",
+  "native": [
+   "Pátria Amada"
+  ],
+  "parts": 25,
+  "region": "africa",
+  "title": "Patria Amada",
+  "updated": "2026-12-09"
+ },
  "myanmar-anthem": {
   "country": "Myanmar",
   "country_slug": "myanmar",
@@ -1342,6 +1768,38 @@
   "region": "asia",
   "title": "Kaba Ma Kyei",
   "updated": "2026-12-01"
+ },
+ "nepal-anthem": {
+  "country": "Nepal",
+  "country_slug": "nepal",
+  "english": "Woven from Hundreds of Flowers",
+  "image": "/nepal/img/sayaun-thunga-phulka-orchestra-score.png",
+  "insts": [
+   "flute",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major / G minor, 6/8",
+  "length": "1:45",
+  "native": [
+   "सयौँ थुँगा फूलका"
+  ],
+  "parts": 20,
+  "region": "asia",
+  "title": "Sayaun Thunga Phulka",
+  "updated": "2026-12-09"
  },
  "netherlands-anthem": {
   "country": "the Netherlands",
@@ -1558,6 +2016,103 @@
   "region": "asia",
   "title": "Qaumi Taranah",
   "updated": "2026-12-01"
+ },
+ "palestine-anthem": {
+  "country": "Palestine",
+  "country_slug": "palestine",
+  "english": "My Warrior",
+  "image": "/palestine/img/fida-i-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "D major, 4/4",
+  "length": "3:08",
+  "native": [
+   "فدائي"
+  ],
+  "parts": 22,
+  "region": "asia",
+  "title": "Fida'i",
+  "updated": "2026-12-09"
+ },
+ "panama-anthem": {
+  "country": "Panama",
+  "country_slug": "panama",
+  "english": "Isthmian Hymn",
+  "image": "/panama/img/himno-istmeno-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "D major, 4/4",
+  "length": "2:09",
+  "native": [
+   "Himno Istmeño"
+  ],
+  "parts": 23,
+  "region": "americas",
+  "title": "Himno Istmeño",
+  "updated": "2026-12-09"
+ },
+ "paraguay-anthem": {
+  "country": "Paraguay",
+  "country_slug": "paraguay",
+  "english": "Paraguayans, Republic or Death",
+  "image": "/paraguay/img/himno-nacional-paraguayo-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F major, 4/4",
+  "length": "2:44",
+  "native": [
+   "Paraguayos, República o Muerte"
+  ],
+  "parts": 22,
+  "region": "americas",
+  "title": "Himno Nacional Paraguayo",
+  "updated": "2026-12-09"
  },
  "peru-anthem": {
   "country": "Peru",
@@ -1811,6 +2366,72 @@
   "title": "Aash al-Malik",
   "updated": "2026-12-01"
  },
+ "scotland-anthem": {
+  "country": "Scotland",
+  "country_slug": "scotland",
+  "english": "Flower of Scotland",
+  "image": "/scotland/img/flower-of-scotland-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "A major, then D major, 3/4",
+  "length": "4:31",
+  "native": [
+   "Flower of Scotland"
+  ],
+  "parts": 21,
+  "region": "europe",
+  "title": "Flower of Scotland",
+  "updated": "2026-12-09"
+ },
+ "senegal-anthem": {
+  "country": "Senegal",
+  "country_slug": "senegal",
+  "english": "The Red Lion",
+  "image": "/senegal/img/le-lion-rouge-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "piano",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major (stanza), C major (chorus), 4/4",
+  "length": "1:06",
+  "native": [
+   "Pincez tous vos koras, frappez les balafons"
+  ],
+  "parts": 23,
+  "region": "africa",
+  "title": "Le Lion rouge",
+  "updated": "2026-12-09"
+ },
  "singapore-anthem": {
   "country": "Singapore",
   "country_slug": "singapore",
@@ -1968,6 +2589,39 @@
   "region": "europe",
   "title": "Marcha Real",
   "updated": "2026-12-01"
+ },
+ "sri-lanka-anthem": {
+  "country": "Sri Lanka",
+  "country_slug": "sri-lanka",
+  "english": "Mother Sri Lanka",
+  "image": "/sri-lanka/img/sri-lanka-matha-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Eb major, 4/4",
+  "length": "1:40",
+  "native": [
+   "ශ්‍රී ලංකා මාතා"
+  ],
+  "parts": 23,
+  "region": "asia",
+  "title": "Sri Lanka Matha",
+  "updated": "2026-12-09"
  },
  "sudan-anthem": {
   "country": "Sudan",
@@ -2159,6 +2813,38 @@
   "title": "Phleng Chat Thai",
   "updated": "2026-12-01"
  },
+ "tunisia-anthem": {
+  "country": "Tunisia",
+  "country_slug": "tunisia",
+  "english": "Defenders of the Homeland",
+  "image": "/tunisia/img/humat-al-hima-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major, 2/4",
+  "length": "1:07",
+  "native": [
+   "حماة الحمى"
+  ],
+  "parts": 22,
+  "region": "africa",
+  "title": "Humat al-Hima",
+  "updated": "2026-12-09"
+ },
  "turkiye-anthem": {
   "country": "Türkiye",
   "country_slug": "turkiye",
@@ -2343,6 +3029,39 @@
   "title": "The Star-Spangled Banner",
   "updated": "2026-12-01"
  },
+ "uruguay-anthem": {
+  "country": "Uruguay",
+  "country_slug": "uruguay",
+  "english": "National Anthem of Uruguay",
+  "image": "/uruguay/img/himno-nacional-de-uruguay-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major (stanza C major), 4/4",
+  "length": "4:06",
+  "native": [
+   "Himno Nacional de Uruguay"
+  ],
+  "parts": 22,
+  "region": "americas",
+  "title": "Himno Nacional de Uruguay",
+  "updated": "2026-12-09"
+ },
  "uzbekistan-anthem": {
   "country": "Uzbekistan",
   "country_slug": "uzbekistan",
@@ -2460,6 +3179,38 @@
   "region": "asia",
   "title": "Tiến Quân Ca",
   "updated": "2026-12-01"
+ },
+ "wales-anthem": {
+  "country": "Wales",
+  "country_slug": "wales",
+  "english": "Land of My Fathers",
+  "image": "/wales/img/hen-wlad-fy-nhadau-orchestra-score.png",
+  "insts": [
+   "flute",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Eb major, 3/4",
+  "length": "2:12",
+  "native": [
+   "Hen Wlad Fy Nhadau"
+  ],
+  "parts": 21,
+  "region": "europe",
+  "title": "Hen Wlad Fy Nhadau",
+  "updated": "2026-12-09"
  },
  "yemen-anthem": {
   "country": "Yemen",
