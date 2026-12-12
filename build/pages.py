@@ -647,8 +647,8 @@ def vocal_answer(c: Ctx) -> str:
 
 def langs_answer(c: Ctx) -> str:
     """The translations under Lyrics (build/lyrics): who wrote each and where the text was found."""
-    items = [f'{e(x["name"])} (words by {e(x["credit"])}, <a href="{e(x["source"])}" rel="noopener">text</a>)'
-             for x in c.arr.langs]
+    items = [f'{e(x["name"].split(" (")[0])} ({e(x["credit"])}; <a href="{e(x["source"])}" rel="noopener">source of the '
+             f'text</a>)' for x in c.arr.langs]
     listed = items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
     py = ' The Chinese words are written in pinyin, without tone marks.' if any(x['code'] == 'zh' for x in c.arr.langs) else ''
     return (f'Yes. Pick a language under Lyrics, beside the instrument, and the words under the melody change to it, '

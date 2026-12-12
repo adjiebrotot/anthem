@@ -81,7 +81,8 @@
   /* Lyrics: a song sung in more than one language (build/lyrics) has a melody file and a voice for each; the one
      picked (kept per song) is the Voice staff, the voice and, on the melody page, the score and its PDF */
   var langs = (data && data.langs) || [], langKey = langs.length ? 'am-lyrics-' + langs[0].voice : '';
-  var onMelody = !!(view && langs.length && view.getAttribute('data-src') === langs[0].voice);
+  function fileOf(u) { return String(u || '').split('?')[0].split('/').pop(); }
+  var onMelody = !!(view && langs.length && fileOf(view.getAttribute('data-src')) === fileOf(langs[0].voice));
   function langOf(code) {
     var L = langs[0];
     langs.forEach(function (x) { if (x.code === code) L = x; });

@@ -2,7 +2,7 @@
 # Numbered as the lines of the French words (anthem-orchestra work/internationale-anthem/lyrics-map.json).
 # "-" splits a word into its syllables, one a note; "‿" sings two words on one note.
 name: Russian
-credit: Arkady Kots (1902)
+credit: Arkady Kots, 1902
 source: https://en.wikipedia.org/wiki/The_Internationale
 1 Вста-вай, про-кля-тьем за-клей-мён-ный,
 2 Весь мир го-лод-ных и ра-бов!

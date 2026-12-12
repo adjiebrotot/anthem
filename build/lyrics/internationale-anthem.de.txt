@@ -2,7 +2,7 @@
 # Numbered as the lines of the French words (anthem-orchestra work/internationale-anthem/lyrics-map.json).
 # "-" splits a word into its syllables, one a note; "_" holds the syllable before over the next note.
 name: German
-credit: Emil Luckhardt (1910)
+credit: Emil Luckhardt, 1910
 source: https://www.marxists.org/chinese/internationale/06.htm
 1 Wacht auf, Ver-damm-te die-ser Er-de,
 2 die stets man noch zum Hun-gern zwingt!

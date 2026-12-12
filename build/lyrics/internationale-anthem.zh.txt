@@ -10,7 +10,7 @@
 # "-" joins the syllables of a word; each syllable is a character and a note; "_" holds the syllable before over the next note; "‿" sings two
 # characters on one note.
 name: Chinese (pinyin)
-credit: Xiao San and others (1962 text)
+credit: Xiao San and others, as revised in 1962
 source: https://zh.wikisource.org/wiki/%E5%9C%8B%E9%9A%9B%E6%AD%8C_(%E8%90%A7%E4%B8%89)
 1 Qi-lai, ji-han-jiao-po de nu-li!
 2 Qi-lai, quan shi-jie shou-ku‿de ren!
