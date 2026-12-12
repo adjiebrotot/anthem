@@ -31,10 +31,15 @@ def card(k: str, v: dict) -> str:
     tag = '' if t == 'anthem' else f'<span class="an-type">{TYPES[t][0]}</span>'
     return (f'<a class="an-card" href="/{v["country_slug"]}/" data-search="{e(search)}" data-type="{t}" '
             f'data-country="{e(country_key(k, v))}">'
-            f'<span class="an-country">{flag(v["country_slug"])}{e(country_title(v["country"]))}</span>'
+            f'<span class="an-country">{flag(v["country_slug"])}{e(cap(country_title(v["country"])))}</span>'
             f'<span class="an-title">{e(v["title"])}</span>'
             + (f'<span class="an-nat" lang="und">{e(nat)}</span>' if nat else '')
-            + f'<span class="an-meta">{tag}{len(v["insts"])} instruments · {v["parts"]} parts · {e(v.get("length", ""))}</span></a>')
+            + tag + f'<span class="an-meta">{len(v["insts"])} instruments · {v["parts"]} parts · {e(v.get("length", ""))}</span></a>')
+
+
+def cap(s: str) -> str:
+    """First letter up: "international workers' movement" reads as a name at the start of a card or option."""
+    return s[:1].upper() + s[1:]
 
 
 def country_key(k: str, v: dict) -> str:
@@ -49,7 +54,7 @@ def filters(items_k: list) -> str:
     nations, bodies = {}, {}
     for k, v in items_k:
         name = country_title(v['country'])
-        (nations if song_type(k) == 'anthem' or is_song(k) else bodies)[country_key(k, v)] = name[:1].upper() + name[1:]
+        (nations if song_type(k) == 'anthem' or is_song(k) else bodies)[country_key(k, v)] = cap(name)
     copt = lambda d: ''.join(f'<option value="{e(s)}">{e(n)}</option>' for s, n in sorted(d.items(), key=lambda kv: kv[1].lower()))
     return f'''<section class="filter-panel" aria-labelledby="filterHeading">
   <h2 id="filterHeading" class="visually-hidden">Find a song</h2>
