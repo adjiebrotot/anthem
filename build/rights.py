@@ -117,6 +117,29 @@ RIGHTS = {
     'vatican-anthem': (PD, None, 1869),
     'venezuela-anthem': (PD, None, 1810),
     'vietnam-anthem': (CR, 'the State of Vietnam (given by Văn Cao\'s family in 2016)', 1944),
+    # 2026-12-12 batch: PD where the composer died over 70 years ago, else CR (holder not documented)
+    'syria-anthem': (CR, None, 1936),
+    'niger-anthem': (CR, None, 2023),
+    'mali-anthem': (CR, None, 1962),
+    'burkina-faso-anthem': (CR, None, 1984),
+    'madagascar-anthem': (CR, None, 1958),
+    'malawi-anthem': (CR, None, 1964),
+    'zambia-anthem': (PD, None, 1897),
+    'zimbabwe-anthem': (CR, None, 1994),
+    'somalia-anthem': (CR, None, 1959),
+    'guatemala-anthem': (PD, None, 1897),
+    'cuba-anthem': (PD, None, 1868),
+    'bolivia-anthem': (PD, None, 1845),
+    'dominican-republic-anthem': (PD, None, 1883),
+    'czechia-anthem': (PD, None, 1834),
+    'serbia-anthem': (PD, None, 1872),
+    'belarus-anthem': (PD, None, 1955),
+    'azerbaijan-anthem': (PD, None, 1919),
+    'puerto-rico-anthem': (PD, None, 1867),
+    'catalonia-anthem': (PD, None, 1892),
+    'afghanistan-anthem': (CR, None, 2006),
+    'olympic-anthem': (PD, None, 1896),
+    'internationale-anthem': (PD, None, 1888),
 }
 
 
@@ -132,6 +155,9 @@ def licence(slug: str) -> tuple[str, str]:
 # ------------------------------------------------------------------------------------------------ credit lines
 # The names in an attribution, where anthems.py's music / words text (years, notes, phrases) does not read as one.
 COMPOSER = {
+    'burkina-faso-anthem': 'an unknown composer (attributed to Thomas Sankara)',
+    'zambia-anthem': 'Enoch Mankayi Sontonga',
+    'catalonia-anthem': 'Francesc Alió, after a traditional melody',
     'paraguay-anthem': 'Francisco José Débali (attributed)',
     'mozambique-anthem': 'Salomão J. Manhiça (probably with Justino Sigaulane Chemane)',
     'tunisia-anthem': 'Mohammed Abdel Wahab (attributed)',
@@ -157,6 +183,8 @@ COMPOSER = {
     'venezuela-anthem': 'Juan José Landaeta (attributed)',
 }
 LYRICIST = {   # '' = no lyricist to name
+    'niger-anthem': 'a national committee',
+    'zambia-anthem': 'G. Ellis, E. S. Musonda, J. M. S. Lichilana, I. Lowe, J. Sajiwandani and R. J. Seal',
     'cameroon-anthem': 'a student group with René Djam Afame, Samuel Minkio Bamba and Moïse Nyatte Nko\'o',
     'friendly-father': 'An Pun Hui',   # the song's words (the arrangement is instrumental)
     'austria-anthem': 'Paula von Preradović',

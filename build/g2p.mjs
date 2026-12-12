@@ -335,6 +335,58 @@ L.sw = [
   ['kh', 'x'], ['y', 'j'], ['j', 'dʒ'], ['r', 'ɾ'],
 ];
 
+// Malagasy: o is [u], final y is i, tr and dr affricates, j [dz]
+L.mg = [
+  ['tr', 'tʃ'], ['dr', 'dʒ'], ['ts', 't s'], ['j', 'd z'], ['ao', 'o'], ['ô', 'o'], ['o', 'u'], ['y', 'i'], ['r', 'r'],
+];
+// Chichewa: ŵ the old bilabial w, aspirates written with h
+L.ny = [
+  ["ng['’]", 'ŋ'], ['tch', 'tʃʰ'], ['ch', 'tʃ'], ['ph', 'pʰ'], ['th', 'tʰ'], ['kh', 'kʰ'], ['ny', 'ɲ'], ['dz', 'd z'],
+  ['ts', 't s'], ['ŵ', 'w'], ['y', 'j'], ['j', 'dʒ'], ['r', 'ɾ'],
+];
+// Shona: bh and dh breathy, the whistled sv and zv read as plain s v and z v
+L.sn = [
+  ["ng['’]", 'ŋ'], ['sh', 'ʃ'], ['zh', 'ʒ'], ['ch', 'tʃ'], ['ny', 'ɲ'], ['bh', 'bʱ'], ['dh', 'dʱ'], ['vh', 'v'],
+  ['mh', 'm'], ['nh', 'n'], ['ts', 't s'], ['dz', 'd z'], ['j', 'dʒ'], ['y', 'j'], ['r', 'ɾ'],
+];
+// Somali in its Latin alphabet: c [ʕ], x [ħ], doubled vowels long
+L.so = [
+  ['dh', 'd'], ['kh', 'x'], ['sh', 'ʃ'], ['c', 'ʕ'], ['x', 'ħ'], ['q', 'q'], ['j', 'dʒ'], ['aa', 'a'], ['ee', 'e'],
+  ['ii', 'i'], ['oo', 'o'], ['uu', 'u'], ['ay(?!' + V + ')', 'a ɪ'], ['ey(?!' + V + ')', 'e ɪ'], ['y', 'j'], ['r', 'r'],
+];
+// Czech: ě softens the consonant before it, ř read as r with ʒ, h voiced
+L.cs = [
+  ['ch', 'x'], ['č', 'tʃ'], ['š', 'ʃ'], ['ž', 'ʒ'], ['ř', 'r ʒ'], ['ň', 'ɲ'], ['ď', 'd j'], ['ť', 't j'], ['mě', 'm ɲ e'],
+  ['ně', 'ɲ e'], ['dě', 'd j e'], ['tě', 't j e'], ['ě', 'j e'], ['ni', 'ɲ i'], ['c', 't s'], ['h', 'ɦ'], ['j', 'j'],
+  ['á', 'a'], ['é', 'e'], ['[íýy]', 'i'], ['ó', 'o'], ['[úů]', 'u'], ['r', 'r'],
+];
+// Serbian in its Latin alphabet reads as Croatian
+L.sr = L.hr;
+// Belarusian in Łacinka: ł hard l, ŭ [w], i before a vowel softens the consonant
+L.be = [
+  ['dž', 'dʒ'], ['dz', 'd z'], ['ch', 'x'], ['č', 'tʃ'], ['š', 'ʃ'], ['ž', 'ʒ'], ['ŭ', 'w'], ['ś', 'ɕ'], ['ć', 'tɕ'],
+  ['ź', 'ʑ'], ['ń', 'ɲ'], ['ł', 'l'], ['h', 'ɣ'], ['c', 't s'], ['i(?=[aeou])', 'j'], ['j', 'j'], ['y', 'ɨ'], ['e', 'ɛ'],
+  ['o', 'ɔ'], ['r', 'r'],
+];
+// Azerbaijani in its Latin alphabet: ə [æ], ı [ɯ], q mostly [g], c [dʒ]
+L.az = [
+  ['ç', 'tʃ'], ['ş', 'ʃ'], ['ğ', 'ɣ'], ['ı', 'ɯ'], ['ö', 'ø'], ['ü', 'y'], ['ə', 'æ'], ['c', 'dʒ'], ['j', 'ʒ'], ['x', 'x'],
+  ['q', 'g'], ['y', 'j'], ['r', 'ɾ'], ['h', 'h'],
+];
+// Catalan (Central): ny, ll, ix, tx, soft g and j [ʒ], v [b], silent h
+L.ca = [
+  ['l·l', 'l'], ['ny', 'ɲ'], ['ll', 'ʎ'], ['ix', 'ʃ'], ['tx', 'tʃ'], ['t[jg]', 'dʒ'], ['ig' + END, 'tʃ'],
+  ['qu(?=[eiéèí])', 'k'], ['qu', 'k w'], ['gu(?=[eiéèí])', 'g'], ['g(?=[eiéèí])', 'ʒ'], ['j', 'ʒ'],
+  ['c(?=[eiéèí])', 's'], ['x', 'ʃ'], ['v', 'b'], ['rr', 'r'], ['(?<![a-zà-ÿ])r', 'r'], ['r', 'ɾ'], ['h', ''], ['à', 'a'],
+  ['è', 'ɛ'], ['é', 'e'], ['[íï]', 'i'], ['ò', 'ɔ'], ['ó', 'o'], ['[úü]', 'u'],
+];
+// Pashto as the anthem is romanised: ê the schwa, macrons long, ṯ and ṟ the retroflexes
+L.ps = [
+  ['kh', 'x'], ['gh', 'ɣ'], ['sh', 'ʃ'], ['zh', 'ʒ'], ['ch', 'tʃ'], ['ts', 't s'], ['dz', 'd z'], ['ê', 'ə'], ['ā', 'a'],
+  ['ē', 'e'], ['ī', 'i'], ['ū', 'u'], ['ṟ', 'ɾ'], ['ṯ', 't'], ['ḍ', 'd'], ['ṇ', 'n'], ['q', 'q'], ['j', 'dʒ'],
+  ['ay(?!' + V + '|[āīūē])', 'a ɪ'], ['y', 'j'], ['r', 'r'],
+];
+
 const compiled = {};
 function rules(lang) {
   if (!compiled[lang]) {
@@ -526,6 +578,7 @@ export const LANGS = {
   'pakistan-anthem': 'ur', 'uzbekistan-anthem': 'uz', 'kenya-anthem': 'sw', 'tanzania-anthem': 'sw',
   'nigeria-anthem': 'en', 'uganda-anthem': 'en',
   'angola-anthem': 'pt', 'cameroon-anthem': 'en', 'cape-verde-anthem': 'pt', 'chile-anthem': 'es', 'croatia-anthem': 'hr', 'curacao-anthem': 'pap', 'ecuador-anthem': 'es', 'ghana-anthem': 'en', 'haiti-anthem': 'fr', 'ivory-coast-anthem': 'fr', 'jordan-anthem': 'ar', 'lebanon-anthem': 'ar', 'mozambique-anthem': 'pt', 'nepal-anthem': 'ne', 'palestine-anthem': 'ar', 'panama-anthem': 'es', 'paraguay-anthem': 'es', 'scotland-anthem': 'en', 'senegal-anthem': 'fr', 'sri-lanka-anthem': 'si', 'tunisia-anthem': 'ar', 'uruguay-anthem': 'es', 'wales-anthem': 'cy',
+  'afghanistan-anthem': 'ps', 'azerbaijan-anthem': 'az', 'belarus-anthem': 'be', 'bolivia-anthem': 'es', 'burkina-faso-anthem': 'fr', 'catalonia-anthem': 'ca', 'cuba-anthem': 'es', 'czechia-anthem': 'cs', 'dominican-republic-anthem': 'es', 'guatemala-anthem': 'es', 'internationale-anthem': 'fr', 'madagascar-anthem': 'mg', 'malawi-anthem': 'ny', 'mali-anthem': 'fr', 'niger-anthem': 'fr', 'puerto-rico-anthem': 'es', 'serbia-anthem': 'sr', 'somalia-anthem': 'so', 'syria-anthem': 'ar', 'zambia-anthem': 'en', 'zimbabwe-anthem': 'sn', 'olympic-anthem': 'el',
 };
 export function langOf(slug, line) {
   const l = LANGS[slug];

@@ -64,6 +64,9 @@ def country_title(c: str) -> str:
 # flag file (docs/assets/img/flags/<code>.svg, from the flag-icons package, MIT) per country slug. An SVG, not an
 # emoji: Windows draws flag emoji as two letters.
 FLAGS = {
+    # not countries: drawn for this site (no flag-icons file): the Olympic rings, and the plain red flag of the
+    # workers' movement
+    'olympic-movement': 'olympic', 'international-workers-movement': 'red-flag',
     'algeria': 'dz', 'austria': 'at', 'bangladesh': 'bd', 'dr-congo': 'cd', 'egypt': 'eg', 'ethiopia': 'et',
     'hungary': 'hu', 'kazakhstan': 'kz', 'kenya': 'ke', 'kuwait': 'kw', 'morocco': 'ma', 'nigeria': 'ng',
     'oman': 'om', 'pakistan': 'pk', 'sudan': 'sd', 'tanzania': 'tz', 'uganda': 'ug', 'uzbekistan': 'uz',
@@ -79,6 +82,10 @@ FLAGS = {
     'united-kingdom': 'gb', 'united-states': 'us', 'vatican-city': 'va', 'venezuela': 've', 'vietnam': 'vn',
     'indonesia': 'id', 'iraq': 'iq', 'israel': 'il', 'myanmar': 'mm', 'russia': 'ru', 'south-sudan': 'ss',
     'angola': 'ao', 'cameroon': 'cm', 'cape-verde': 'cv', 'chile': 'cl', 'croatia': 'hr', 'curacao': 'cw', 'ecuador': 'ec', 'ghana': 'gh', 'haiti': 'ht', 'ivory-coast': 'ci', 'jordan': 'jo', 'lebanon': 'lb', 'mozambique': 'mz', 'nepal': 'np', 'palestine': 'ps', 'panama': 'pa', 'paraguay': 'py', 'scotland': 'gb-sct', 'senegal': 'sn', 'sri-lanka': 'lk', 'tunisia': 'tn', 'uruguay': 'uy', 'wales': 'gb-wls',
+    'syria': 'sy', 'niger': 'ne', 'mali': 'ml', 'burkina-faso': 'bf', 'madagascar': 'mg', 'malawi': 'mw',
+    'zambia': 'zm', 'zimbabwe': 'zw', 'somalia': 'so', 'guatemala': 'gt', 'cuba': 'cu', 'bolivia': 'bo',
+    'dominican-republic': 'do', 'czech-republic': 'cz', 'serbia': 'rs', 'belarus': 'by', 'azerbaijan': 'az',
+    'puerto-rico': 'pr', 'catalonia': 'es-ct', 'afghanistan': 'af',
 }
 
 
@@ -91,11 +98,12 @@ def flag(country_slug: str) -> str:
             f'loading="lazy" decoding="async">')
 
 
-ORGS = {'asean-anthem', 'european-union-anthem'}   # anthems of a union of nations, not of a nation
+ORGS = {'asean-anthem', 'european-union-anthem',   # anthems of a union of nations, not of a nation,
+        'olympic-anthem', 'internationale-anthem'}  # or of a movement across nations
 
 
 def kind(slug: str) -> str:
-    """'National Anthem', 'Anthem' for ASEAN and the EU, 'Song' for a piece that is not an anthem (songs.py)."""
+    """'National Anthem', 'Anthem' for ASEAN, the EU, the Olympic movement and the Internationale, 'Song' for a piece that is not an anthem (songs.py)."""
     return 'Song' if is_song(slug) else 'Anthem' if slug in ORGS else 'National Anthem'
 
 
