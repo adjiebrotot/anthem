@@ -223,7 +223,9 @@ def place_lyrics(lines: list, pos: dict) -> tuple[dict, list]:
                 syl = 'middle'
             first = pos.get(s['notes'][0])
             if first is not None:
-                lyrics[first] = dict(text=s['text'], syllabic=syl, extend=len(s['notes']) > 1)
+                # two syllables on one note (build/lyrics "‿") print with a space, as the French elisions do: the
+                # engraver's elision sign overlaps the next syllable
+                lyrics[first] = dict(text=s['text'].replace('‿', ' '), syllabic=syl, extend=len(s['notes']) > 1)
             notes = [pos[i] for i in s['notes'] if i in pos]
             if notes:     # the voice (build/vocal.mjs): the syllable on its first note, held over the rest
                 sung.append(dict(text=s['text'], word_end=bool(s['word_end']), line=line['n'],
