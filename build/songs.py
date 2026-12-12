@@ -31,3 +31,24 @@ SONGS = {
 
 def is_song(slug: str) -> bool:
     return slug in SONGS
+
+
+# What each piece on the site is, for the home page's two groups and its Type filter (the user's call, 12 Dec 2026:
+# "anthem" means a national anthem; the Olympic Hymn, the Internationale, ASEAN's and the EU's are not). A piece not
+# listed here is a national anthem (Catalonia, Puerto Rico, Scotland and Wales count: each is its nation's anthem).
+TYPES = {  # key: (one, the home page's heading for the group)
+    'anthem': ('National anthem', 'National anthems'),
+    'official': ('Official song', 'Official songs of organisations'),
+    'political': ('Political song', 'Political songs'),
+    'patriotic': ('Patriotic song', 'Patriotic songs'),
+}
+SONG_TYPE = {
+    'asean-anthem': 'official', 'european-union-anthem': 'official', 'olympic-anthem': 'official',
+    'internationale-anthem': 'political',
+    'friendly-father': 'patriotic',
+}
+
+
+def song_type(slug: str) -> str:
+    """'anthem' (a national anthem), or the kind of song for the others (TYPES)."""
+    return SONG_TYPE.get(slug, 'anthem')
