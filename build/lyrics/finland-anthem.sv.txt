@@ -1,0 +1,29 @@
+# Maamme in Swedish: Johan Ludvig Runeberg's poem "Vårt land" (1846), which the Finnish words translate.
+# The first and the last (eleventh) verse, as sung, from the page below.
+# Numbered as the lines of the Finnish words (anthem-orchestra work/finland-anthem/lyrics-map.json):
+# lines 7 to 10 repeat 3 to 6, and 17 to 20 repeat 13 to 16.
+# "-" splits a word into its syllables, one a note; "_" holds the syllable before over the next note.
+name: Swedish (Vårt land)
+credit: Johan Ludvig Runeberg, 1846, the poem the Finnish words translate
+source: https://en.wikipedia.org/wiki/Maamme
+original: Finnish (Maamme)
+1 Vårt land, vårt land, vårt fos-ter-land,
+2 Ljud högt, o dy-ra ord!
+3 Ej lyfts en höjd _ mot _ him-lens rand,
+4 Ej sänks en dal, _ ej _ sköljs en strand,
+5 Mer äls-kad än vår bygd i nord,
+6 Än vå-ra fä-ders jord.
+7 Ej lyfts en höjd _ mot _ him-lens rand,
+8 Ej sänks en dal, _ ej _ sköljs en strand,
+9 Mer äls-kad än vår bygd i nord,
+10 Än vå-ra fä-ders jord.
+11 Din blom-ning, slu-ten än i knopp,
+12 Skall mog-na ur sitt tvång;
+13 Se, ur vår kär-_-lek _ skall gå opp
+14 Ditt ljus, din glans, _ din _ fröjd, ditt hopp.
+15 Och hög-re klin-ga skall en gång
+16 Vår fos-ter-länd-ska sång.
+17 Se, ur vår kär-_-lek _ skall gå opp
+18 Ditt ljus, din glans, _ din _ fröjd, ditt hopp.
+19 Och hög-re klin-ga skall en gång
+20 Vår fos-ter-länd-ska sång.

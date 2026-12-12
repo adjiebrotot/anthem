@@ -94,10 +94,10 @@ function sing(job, report) {
       lines[lines.length - 1].push(s);
     }
     for (const line of lines) {
-      const l = langOf(job.slug, line[0].line);
+      const l = job.lang || langOf(job.slug, line[0].line);   // job.lang: words in another language (build/lyrics)
       lang = lang || l;
       const text = line.map((w) => w.text).join(' ');
-      const ipa = table.get(text);
+      const ipa = job.lang ? null : table.get(text);
       const r = ipa && readIpaLine(ipa, line.map((w) => w.text), line.map((w) => !!(w.word_end || w.line_end)), l,
         (piece) => readPieces(l, [piece], chimera)[0]);
       if (ipa && !r) report.wrong.push(text);

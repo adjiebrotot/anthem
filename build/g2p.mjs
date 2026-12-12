@@ -592,7 +592,8 @@ export function langOf(slug, line) {
 /** One word's sung syllables: `pieces` are its score syllables (text as printed). `chimera(fn, args)` calls the
  *  engine's JSON interface. Returns one {onset, nucleus, coda} per piece (null: hold the vowel before). */
 export function readPieces(lang, pieces, chimera) {
-  const bare = pieces.map((p) => p.replace(/[.,;:!?¡¿"“”«»()…—–]/g, '').trim());
+  // "‿": two syllables on one note (build/lyrics); Chinese sings the first, the others read them as one
+  const bare = pieces.map((p) => (lang === 'zh' ? p.split('‿')[0] : p.replace(/‿/g, '')).replace(/[.,;:!?¡¿"“”«»()…—–]/g, '').trim());
   if (lang === 'en' || lang === 'ru') {
     const word = bare.join('').replace(/[’`]/g, "'");
     const syls = word.replace(/['\-]/g, '') ? chimera('lyricsToSyllables', { text: word }) : [];

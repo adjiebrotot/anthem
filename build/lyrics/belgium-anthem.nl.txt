@@ -1,0 +1,21 @@
+# La Brabançonne in Dutch: the official Dutch text of the fourth verse (1921), as on the page below.
+# Numbered as the lines of the French words (anthem-orchestra work/belgium-anthem/lyrics-map.json):
+# line 9 repeats line 7, and lines 10 to 12 the last line.
+# "-" splits a word into its syllables, one a note; "_" holds the syllable before over the next note;
+# "‿" sings two syllables on one note. "België" is sung in two syllables, as in the IPA on the page.
+name: Dutch
+credit: Official Dutch text, 1921
+source: https://en.wikipedia.org/wiki/La_Braban%C3%A7onne
+original: French
+1 O dier-baar Bel-gië, o hei-lig land der vaad-_-_-ren,
+2 On-ze ziel en‿ons hart zijn u ge-wijd.
+3 Aan-vaard _ ons kracht _ en het bloed van on-ze ad-ren,
+4 Wees ons doel in ar-beid en‿in strijd.
+5 Bloei, o land, in een-dracht niet‿te bre-ken;
+6 Wees im-mer u-zelf en on-ge-knecht,
+7 Het woord ge-trouw, dat g'on-be-vreesd moogt spre-_-ken,
+8 Voor Vorst, voor Vrij-heid en voor Recht!
+9 Het woord _ ge-trouw, dat g'on-be-vreesd moogt spre-_-_-ken,
+10 Voor Vorst, voor Vrij-heid en voor Recht!
+11 Voor _ Vorst, voor Vrij-heid en voor Recht!
+12 Voor _ Vorst, voor Vrij-heid en voor Recht!

@@ -1,0 +1,18 @@
+# The Swiss Psalm in French: Charles Chatelanat's words, first verse, as in the table of official texts on the page below.
+# Numbered as the lines of the German words (anthem-orchestra work/switzerland-anthem/lyrics-map.json);
+# lines 6 and 7 are the repeated line, 8 and 9 the last two.
+# "-" splits a word into its syllables, one a note; "_" holds the syllable before over the next note;
+# "‿" sings two syllables on one note.
+name: French
+credit: Charles Chatelanat
+source: https://en.wikipedia.org/wiki/Swiss_Psalm
+original: German
+1 Sur nos monts, quand le so-leil
+2 An-non-ce‿un bril-lant ré-veil,
+3 Et pré-dit d'un plus beau jour le re-tour,
+4 Les beau-tés de la pa-tri-e _ _
+5 Par-lent à l'â-me at-ten-dri-_-e
+6 Au ciel mon-tent plus jo-yeux
+7 Au ciel mon-tent plus jo-yeux
+8 Les ac-cents d'un cœur pi-eux, _
+9 Les ac-cents é-mus d'un cœur pi-_-eux. _

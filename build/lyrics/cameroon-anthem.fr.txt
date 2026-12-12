@@ -1,0 +1,34 @@
+# The Cameroon anthem in French, the original words (1928, reworded in 1970), both verses and the chorus,
+# as in the "Current lyrics" table on the page below. Numbered as the lines of the English words
+# (anthem-orchestra work/cameroon-anthem/lyrics-map.json): verse 1 is lines 1 to 8, the chorus 9 to 12,
+# verse 2 is 13 to 20 and the chorus again 21 to 24.
+# "-" splits a word into its syllables, one a note; "_" holds the syllable before over the next note;
+# "‿" sings two syllables on one note.
+name: French (1928 original)
+credit: René Jam Afane, Samuel Minkio Bamba and Moïse Nyatte Nko'o, 1928, in the 1970 wording
+source: https://en.wikipedia.org/wiki/O_Cameroon,_Cradle_of_Our_Forefathers
+original: English (1961 version)
+1 Ô Ca-me-roun ber-ceau de nos an-cê-tres,
+2 Va de-bout et ja-loux de ta li-ber-_-té.
+3 Com-me‿un so-leil ton dra-peau fier doit ê-tre
+4 Un sym-bo-le‿ar-dent de foi et d'u-ni-té. _
+5 Que tous tes en-fants du nord au sud, _ _ _ _
+6 de l'est à l'ouest soient tout a-mour, _ _ _
+7 Te ser-vir que ce soit _ leur seul but, _ _
+8 Pour rem-plir leur de-voir tou-jours. _ _ _
+9 Chè-re pa-trie, ter-re ché-rie,
+10 Tu es no-tre seul et vrai bon-heur,
+11 no-tre joie et no-tre vie, _
+12 À toi l'a-mour et le grand hon-neur.
+13 Tu es la tom-be où dor-ment nos pè-res,
+14 Le jar-din que nos aï-eux ont cul-ti-vé. _
+15 Nous tra-vail-lons pour te ren-dre pros-pè-re,
+16 Un beau jour en-fin nous se-rons ar-ri-vés. _
+17 De l'A-fri-que sois fi-dè-le‿en-fant _ _ _ _
+18 Et pro-gres-se tou-jours en paix, _ _ _
+19 Es-pé-rant que tes jeu-_-nes en-fants _ _
+20 T'ai-me-ront sans bor-nes‿à ja-mais. _ _ _
+21 Chè-re pa-trie, ter-re ché-rie,
+22 Tu es no-tre seul et vrai bon-heur,
+23 no-tre joie et no-tre vie, _
+24 À toi l'a-mour et le grand hon-neur.

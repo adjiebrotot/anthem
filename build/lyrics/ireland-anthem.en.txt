@@ -1,0 +1,20 @@
+# The Irish anthem in English: Peadar Kearney's chorus of "A Soldier's Song", the words the Irish ones translate,
+# as in the Chorus table on the page below (Kearney died in 1942, so the words are out of copyright).
+# Numbered as the lines of the Irish words (anthem-orchestra work/ireland-anthem/lyrics-map.json).
+# "-" splits a word into its syllables, one a note; "_" holds the syllable before over the next note;
+# "‿" sings two syllables on one note.
+name: English (1909 original)
+credit: Peadar Kearney, 1909
+source: https://en.wikipedia.org/wiki/Amhr%C3%A1n_na_bhFiann
+original: Irish (as sung today)
+1 Sol-diers are we _
+2 whose lives are pledged to Ire-land,
+3 Some have come
+4 from a land be-yond the wave,
+5 Sworn _ to be free,
+6 no more our an-cient sire-land,
+7 Shall shel-ter the des-pot or the slave.
+8 To-night we man the bear-na bhaoil,
+9 In E-rin's cause, come woe or weal,
+10 'Mid can-nons' roar and ri-fles' _ peal, _ _ _ _
+11 We'll chant _ a sol-dier's _ song.

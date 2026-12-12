@@ -1,0 +1,26 @@
+# The Kenyan anthem in English, the official English words written with the Swahili in 1963,
+# all three verses, as in the lyrics table on the page below. Numbered as the lines of the Swahili words
+# (anthem-orchestra work/kenya-anthem/lyrics-map.json): six lines a verse, 1 to 18.
+# "-" splits a word into its syllables, one a note; "_" holds the syllable before over the next note;
+# "‿" sings two syllables on one note.
+name: English
+credit: Kenyan Anthem Commission, 1963
+source: https://en.wikipedia.org/wiki/Ee_Mungu_Nguvu_Yetu
+1 O God of all cre-a-tion
+2 Bless _ this our land and na-tion
+3 Jus-tice be our shield and de-fen-der
+4 May we dwell in u-ni-ty _
+5 Peace _ and lib-er-ty _
+6 Plen-ty be found with-in our bor-ders.
+7 Let one _ and all a-rise
+8 With hearts both _ strong and true _
+9 Ser-vice be our ear-nest en-dea-vour
+10 And our home-land of Ken-ya _
+11 Her-i-tage of splen-dour _
+12 Firm _ may we stand _ to de-fend.
+13 Let all _ with one ac-cord
+14 In com-mon _ bond u-ni-ted
+15 Build _ this our na-tion to-ge-ther
+16 And the glo-ry of Ken-ya _
+17 The fruit of our la-bour _
+18 Fill _ ev-ery heart with thanks-giv-ing.

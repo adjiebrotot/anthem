@@ -17,16 +17,24 @@ var VIBRATO = 30;       // cents on held vowels
 
 /* ------------------------------------------------------------------ the singer */
 
+var engines = new Map();
+
 export async function createVoice(o) {
   // o: { ctx, out (AudioNode), wasm, worklet, data (URL of the -vocal.json), secToBeat, beatToSec }
   var ctx = o.ctx;
+  // the worklet and the engine once per audio context: a voice made again for words in another language reuses them
+  if (!engines.has(ctx)) {
+    engines.set(ctx, Promise.all([
+      ctx.audioWorklet.addModule(o.worklet),
+      fetch(o.wasm).then(function (res) { if (!res.ok) throw new Error('voice: ' + res.status); return res.arrayBuffer(); })
+        .then(function (b) { return WebAssembly.compile(b); })
+    ]).catch(function (e) { engines.delete(ctx); throw e; }));
+  }
   var r = await Promise.all([
-    ctx.audioWorklet.addModule(o.worklet),
-    fetch(o.wasm).then(function (res) { if (!res.ok) throw new Error('voice: ' + res.status); return res.arrayBuffer(); })
-      .then(function (b) { return WebAssembly.compile(b); }),
+    engines.get(ctx),
     fetch(o.data).then(function (res) { if (!res.ok) throw new Error('words: ' + res.status); return res.json(); })
   ]);
-  var mod = r[1], data = r[2];
+  var mod = r[0][1], data = r[1];
   var x = (await WebAssembly.instantiate(mod, {})).exports;
   var enc = new TextEncoder(), dec = new TextDecoder();
   function call(fn, args) {
@@ -141,6 +149,13 @@ export async function createVoice(o) {
       run = null;
       clearInterval(timer); timer = 0;
       node.port.postMessage({ type: 'stop' });
+    },
+    /** done with this voice (the words in another language were picked): silent and unplugged */
+    close: function () {
+      run = null;
+      clearInterval(timer); timer = 0;
+      node.port.postMessage({ type: 'stop' });
+      node.disconnect(); gain.disconnect();
     },
     /** the voice volume, 0 to 1 (0.5: the default level) */
     setVolume: function (v) { gain.gain.setTargetAtTime(level(v), ctx.currentTime, 0.03); },
