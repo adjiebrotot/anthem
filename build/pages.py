@@ -650,7 +650,8 @@ def langs_answer(c: Ctx) -> str:
     items = [f'{e(x["name"].split(" (")[0])} ({e(x["credit"])}; <a href="{e(x["source"])}" rel="noopener">source of the '
              f'text</a>)' for x in c.arr.langs]
     listed = items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
-    py = ' The Chinese words are written in pinyin, without tone marks.' if any(x['code'] == 'zh' for x in c.arr.langs) else ''
+    py = (' The Chinese words show the characters, with toneless pinyin under them; the voice sings the pinyin.'
+          if any(x['code'] == 'zh' for x in c.arr.langs) else '')
     return (f'Yes. Pick a language under Lyrics, beside the instrument, and the words under the melody change to it, '
             f'and so do the words the voice sings when Vocal is on. Besides the original {e(c.m.get("language", ""))}, '
             f'the words are here in {listed}, fitted to the same notes.{py} The orchestra plays the same arrangement '

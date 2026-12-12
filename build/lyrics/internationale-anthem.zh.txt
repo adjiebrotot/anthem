@@ -1,42 +1,67 @@
 # The Internationale in Chinese: the standard text (Xiao San's translation as revised in 1962), from Chinese
-# Wikisource, written here in pinyin without tones (as the China anthem's words are on this site; the pinyin was
-# written by hand from the characters):
-#   起来，饥寒交迫的奴隶！起来，全世界受苦的人！满腔的热血已经沸腾，要为真理而斗争！
-#   旧世界打个落花流水，奴隶们起来，起来！不要说我们一无所有，我们要做天下的主人！
-#   这是最后的斗争，团结起来到明天，英特纳雄耐尔就一定要实现！
-#   从来就没有什么救世主，也不靠神仙皇帝！要创造人类的幸福，全靠我们自己！
-#   我们要夺回劳动果实，让思想冲破牢笼！快把那炉火烧得通红，趁热打铁才能成功！
+# Wikisource. The voice sings toneless pinyin (written by hand from the characters, as the China anthem's words
+# are on this site); the score shows the characters with the pinyin under them.
 # Numbered as the lines of the French words (anthem-orchestra work/internationale-anthem/lyrics-map.json).
+# Each numbered line is the pinyin the voice sings; the line "N= ..." under it is the same words in characters, shown
+# in the score with the pinyin beneath (one character a syllable).
 # "-" joins the syllables of a word; each syllable is a character and a note; "_" holds the syllable before over the next note; "‿" sings two
 # characters on one note.
-name: Chinese (pinyin)
+name: Chinese
 credit: Xiao San and others, as revised in 1962
 source: https://zh.wikisource.org/wiki/%E5%9C%8B%E9%9A%9B%E6%AD%8C_(%E8%90%A7%E4%B8%89)
 1 Qi-lai, ji-han-jiao-po de nu-li!
+1= 起来，饥寒交迫的奴隶！
 2 Qi-lai, quan shi-jie shou-ku‿de ren!
+2= 起来，全世界受苦的人！
 3 Man-qiang de re-xue yi-jing fei-teng,
+3= 满腔的热血已经沸腾，
 4 yao wei zhen-li er dou-zheng! _
+4= 要为真理而斗争！
 5 Jiu shi-jie da ge luo-hua-liu-shui,
+5= 旧世界打个落花流水，
 6 nu-li-men qi-_-lai, qi-lai!
+6= 奴隶们起来，起来！
 7 Bu-yao shuo wo-men yi-wu-suo-you,
+7= 不要说我们一无所有，
 8 wo‿men yao zuo tian-xia de zhu-ren!
+8= 我们要做天下的主人！
 9 Zhe shi zui-hou de dou-zheng,
+9= 这是最后的斗争，
 10 tuan-jie qi-lai dao‿ming-tian,
+10= 团结起来到明天，
 11 Ying-te-na-xiong-nai-er _
+11= 英特纳雄耐尔
 12 jiu yi-ding yao shi-xian!
+12= 就一定要实现！
 13 Cong-lai jiu mei-you shen‿me jiu-shi-zhu,
+13= 从来就没有什么救世主，
 14 ye bu kao shen-xian huang-_-di!
+14= 也不靠神仙皇帝！
 15 Yao chuang-zao ren-lei de xing-fu, _
+15= 要创造人类的幸福，
 16 quan-_ kao wo-men zi-_-ji!
+16= 全靠我们自己！
 17 Wo-men yao duo-hui lao-dong guo-shi,
+17= 我们要夺回劳动果实，
 18 rang si-xiang chong-po lao-_-long!
+18= 让思想冲破牢笼！
 19 Kuai ba na lu-huo shao de tong-hong,
+19= 快把那炉火烧得通红，
 20 chen-re da-tie cai neng cheng-gong!
+20= 趁热打铁才能成功！
 21 Zhe shi zui-hou de dou-zheng,
+21= 这是最后的斗争，
 22 tuan-jie qi-lai dao‿ming-tian,
+22= 团结起来到明天，
 23 Ying-te-na-xiong-nai-er _
+23= 英特纳雄耐尔
 24 jiu yi-ding yao shi-xian!
+24= 就一定要实现！
 25 Zhe shi zui-hou de dou-zheng,
+25= 这是最后的斗争，
 26 tuan-jie qi-lai dao‿ming-tian,
+26= 团结起来到明天，
 27 Ying-te-na-xiong-nai-er _
+27= 英特纳雄耐尔
 28 jiu yi-ding yao shi-xian!
+28= 就一定要实现！

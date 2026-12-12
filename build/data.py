@@ -226,6 +226,9 @@ def place_lyrics(lines: list, pos: dict) -> tuple[dict, list]:
                 # two syllables on one note (build/lyrics "‿") print with a space, as the French elisions do: the
                 # engraver's elision sign overlaps the next syllable
                 lyrics[first] = dict(text=s['text'].replace('‿', ' '), syllabic=syl, extend=len(s['notes']) > 1)
+                if s.get('shown'):    # words in another script (build/lyrics "N= ..."): shown, the sung text under them
+                    lyrics[first] = dict(text=s['shown'], syllabic='single', extend=len(s['notes']) > 1,
+                                         under=lyrics[first])
             notes = [pos[i] for i in s['notes'] if i in pos]
             if notes:     # the voice (build/vocal.mjs): the syllable on its first note, held over the rest
                 sung.append(dict(text=s['text'], word_end=bool(s['word_end']), line=line['n'],
@@ -237,9 +240,11 @@ def read_translation(path: Path, lines: list) -> dict:
     """build/lyrics/<slug>.<code>.txt: the words in another language, sung on the original's notes. Header lines
     `name:`, `credit:` and `source:`, then one line of words per line of the lyrics map, numbered as there:
     `12 er-kämpft das Men-schen-recht!`. Words are split into syllables with "-", one syllable a note; "_" holds the
-    syllable before over the next note; "‿" sings two syllables on one note. Each line must fill its notes."""
+    syllable before over the next note; "‿" sings two syllables on one note. Each line must fill its notes. A line
+    `12= ...` under a line gives its words in Chinese characters, one a syllable: the score shows them, with the
+    sung (pinyin) words under them."""
     code = path.name.split('.')[-2]
-    head, words = {}, {}
+    head, words, shown = {}, {}, {}
     for raw in path.read_text().splitlines():
         s = raw.strip()
         if not s or s.startswith('#'):
@@ -247,6 +252,10 @@ def read_translation(path: Path, lines: list) -> dict:
         m = re.match(r'(name|credit|source):\s*(.*)$', s)
         if m:
             head[m.group(1)] = m.group(2).strip()
+            continue
+        m = re.match(r'(\d+)=\s*(.*)$', s)
+        if m:
+            shown[int(m.group(1))] = m.group(2)
             continue
         m = re.match(r'(\d+)\s+(.*)$', s)
         if not m:
@@ -274,8 +283,16 @@ def read_translation(path: Path, lines: list) -> dict:
         for s in sylls:
             s['notes'] = notes[k:k + s.pop('n')]
             k += len(s['notes'])
+        if line['n'] in shown:   # one character a syllable ("‿" two); punctuation stays with the character before
+            chars = re.findall(r'[\u3400-\u9fff][^\u3400-\u9fff]*', shown[line['n']].strip())
+            if len(chars) != sum(1 + s['text'].count('‿') for s in sylls):
+                raise SystemExit(f'{path.name}: line {line["n"]} shows {len(chars)} characters for '
+                                 f'{sum(1 + s["text"].count("‿") for s in sylls)} syllables: {shown[line["n"]]}')
+            for s in sylls:
+                n = 1 + s['text'].count('‿')
+                s['shown'], chars = ''.join(chars[:n]).strip(), chars[n:]
         out.append(dict(n=line['n'], syllables=sylls))
-    extra = sorted(set(words) - {line['n'] for line in lines})
+    extra = sorted((set(words) | set(shown)) - {line['n'] for line in lines})
     if extra:
         raise SystemExit(f'{path.name}: no line {extra[0]} in the lyrics map')
     for k in ('name', 'credit', 'source'):
