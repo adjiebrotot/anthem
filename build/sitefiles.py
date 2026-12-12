@@ -48,7 +48,8 @@ def filters(items_k: list) -> str:
     topt = ''.join(f'<option value="{t}">{TYPES[t][1].split(" of ")[0]}</option>' for t in types)
     nations, bodies = {}, {}
     for k, v in items_k:
-        (nations if song_type(k) == 'anthem' or is_song(k) else bodies)[country_key(k, v)] = country_title(v['country'])
+        name = country_title(v['country'])
+        (nations if song_type(k) == 'anthem' or is_song(k) else bodies)[country_key(k, v)] = name[:1].upper() + name[1:]
     copt = lambda d: ''.join(f'<option value="{e(s)}">{e(n)}</option>' for s, n in sorted(d.items(), key=lambda kv: kv[1].lower()))
     return f'''<section class="filter-panel" aria-labelledby="filterHeading">
   <h2 id="filterHeading" class="visually-hidden">Find a song</h2>
@@ -73,8 +74,7 @@ def home(man: dict) -> str:
     anthems = [(k, v) for k, v in items_k if song_type(k) == 'anthem']
     others = [(k, v) for k, v in items_k if song_type(k) != 'anthem']
     n_anthems = len(anthems)
-    also = (f' Also here, {len(others)} songs that are not national anthems: '
-            + ', '.join(f'{e(v["title"])} ({e(country_title(v["country"]))})' for k, v in others) + '.') if others else ''
+    also = (f' Also here, in a group of their own: {len(others)} songs that are not national anthems.') if others else ''
     title = 'National Anthem Sheet Music & Orchestra MIDI | Anthem Madness'
     desc = (f'Free sheet music and MIDI of {n_anthems} national anthems in full orchestral arrangements: read the full '
             f'score as the orchestra plays, the melody with lyrics and every instrument as a PDF part (violin, flute, trumpet ...).')

@@ -291,7 +291,7 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
 .filter-fold { box-sizing: border-box; height: 42px; padding: 0 .85rem; font: inherit; font-size: var(--fs-sm); font-weight: 700;
   color: var(--text); background: var(--panel); cursor: pointer; border: 1.5px solid var(--ink-line); border-radius: var(--radius-sm); box-shadow: var(--sticker); }
 .filter-fold:active { transform: translate(1px, 1px); box-shadow: none; }
-.filter-fold[hidden] { display: none; }
+.filter-fold, .filter-fold[hidden] { display: none; }
 .results-summary { margin: .55rem 0 0; color: var(--muted); font-size: var(--fs-sm); }
 .an-group { margin-top: 30px; }
 .group-head { display: flex; align-items: baseline; gap: 10px; border-bottom: 1.5px solid var(--border); padding-bottom: 8px; }
@@ -314,5 +314,6 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
   .filter-grid .field-search { grid-column: auto; }
   .filter-grid .field:not(.field-search) { grid-column: 1 / -1; }
   .filter-grid .field-reset { justify-self: start; }
+  .filter-panel.can-fold .filter-fold:not([hidden]) { display: block; }
   .filter-panel.can-fold:not(.is-open) .field:not(.field-search) { display: none; }
 }
