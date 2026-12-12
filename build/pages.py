@@ -650,10 +650,12 @@ def langs_answer(c: Ctx) -> str:
     items = [f'{e(x["name"].split(" (")[0])} ({e(x["credit"])}; <a href="{e(x["source"])}" rel="noopener">source of the '
              f'text</a>)' for x in c.arr.langs]
     listed = items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
+    orig = next((x['original'] for x in c.arr.langs if x.get('original')), c.m.get('language', ''))
+    orig = orig if '(' in orig else 'the original ' + orig
     py = (' The Chinese words show the characters, with toneless pinyin under them; the voice sings the pinyin.'
           if any(x['code'] == 'zh' for x in c.arr.langs) else '')
     return (f'Yes. Pick a language under Lyrics, beside the instrument, and the words under the melody change to it, '
-            f'and so do the words the voice sings when Vocal is on. Besides the original {e(c.m.get("language", ""))}, '
+            f'and so do the words the voice sings when Vocal is on. Besides {e(orig)}, '
             f'the words are here in {listed}, fitted to the same notes.{py} The orchestra plays the same arrangement '
             f'whichever you pick.')
 

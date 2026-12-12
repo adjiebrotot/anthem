@@ -355,7 +355,7 @@ def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, voc
         if old.name not in keep_files:
             old.unlink()
     if langs:
-        b.player['langs'] = [dict(code='', name=m.get('language', 'Original') + ' (original)', voice=b.melody.src,
+        b.player['langs'] = [dict(code='', name=orig if '(' in (orig := next((x['original'] for x in arr.langs if x.get('original')), m.get('language', 'Original'))) else orig + ' (original)', voice=b.melody.src,
                                   vocal=b.player['vocal'], pdf=b.melody.pdf, pages=b.melody.pages,
                                   print=b.melody.print)] + langs
 

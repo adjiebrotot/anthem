@@ -238,7 +238,8 @@ def place_lyrics(lines: list, pos: dict) -> tuple[dict, list]:
 
 def read_translation(path: Path, lines: list) -> dict:
     """build/lyrics/<slug>.<code>.txt: the words in another language, sung on the original's notes. Header lines
-    `name:`, `credit:` and `source:`, then one line of words per line of the lyrics map, numbered as there:
+    `name:`, `credit:` and `source:` (and `original:`, the language of the original words where the anthem's language
+    names several; with a bracket, the picker shows it as written, else with " (original)"), then one line of words per line of the lyrics map, numbered as there:
     `12 er-kämpft das Men-schen-recht!`. Words are split into syllables with "-", one syllable a note; "_" holds the
     syllable before over the next note; "‿" sings two syllables on one note. Each line must fill its notes. A line
     `12= ...` under a line gives its words in Chinese characters, one a syllable: the score shows them, with the
@@ -249,7 +250,7 @@ def read_translation(path: Path, lines: list) -> dict:
         s = raw.strip()
         if not s or s.startswith('#'):
             continue
-        m = re.match(r'(name|credit|source):\s*(.*)$', s)
+        m = re.match(r'(name|credit|source|original):\s*(.*)$', s)
         if m:
             head[m.group(1)] = m.group(2).strip()
             continue

@@ -1,0 +1,17 @@
+# The Swiss Psalm in Italian: Camillo Valsangiacomo's words, first verse, as in the table of official texts on the page below.
+# Numbered as the lines of the German words (anthem-orchestra work/switzerland-anthem/lyrics-map.json);
+# lines 6 and 7 are the repeated line, 8 and 9 the last two.
+# "-" splits a word into its syllables, one a note; "_" holds the syllable before over the next note.
+name: Italian
+credit: Camillo Valsangiacomo
+source: https://en.wikipedia.org/wiki/Swiss_Psalm
+original: German
+1 Quan-do bion-da au-ro-ra
+2 il mat-tin c'in-do-_-ra,
+3 l'al-ma mi-a t'a-do-ra re del ciel!
+4 Quan-do l'al-pe già ros-seg-gia _ _
+5 a pre-ga-re al-lor _ t'at-teg-gia;
+6 in fa-vor del pa-trio suol,
+7 in fa-vor del pa-trio suol,
+8 cit-ta-di-no Dio lo vuol, _
+9 cit-ta-di-no Dio, sì Dio lo _ vuol. _

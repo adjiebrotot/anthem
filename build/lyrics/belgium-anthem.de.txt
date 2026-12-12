@@ -1,0 +1,21 @@
+# La Brabançonne in German: the official German text of the fourth verse, as on the page below.
+# Numbered as the lines of the French words (anthem-orchestra work/belgium-anthem/lyrics-map.json):
+# line 9 repeats line 7, and lines 10 to 12 the last line.
+# "-" splits a word into its syllables, one a note; "_" holds the syllable before over the next note;
+# "‿" sings two syllables on one note (the German last line has two syllables more than the French).
+name: German
+credit: Official German text
+source: https://en.wikipedia.org/wiki/La_Braban%C3%A7onne
+original: French
+1 O lie-bes Land, _ o Bel-_-giens _ Er-_-_-de,
+2 Dir _ un-ser Herz, dir un-se‿re Hand,
+3 Dir un-_-ser Blut, _ o _ Hei-mat-er-_-_-de,
+4 wir schwö-ren's dir, o Va-ter-land!
+5 So blü-he froh in vol-ler Schö-ne,
+6 zu der die _ Frei-heit dich er-zog,
+7 und _ fort-an sin-gen dei-ne Söh-_-_-ne:
+8 Ge-setz und Kö-nig‿und die‿Frei-heit hoch!
+9 und _ fort-an sin-gen dei-_-ne Söh-_-_-_-ne:
+10 Ge-setz und Kö-nig‿und die‿Frei-heit hoch!
+11 Ge-_-setz und Kö-nig‿und die‿Frei-heit hoch!
+12 Ge-_-setz und Kö-nig‿und die‿Frei-heit hoch!
