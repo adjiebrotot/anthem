@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-anthem-olympic" viewBox="0 0 640 480">
+  <path fill="#fff" d="M0 0h640v480H0z"/>
+  <g fill="none" stroke-width="14" transform="translate(-30 -5)">
+    <circle cx="200" cy="210" r="66" stroke="#0081c8"/>
+    <circle cx="350" cy="210" r="66" stroke="#000"/>
+    <circle cx="500" cy="210" r="66" stroke="#ee334e"/>
+    <circle cx="275" cy="280" r="66" stroke="#fcb131"/>
+    <circle cx="425" cy="280" r="66" stroke="#00a651"/>
+    <path stroke="#0081c8" d="M262.6 231.7a66 66 0 0 1-7 23.4"/>
+    <path stroke="#000" d="M412.6 231.7a66 66 0 0 1-7 23.4"/>
+    <path stroke="#000" d="M308.3 254.6a66 66 0 0 1-17.6-16.6"/>
+    <path stroke="#ee334e" d="M458.3 254.6a66 66 0 0 1-17.6-16.6"/>
+  </g>
+</svg>

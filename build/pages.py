@@ -64,9 +64,9 @@ def country_title(c: str) -> str:
 # flag file (docs/assets/img/flags/<code>.svg, from the flag-icons package, MIT) per country slug. An SVG, not an
 # emoji: Windows draws flag emoji as two letters.
 FLAGS = {
-    # not countries: drawn for this site (no flag-icons file): the Olympic flame, and the plain red flag of the
+    # not countries: drawn for this site (no flag-icons file): the Olympic rings, and the plain red flag of the
     # workers' movement
-    'olympic-movement': 'olympic-flame', 'international-workers-movement': 'red-flag',
+    'olympic-movement': 'olympic', 'international-workers-movement': 'red-flag',
     'algeria': 'dz', 'austria': 'at', 'bangladesh': 'bd', 'dr-congo': 'cd', 'egypt': 'eg', 'ethiopia': 'et',
     'hungary': 'hu', 'kazakhstan': 'kz', 'kenya': 'ke', 'kuwait': 'kw', 'morocco': 'ma', 'nigeria': 'ng',
     'oman': 'om', 'pakistan': 'pk', 'sudan': 'sd', 'tanzania': 'tz', 'uganda': 'ug', 'uzbekistan': 'uz',
