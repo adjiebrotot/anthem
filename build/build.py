@@ -317,15 +317,21 @@ def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, voc
     b.player = dict(midi=b.orchestra_mid, sf=presets(arr.export_mid), tempo=tempo_map(arr.export_mid),
                     length=round(mido.MidiFile(arr.export_mid).length, 2),
                     gain=gain_db(b.orchestra_mid, out / f'{title_slug}-orchestra.mid'))
-    # the voice that sings the melody (build/vocal.mjs writes the file, score.js sings it with CHIMERA)
-    b.player['vocal'] = f'/{country}/{title_slug}-vocal.json'
-    vocal_jobs.append(vocal_job(arr, out / f'{title_slug}-vocal.json'))
+    # the voice that sings the melody (build/vocal.mjs writes the file, score.js sings it with CHIMERA);
+    # a song with no words has no voice and no Vocal button
+    vocal = out / f'{title_slug}-vocal.json'
+    if arr.sung:
+        b.player['vocal'] = f'/{country}/{title_slug}-vocal.json'
+        vocal_jobs.append(vocal_job(arr, vocal))
+    else:
+        vocal.unlink(missing_ok=True)
 
     # melody (lead sheet with the words), /<country>/melody/
     xml = build_score(parts=[guide_spec(arr)], dynamics={}, multirest=True, header_part_name='Melody', **common)
     b.melody = score('melody', 'Melody', 'Melody', xml, out / 'melody', f'/{country}/melody/')
     b.melody.mid = b.melody_mid
-    b.player['voice'] = b.melody.src      # the melody and its words: the Voice staff score.js adds with the voice on
+    if arr.sung:
+        b.player['voice'] = b.melody.src  # the melody and its words: the Voice staff score.js adds with the voice on
 
     # parts by instrument page, in score order
     groups: dict[str, InstPage] = {}

@@ -144,8 +144,11 @@ def check_site():
                 if not d.get('tempo') or d['tempo'][0][:2] != [0, 0]:
                     errs.append(f'{p.relative_to(DOCS)}: tempo map does not start at beat 0')
                 # the voice (Vocal): its notes and words, the melody it adds to the score, its engine and scripts
+                # (a song with no words has none of these, and no Vocal button)
                 vf = [d.get(k, '') for k in ('vocal', 'voice', 'vocalJs', 'vocalWorklet', 'vocalWasm')]
-                for f in vf:
+                if not any(vf) and 'class="pl-vocal"' in h:
+                    errs.append(f'{p.relative_to(DOCS)}: a Vocal button with no voice')
+                for f in (vf if any(vf) else []):
                     if not f or not (DOCS / f.split('?')[0].lstrip('/')).exists():
                         errs.append(f'{p.relative_to(DOCS)}: voice file missing: {f!r}')
                 if vf[0] and (DOCS / vf[0].lstrip('/')).exists():

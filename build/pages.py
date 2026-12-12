@@ -377,6 +377,9 @@ def player(c: Ctx, what: str, part: bool = False) -> str:
            '<option value="solo">This part alone</option><option value="minus">Without this part</option></select>') if part else ''
     speeds = ''.join(f'<option value="{v}"{" selected" if v == "1" else ""}>{v}×</option>'
                      for v in ('0.5', '0.75', '1', '1.25'))
+    vocal = ('    <button type="button" class="pl-vocal" aria-pressed="false" title="A voice sings the melody and its words, '
+             'shown under the notes">Vocal</button>\n    <input type="range" class="pl-vvol" min="0" max="100" value="50" '
+             'step="1" aria-label="Voice volume" title="Voice volume" hidden/>\n') if data.get('vocal') else ''
     return f'''<div class="player" id="player">
   <button type="button" class="pl-play" aria-label="Play">{ICO_PLAY}{ICO_PAUSE}</button>
   <div class="pl-main"><span class="pl-title">Full orchestra</span>
@@ -386,9 +389,7 @@ def player(c: Ctx, what: str, part: bool = False) -> str:
     {mix}<select class="pl-speed" aria-label="Speed">{speeds}</select>
     <button type="button" class="pl-follow" aria-pressed="true" title="Scroll with the music">Follow</button>
     <button type="button" class="pl-repeat" aria-pressed="true" title="Play again from the start when the music ends">Repeat</button>
-    <button type="button" class="pl-vocal" aria-pressed="false" title="A voice sings the melody and its words, shown under the notes">Vocal</button>
-    <input type="range" class="pl-vvol" min="0" max="100" value="50" step="1" aria-label="Voice volume" title="Voice volume" hidden/>
-    <button type="button" class="pl-zoom" data-zoom="-" aria-label="Smaller notes">−</button>
+{vocal}    <button type="button" class="pl-zoom" data-zoom="-" aria-label="Smaller notes">−</button>
     <button type="button" class="pl-zoom" data-zoom="+" aria-label="Larger notes">+</button>
   </div>
 </div>
@@ -641,7 +642,8 @@ def common_faq(c: Ctx, what: str) -> list[tuple[str, str]]:
            + (f'. It was first broadcast on {e(m["adopted"])}.' if c.song else f'. It was adopted {e(m["adopted"])}.'))]
     if inspiration(c):
         qa.append(('What inspired the orchestration?', inspiration(c)))
-    qa.append(('Who is singing when I turn on Vocal?', vocal_answer(c), 'vocal'))
+    if c.arr.sung:     # a song with no words has no Vocal button
+        qa.append(('Who is singing when I turn on Vocal?', vocal_answer(c), 'vocal'))
     qa.append(('What key and tempo is it in?',
                f'This arrangement is in {e(c.key_meter)}' + (f' and starts at about {c.bpm} beats per minute' if c.bpm else '')
                + (f'; it lasts {e(c.length)}.' if c.length else '.')))
