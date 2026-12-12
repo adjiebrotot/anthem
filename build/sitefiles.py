@@ -223,7 +223,7 @@ def llms(man: dict) -> str:
              f'- {SITE}/<country>/melody/ : the melody as a lead sheet (with lyrics where sung), PDF and MIDI.',
              f'- {SITE}/<country>/<instrument>/ : that instrument\'s parts as sheet music, a PDF and a MIDI per part. '
              'Instruments: violin, viola, cello, double-bass, piccolo, flute, oboe, clarinet (in B flat), bassoon, '
-             'horn (French horn in F), trumpet (in B flat), trombone, tuba, timpani, percussion, harp, piano, choir.',
+             'horn (French horn in F), trumpet (in B flat), trombone, tuba, timpani, percussion, glockenspiel, harp, piano, choir.',
              '- The melodies are the official tunes, note for note; only the orchestration is new.', '',
              '## Anthems', '']
     for k, v in [kv for kv in items_k if not is_song(kv[0])] + ([('', None)] if any(is_song(k) for k, _ in items_k) else []) + [kv for kv in items_k if is_song(kv[0])]:

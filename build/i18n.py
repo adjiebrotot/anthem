@@ -80,4 +80,4 @@ def native_phrase(slug: str, inst_slug: str | None, title: str) -> str:
         return f"{w['score']} {title} {w['orchestra']}"
     if inst_slug == 'melody':
         return w['pattern'].format(inst=w['melody'], title=title)
-    return w['pattern'].format(inst=w['inst'][inst_slug], title=title)
+    return w['pattern'].format(inst=w['inst'].get(inst_slug, inst_slug), title=title)   # glockenspiel: no words yet

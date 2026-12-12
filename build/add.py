@@ -54,7 +54,7 @@ def preflight(orch: Path, slugs: list[str]) -> list[str]:
         if missing:
             problems.append(f'{s}: anthems.py entry lacks {", ".join(missing)}')
         plain = re.sub(r'^the\s+', '', m['country'], flags=re.I)
-        if f'| [{plain}](' not in descs:
+        if not any(f'| [{n}](' in descs for n in (plain, m.get('desc')) if n):
             problems.append(f'{s}: no DESCRIPTIONS.md overview row "| [{plain}](..."')
         if not (orch / 'work' / s / 'lyrics-map.json').exists():
             notes.append(f'{s}: no lyrics-map.json (the melody page will have no words; the voice sings on "ah")')

@@ -14,7 +14,7 @@ from instruments import BY_SLUG, Instrument, instrument_of, is_tremolo, techniqu
 
 
 def slugify(text: str) -> str:
-    t = unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode()
+    t = unicodedata.normalize('NFKD', text.replace('ə', 'e').replace('Ə', 'E')).encode('ascii', 'ignore').decode()   # Azərbaycan
     return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
 
 
@@ -218,7 +218,7 @@ def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
 
 
 ABBR = {'piccolo': 'Picc.', 'flute': 'Fl.', 'oboe': 'Ob.', 'clarinet': 'Cl.', 'bassoon': 'Bsn.', 'horn': 'Hn.',
-        'trumpet': 'Tpt.', 'trombone': 'Tbn.', 'tuba': 'Tba.', 'timpani': 'Timp.', 'percussion': 'Perc.', 'harp': 'Hp.',
+        'trumpet': 'Tpt.', 'trombone': 'Tbn.', 'tuba': 'Tba.', 'timpani': 'Timp.', 'percussion': 'Perc.', 'glockenspiel': 'Glk.', 'harp': 'Hp.',
         'piano': 'Pno.', 'choir': 'Ch.', 'violin': 'Vln.', 'viola': 'Vla.', 'cello': 'Vc.', 'double-bass': 'Cb.'}
 
 
@@ -242,7 +242,7 @@ def abbreviation(name: str, inst: Instrument) -> str:
 def part_spec(arr: Arrangement, part: Part, pid: str, name: str, written: bool = True) -> PartSpec:
     t = part.track
     drums = bool(t.get('drums'))
-    ring = part.inst.slug in ('harp', 'piano', 'timpani')
+    ring = part.inst.slug in ('harp', 'piano', 'timpani', 'glockenspiel')
     if part.inst.clef == 'grand':
         hi = [n for n in part.qnotes if n[2] >= 60]
         lo = [n for n in part.qnotes if n[2] < 60]

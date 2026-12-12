@@ -34,6 +34,7 @@ INSTRUMENTS = [
     Instrument('tuba', 'Tuba', 'Tubas', 'brass', 23, 'bass'),
     Instrument('timpani', 'Timpani', 'Timpani', 'percussion', 30, 'bass'),
     Instrument('percussion', 'Percussion', 'Percussion', 'percussion', 31, 'perc'),
+    Instrument('glockenspiel', 'Glockenspiel', 'Glockenspiels', 'percussion', 32, 'treble', -24),  # sounds 2 octaves up
     Instrument('harp', 'Harp', 'Harps', 'keyboards', 40, 'grand'),
     Instrument('piano', 'Piano', 'Pianos', 'keyboards', 41, 'grand'),
     Instrument('choir', 'Choir', 'Choir', 'voices', 50, 'treble'),
@@ -47,13 +48,13 @@ BY_SLUG = {i.slug: i for i in INSTRUMENTS}
 NAME_RULES = [  # first match wins, on the lower-case track name
     (r'piccolo', 'piccolo'), (r'flute', 'flute'), (r'oboe', 'oboe'), (r'clarinet', 'clarinet'),
     (r'bassoon', 'bassoon'), (r'horn', 'horn'), (r'trumpet|cornet', 'trumpet'), (r'trombone', 'trombone'),
-    (r'tuba', 'tuba'), (r'timpani', 'timpani'), (r'harp', 'harp'), (r'piano', 'piano'),
+    (r'tuba', 'tuba'), (r'timpani', 'timpani'), (r'glockenspiel', 'glockenspiel'), (r'harp', 'harp'), (r'piano', 'piano'),
     (r'choir|voices', 'choir'), (r'viola', 'viola'), (r'violin', 'violin'), (r'cello', 'cello'),
     (r'double bass|basses|contrabass', 'double-bass'),
     (r'percussion|snare|drum|tambourine|shaker|cymbal|triangle|gong|castanet|bell', 'percussion'),
 ]
 PROGRAM_RULES = {72: 'piccolo', 73: 'flute', 68: 'oboe', 71: 'clarinet', 70: 'bassoon', 60: 'horn', 56: 'trumpet',
-                 57: 'trombone', 58: 'tuba', 47: 'timpani', 46: 'harp', 0: 'piano', 52: 'choir', 53: 'choir',
+                 57: 'trombone', 58: 'tuba', 47: 'timpani', 9: 'glockenspiel', 46: 'harp', 0: 'piano', 52: 'choir', 53: 'choir',
                  54: 'choir', 40: 'violin', 44: 'violin', 45: 'violin', 41: 'viola', 42: 'cello', 43: 'double-bass'}
 
 
