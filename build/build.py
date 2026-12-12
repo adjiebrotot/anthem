@@ -261,11 +261,16 @@ def presets(mid: Path) -> list[str]:
     return sorted(set(files))
 
 
-def vocal_job(arr: Arrangement, out: Path) -> dict:
+def vocal_job(arr: Arrangement, out: Path, tr: dict | None = None) -> dict:
     """What build/vocal.mjs needs to write an anthem's voice: the melody (guide) notes in beats and the lyric
-    syllables on them (an anthem without words is sung on a vowel)."""
+    syllables on them (an anthem without words is sung on a vowel); with `tr`, the words in another language
+    (data.read_translation), read in that language."""
     from engrave import DIV
-    return dict(slug=arr.slug, out=str(out), notes=[[s / DIV, e / DIV, p] for s, e, p in arr.guide], sung=arr.sung)
+    job = dict(slug=arr.slug, out=str(out), notes=[[s / DIV, e / DIV, p] for s, e, p in arr.guide],
+               sung=tr['sung'] if tr else arr.sung)
+    if tr:
+        job['lang'] = tr['code']
+    return job
 
 
 # file names where slugify() would drop letters (Kazakh ı: "Menıñ" -> "menn"); Turkey's published "istiklal-mars"
@@ -332,6 +337,27 @@ def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, voc
     b.melody.mid = b.melody_mid
     if arr.sung:
         b.player['voice'] = b.melody.src  # the melody and its words: the Voice staff score.js adds with the voice on
+    # the words in other languages (build/lyrics): a melody file and a voice for each, picked under Lyrics
+    langs = []
+    for tr in arr.langs if arr.sung else []:
+        keep = arr.lyrics
+        arr.lyrics = tr['lyrics']
+        xml = build_score(parts=[guide_spec(arr)], dynamics={}, multirest=True, header_part_name='Melody', **common)
+        arr.lyrics = keep
+        sf = score(f'melody-{tr["code"]}', 'Melody', f'Melody ({tr["name"]})', xml, out / 'melody',
+                   f'/{country}/melody/')
+        vf = out / f'{title_slug}-vocal-{tr["code"]}.json'
+        vocal_jobs.append(vocal_job(arr, vf, tr))
+        langs.append(dict(code=tr['code'], name=tr['name'], voice=sf.src, vocal=f'/{country}/{vf.name}', pdf=sf.pdf,
+                          pages=sf.pages, print=sf.print))
+    keep_files = {f'{title_slug}-melody-{x["code"]}.mei.xml' for x in langs} | {f'{title_slug}-vocal-{x["code"]}.json' for x in langs}
+    for old in list((out / 'melody').glob(f'{title_slug}-melody-*.mei.xml')) + list(out.glob(f'{title_slug}-vocal-*.json')):
+        if old.name not in keep_files:
+            old.unlink()
+    if langs:
+        b.player['langs'] = [dict(code='', name=m.get('language', 'Original') + ' (original)', voice=b.melody.src,
+                                  vocal=b.player['vocal'], pdf=b.melody.pdf, pages=b.melody.pages,
+                                  print=b.melody.print)] + langs
 
     # parts by instrument page, in score order
     groups: dict[str, InstPage] = {}

@@ -156,6 +156,19 @@ def check_site():
                         vocal_seen[vf[0]] = json.loads((DOCS / vf[0].lstrip('/')).read_text())
                     if not vocal_seen[vf[0]].get('notes'):
                         errs.append(f'{p.relative_to(DOCS)}: the voice has no notes to sing ({vf[0]})')
+                # Lyrics in other languages (build/lyrics): each a melody file and a voice on the same notes, and the picker
+                langs = d.get('langs') or []
+                if bool(langs) != ('id="langSel"' in h):
+                    errs.append(f'{p.relative_to(DOCS)}: the Lyrics picker and the player data do not agree')
+                for x in langs:
+                    for f in (x.get('voice'), x.get('vocal')):
+                        if not f or not (DOCS / f.lstrip('/')).exists():
+                            errs.append(f'{p.relative_to(DOCS)}: lyrics file missing ({x.get("name")}): {f!r}')
+                    vj = DOCS / (x.get('vocal') or '-').lstrip('/')
+                    if vj.exists() and vf[0] and (DOCS / vf[0].lstrip('/')).exists():
+                        n = len(json.loads(vj.read_text()).get('notes', []))
+                        if n != len(vocal_seen[vf[0]].get('notes', [])):
+                            errs.append(f'{p.relative_to(DOCS)}: the {x.get("name")} voice sings {n} notes, not the melody\'s')
     import pages as pg  # every anthem's country has a flag file
     for v in json.loads((HERE / 'manifest.json').read_text()).values():
         code = pg.FLAGS.get(v['country_slug'])

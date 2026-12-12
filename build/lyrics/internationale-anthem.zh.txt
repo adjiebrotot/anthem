@@ -1,0 +1,42 @@
+# The Internationale in Chinese: the standard text (Xiao San's translation as revised in 1962), from Chinese
+# Wikisource, written here in pinyin without tones (as the China anthem's words are on this site; the pinyin was
+# written by hand from the characters):
+#   起来，饥寒交迫的奴隶！起来，全世界受苦的人！满腔的热血已经沸腾，要为真理而斗争！
+#   旧世界打个落花流水，奴隶们起来，起来！不要说我们一无所有，我们要做天下的主人！
+#   这是最后的斗争，团结起来到明天，英特纳雄耐尔就一定要实现！
+#   从来就没有什么救世主，也不靠神仙皇帝！要创造人类的幸福，全靠我们自己！
+#   我们要夺回劳动果实，让思想冲破牢笼！快把那炉火烧得通红，趁热打铁才能成功！
+# Numbered as the lines of the French words (anthem-orchestra work/internationale-anthem/lyrics-map.json).
+# "-" joins the syllables of a word; each syllable is a character and a note; "_" holds the syllable before over the next note; "‿" sings two
+# characters on one note.
+name: Chinese (pinyin)
+credit: Xiao San and others (1962 text)
+source: https://zh.wikisource.org/wiki/%E5%9C%8B%E9%9A%9B%E6%AD%8C_(%E8%90%A7%E4%B8%89)
+1 Qi-lai, ji-han-jiao-po de nu-li!
+2 Qi-lai, quan shi-jie shou-ku‿de ren!
+3 Man-qiang de re-xue yi-jing fei-teng,
+4 yao wei zhen-li er dou-zheng! _
+5 Jiu shi-jie da ge luo-hua-liu-shui,
+6 nu-li-men qi-_-lai, qi-lai!
+7 Bu-yao shuo wo-men yi-wu-suo-you,
+8 wo‿men yao zuo tian-xia de zhu-ren!
+9 Zhe shi zui-hou de dou-zheng,
+10 tuan-jie qi-lai dao‿ming-tian,
+11 Ying-te-na-xiong-nai-er _
+12 jiu yi-ding yao shi-xian!
+13 Cong-lai jiu mei-you shen‿me jiu-shi-zhu,
+14 ye bu kao shen-xian huang-_-di!
+15 Yao chuang-zao ren-lei de xing-fu, _
+16 quan-_ kao wo-men zi-_-ji!
+17 Wo-men yao duo-hui lao-dong guo-shi,
+18 rang si-xiang chong-po lao-_-long!
+19 Kuai ba na lu-huo shao de tong-hong,
+20 chen-re da-tie cai neng cheng-gong!
+21 Zhe shi zui-hou de dou-zheng,
+22 tuan-jie qi-lai dao‿ming-tian,
+23 Ying-te-na-xiong-nai-er _
+24 jiu yi-ding yao shi-xian!
+25 Zhe shi zui-hou de dou-zheng,
+26 tuan-jie qi-lai dao‿ming-tian,
+27 Ying-te-na-xiong-nai-er _
+28 jiu yi-ding yao shi-xian!

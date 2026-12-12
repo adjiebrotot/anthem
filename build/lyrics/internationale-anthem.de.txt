@@ -1,0 +1,34 @@
+# The Internationale in German: Emil Luckhardt's words (1910), as on the marxists.org page below.
+# Numbered as the lines of the French words (anthem-orchestra work/internationale-anthem/lyrics-map.json).
+# "-" splits a word into its syllables, one a note; "_" holds the syllable before over the next note.
+name: German
+credit: Emil Luckhardt (1910)
+source: https://www.marxists.org/chinese/internationale/06.htm
+1 Wacht auf, Ver-damm-te die-ser Er-de,
+2 die stets man noch zum Hun-gern zwingt!
+3 Das Recht wie Glut im Kra-ter-her-de
+4 nun _ mit Macht zum Durch-bruch dringt!
+5 Rei-nen Tisch macht mit dem Be-drän-ger!
+6 Heer der Skla-ven, wa-che _ auf!
+7 Ein Nichts zu sein, tragt es nicht län-ger
+8 Al-les zu wer-den, strömt zu-hauf!
+9 Völ-ker, hört die Si-gna-le!
+10 Auf zum letz-ten Ge-fecht!
+11 Die In-ter-na-tio-na-le
+12 er-kämpft das Men-schen-recht!
+13 Es ret-tet uns kein höh'-res We-sen,
+14 kein Gott, kein Kai-ser noch Tri-bun!
+15 Uns aus dem E-lend zu er-lö-sen
+16 kön-nen wir nur _ sel-ber tun!
+17 Lee-res Wort: des Ar-_-men Rech-te!
+18 Lee-res Wort: _ des Rei-chen Pflicht!
+19 Un-mün-dig nennt man uns und Knech-te,
+20 dul-det die Schmach nun län-ger nicht!
+21 Völ-ker, hört die Si-gna-le!
+22 Auf zum letz-ten Ge-fecht!
+23 Die In-ter-na-tio-na-le
+24 er-kämpft das Men-schen-recht!
+25 Völ-ker, hört die Si-gna-le!
+26 Auf zum letz-ten Ge-fecht!
+27 Die In-ter-na-tio-na-le
+28 er-kämpft das Men-schen-recht!

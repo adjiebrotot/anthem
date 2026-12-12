@@ -396,6 +396,18 @@ def player(c: Ctx, what: str, part: bool = False) -> str:
 <script type="application/json" id="amPlayer">{js}</script>'''
 
 
+def lyrics_select(c: Ctx) -> str:
+    """Lyrics: the language of the words, for a song sung in more than one (build/lyrics); score.js swaps the words
+    under the notes and the voice."""
+    langs = c.b.player.get('langs') or []
+    if not langs:
+        return ''
+    opts = ''.join(f'<option value="{e(x["code"])}"{" selected" if i == 0 else ""}>{e(x["name"])}</option>'
+                   for i, x in enumerate(langs))
+    return (f'<label class="field"><span class="field-label">Lyrics</span>\n      <select class="sel-input" id="langSel" '
+            f'aria-label="Choose the language of the words">{opts}</select></label>\n    ')
+
+
 def score_viewer(c: Ctx, parts, current: str, what: str) -> str:
     tabs = ''
     if len(parts) > 1:
@@ -415,7 +427,7 @@ def score_viewer(c: Ctx, parts, current: str, what: str) -> str:
   <div class="score-head">
     <label class="field"><span class="field-label">Instrument</span>
       <select class="sel-input" id="instSel" aria-label="Choose an instrument">{options(c, current)}</select></label>
-    {tabs}
+    {lyrics_select(c)}{tabs}
   </div>
   {player(c, what, part=p0.channel is not None)}
   {notes}
@@ -633,6 +645,18 @@ def vocal_answer(c: Ctx) -> str:
             f'syllables, not a native singer.')
 
 
+def langs_answer(c: Ctx) -> str:
+    """The translations under Lyrics (build/lyrics): who wrote each and where the text was found."""
+    items = [f'{e(x["name"])} (words by {e(x["credit"])}, <a href="{e(x["source"])}" rel="noopener">text</a>)'
+             for x in c.arr.langs]
+    listed = items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
+    py = ' The Chinese words are written in pinyin, without tone marks.' if any(x['code'] == 'zh' for x in c.arr.langs) else ''
+    return (f'Yes. Pick a language under Lyrics, beside the instrument, and the words under the melody change to it, '
+            f'and so do the words the voice sings when Vocal is on. Besides the original {e(c.m.get("language", ""))}, '
+            f'the words are here in {listed}, fitted to the same notes.{py} The orchestra plays the same arrangement '
+            f'whichever you pick.')
+
+
 def common_faq(c: Ctx, what: str) -> list[tuple[str, str]]:
     m = c.m
     qa = [(f'Can I use this arrangement of {c.title}, and how do I credit it?', licence_answer(c), 'credit'),
@@ -644,6 +668,8 @@ def common_faq(c: Ctx, what: str) -> list[tuple[str, str]]:
         qa.append(('What inspired the orchestration?', inspiration(c)))
     if c.arr.sung:     # a song with no words has no Vocal button
         qa.append(('Who is singing when I turn on Vocal?', vocal_answer(c), 'vocal'))
+    if c.arr.sung and c.arr.langs:
+        qa.append((f'Can I see the words of {c.title} in another language?', langs_answer(c), 'lyrics'))
     qa.append(('What key and tempo is it in?',
                f'This arrangement is in {e(c.key_meter)}' + (f' and starts at about {c.bpm} beats per minute' if c.bpm else '')
                + (f'; it lasts {e(c.length)}.' if c.length else '.')))

@@ -78,6 +78,31 @@
     if (!vocalMod) vocalMod = import(data.vocalJs).catch(function (e) { vocalMod = null; throw e; });
     return vocalMod;
   }
+  /* Lyrics: a song sung in more than one language (build/lyrics) has a melody file and a voice for each; the one
+     picked (kept per song) is the Voice staff, the voice and, on the melody page, the score and its PDF */
+  var langs = (data && data.langs) || [], langKey = langs.length ? 'am-lyrics-' + langs[0].voice : '';
+  var onMelody = !!(view && langs.length && view.getAttribute('data-src') === langs[0].voice);
+  function langOf(code) {
+    var L = langs[0];
+    langs.forEach(function (x) { if (x.code === code) L = x; });
+    return L;
+  }
+  function useLang(code) {
+    var L = langOf(code), was = data.voice;
+    if (!L || L.vocal === data.vocal) return false;
+    data.voice = L.voice; data.vocal = L.vocal;
+    if (voice) voice.close();
+    voice = null; voiceLoading = null;
+    if (onMelody) Array.prototype.forEach.call(document.querySelectorAll('button[data-pdf]'), function (b) {
+      if (b.getAttribute('data-src') !== was) return;
+      b.setAttribute('data-src', L.voice); b.setAttribute('data-pdf', L.pdf);
+      b.setAttribute('data-print', JSON.stringify(L.print || {}));
+      var s = b.querySelector('small');
+      if (s) s.textContent = L.pages + (L.pages === 1 ? ' page' : ' pages');
+    });
+    return true;
+  }
+  if (langs.length) useLang(store(langKey) || '');
 
   // on screen the score is one continuous line of music that scrolls sideways (the page already has the title)
   function screenOptions(w) {
@@ -404,11 +429,15 @@
     if (voiceLoading) return voiceLoading;
     var said = false;
     if (!voice) { say('Loading the voice…'); said = true; }
-    voiceLoading = vocalModule().then(function (m) {
-      return m.createVoice({ ctx: ctx, out: master, volume: vvol, wasm: data.vocalWasm, worklet: data.vocalWorklet, data: data.vocal,
+    var words = data.vocal, mine;
+    mine = voiceLoading = vocalModule().then(function (m) {
+      return m.createVoice({ ctx: ctx, out: master, volume: vvol, wasm: data.vocalWasm, worklet: data.vocalWorklet, data: words,
         secToBeat: secToBeat, beatToSec: beatToSec });
-    }).then(function (v) { voice = v; if (said) say(''); return v; }, function (e) {
-      voiceLoading = null;
+    }).then(function (v) {
+      if (words !== data.vocal) { v.close(); if (voiceLoading === mine) voiceLoading = null; return ensureVoice(); }  // another language was picked meanwhile
+      voice = v; if (said) say(''); return v;
+    }, function (e) {
+      if (voiceLoading === mine) voiceLoading = null;
       say('The voice could not sing here (' + e.message + ')');
       setTimeout(function () { say(''); }, 4000);
       throw e;
@@ -549,8 +578,23 @@
     b.addEventListener('click', function () { show(b.getAttribute('data-part'), true); });
   });
 
+  var langSel = document.getElementById('langSel');
+  if (langSel && langs.length) {
+    langSel.value = langOf(store(langKey) || '').code;
+    langSel.addEventListener('change', function () {
+      store(langKey, langSel.value);
+      if (!useLang(langSel.value)) return;
+      if (vocalOn && seq && playing()) sing();
+      if (!view) return;
+      if (onMelody) { load(data.voice); return; }
+      var vb = document.querySelector('.pl-vocal');
+      if (!vocalOn && vb) vb.click();            // the words show under the notes with Vocal on
+      else if (loadedSrc) load(loadedSrc);
+    });
+  }
+
   if (view) {
-    var first = view.getAttribute('data-src');
+    var first = onMelody ? data.voice : view.getAttribute('data-src');
     var k = location.hash.slice(1);
     var tab = k && document.querySelector('.part-tab[data-part="' + k + '"]');
     if (tab) show(k, false); else load(first);

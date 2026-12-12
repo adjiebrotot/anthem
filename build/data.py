@@ -70,6 +70,7 @@ class Arrangement:
     guide: list = field(default_factory=list)      # (start, end, pitch)
     lyrics: dict = field(default_factory=dict)     # guide note index -> lyric dict
     sung: list = field(default_factory=list)       # every lyric syllable: text, word_end, line, line_end, notes (guide indexes)
+    langs: list = field(default_factory=list)      # the words in other languages: code, name, credit, source, lyrics, sung
     export_mid: Path | None = None
     chorus_mid: Path | None = None
     srt: Path | None = None
@@ -193,28 +194,92 @@ def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
         order = sorted(range(len(gnotes)), key=lambda i: (gnotes[i]['on'], gnotes[i]['pitch']))
         pos = {orig: k for k, orig in enumerate(order)}  # guide index -> quantised index
         lines = json.loads(lm.read_text())['lines']
-        for line in lines:
-            sylls = line['syllables']
-            for si, s in enumerate(sylls):
-                if not s.get('notes'):
-                    continue
-                prev_end = si == 0 or sylls[si - 1].get('word_end', True)
-                if prev_end and s['word_end']:
-                    syl = 'single'
-                elif prev_end:
-                    syl = 'begin'
-                elif s['word_end']:
-                    syl = 'end'
-                else:
-                    syl = 'middle'
-                first = pos.get(s['notes'][0])
-                if first is not None:
-                    arr.lyrics[first] = dict(text=s['text'], syllabic=syl, extend=len(s['notes']) > 1)
-                notes = [pos[i] for i in s['notes'] if i in pos]
-                if notes:     # the voice (build/vocal.mjs): the syllable on its first note, held over the rest
-                    arr.sung.append(dict(text=s['text'], word_end=bool(s['word_end']), line=line['n'],
-                                         line_end=si == len(sylls) - 1, notes=notes))
+        arr.lyrics, arr.sung = place_lyrics(lines, pos)
+        # the words in other languages (build/lyrics/<slug>.<code>.txt), on the same notes
+        for f in sorted((Path(__file__).parent / 'lyrics').glob(f'{slug}.*.txt')):
+            tr = read_translation(f, lines)
+            tr['lyrics'], tr['sung'] = place_lyrics(tr.pop('lines'), pos)
+            arr.langs.append(tr)
     return arr
+
+
+def place_lyrics(lines: list, pos: dict) -> tuple[dict, list]:
+    """A lyrics map's lines on the quantised guide: the score's lyric per note (text, syllabic, extend) and the
+    syllables the voice sings (text, word end, line, line end, notes)."""
+    lyrics, sung = {}, []
+    for line in lines:
+        sylls = line['syllables']
+        for si, s in enumerate(sylls):
+            if not s.get('notes'):
+                continue
+            prev_end = si == 0 or sylls[si - 1].get('word_end', True)
+            if prev_end and s['word_end']:
+                syl = 'single'
+            elif prev_end:
+                syl = 'begin'
+            elif s['word_end']:
+                syl = 'end'
+            else:
+                syl = 'middle'
+            first = pos.get(s['notes'][0])
+            if first is not None:
+                lyrics[first] = dict(text=s['text'], syllabic=syl, extend=len(s['notes']) > 1)
+            notes = [pos[i] for i in s['notes'] if i in pos]
+            if notes:     # the voice (build/vocal.mjs): the syllable on its first note, held over the rest
+                sung.append(dict(text=s['text'], word_end=bool(s['word_end']), line=line['n'],
+                                 line_end=si == len(sylls) - 1, notes=notes))
+    return lyrics, sung
+
+
+def read_translation(path: Path, lines: list) -> dict:
+    """build/lyrics/<slug>.<code>.txt: the words in another language, sung on the original's notes. Header lines
+    `name:`, `credit:` and `source:`, then one line of words per line of the lyrics map, numbered as there:
+    `12 er-kämpft das Men-schen-recht!`. Words are split into syllables with "-", one syllable a note; "_" holds the
+    syllable before over the next note; "‿" sings two syllables on one note. Each line must fill its notes."""
+    code = path.name.split('.')[-2]
+    head, words = {}, {}
+    for raw in path.read_text().splitlines():
+        s = raw.strip()
+        if not s or s.startswith('#'):
+            continue
+        m = re.match(r'(name|credit|source):\s*(.*)$', s)
+        if m:
+            head[m.group(1)] = m.group(2).strip()
+            continue
+        m = re.match(r'(\d+)\s+(.*)$', s)
+        if not m:
+            raise SystemExit(f'{path.name}: not a numbered line: {s}')
+        words[int(m.group(1))] = m.group(2)
+    out = []
+    for line in lines:
+        notes = [i for s in line['syllables'] for i in s.get('notes', [])]
+        if line['n'] not in words:
+            raise SystemExit(f'{path.name}: line {line["n"]} is missing')
+        sylls = []
+        for chunk in words[line['n']].split():
+            parts = chunk.split('-')
+            for k, part in enumerate(parts):
+                if part == '_':
+                    if not sylls:
+                        raise SystemExit(f'{path.name}: line {line["n"]} starts with "_"')
+                    sylls[-1]['n'] += 1
+                    continue
+                sylls.append(dict(text=part, word_end=all(q == '_' for q in parts[k + 1:]), n=1))
+        if sum(s['n'] for s in sylls) != len(notes):
+            raise SystemExit(f'{path.name}: line {line["n"]} has {sum(s["n"] for s in sylls)} notes of words, '
+                             f'the melody {len(notes)}: {words[line["n"]]}')
+        k = 0
+        for s in sylls:
+            s['notes'] = notes[k:k + s.pop('n')]
+            k += len(s['notes'])
+        out.append(dict(n=line['n'], syllables=sylls))
+    extra = sorted(set(words) - {line['n'] for line in lines})
+    if extra:
+        raise SystemExit(f'{path.name}: no line {extra[0]} in the lyrics map')
+    for k in ('name', 'credit', 'source'):
+        if not head.get(k):
+            raise SystemExit(f'{path.name}: no {k}: line')
+    return dict(code=code, lines=out, **head)
 
 
 ABBR = {'piccolo': 'Picc.', 'flute': 'Fl.', 'oboe': 'Ob.', 'clarinet': 'Cl.', 'bassoon': 'Bsn.', 'horn': 'Hn.',
