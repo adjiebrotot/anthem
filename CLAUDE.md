@@ -25,6 +25,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/songs.py` | pieces that are not anthems (`SONGS`: an anthems.py-style entry + `page` folder, `desc` name in DESCRIPTIONS.md, region `songs`): "Song from <country>" copy, the country's flag (`FLAGS` by page slug), the home page's last section "Non-anthem", never in "More national anthems"; key changes from form.txt when the source MIDI has none |
 | `build/i18n.py` | search words in each anthem's language (`LANG_OF`, `WORDS`) |
 | `build/pages.py` | HTML of the country (full score), melody and instrument pages, the player bar, the `/full-score/` redirect (SEO head, JSON-LD, ad slots) |
+| `build/lyrics/<slug>.<code>.txt` | the words in another language, for the Lyrics picker (format in `data.read_translation`): `name:`, `credit:`, `source:` (required) and `original:` (the original entry's label when the anthem's language names several, or to say which version came first); then `N words` per lyrics-map line, "-" between syllables (one a note), "_" holds the syllable before over the next note, "‿" sings two syllables on one note (printed as a space); `N= 字字` gives the Chinese characters, shown with the sung pinyin under them. Each line must fill exactly the notes of its lyrics-map line |
 | `build/sitefiles.py` | home, 404, privacy redirect, sitemap (with share images), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll |
 | `build/share.py` + `build/render.cjs` | the share image (og:image, sitemap), 1200 x 630: flag, country, the anthem's name (two lines at most, shrunk to fit) and the first sung bars of the melody page with their words, light on the night palette, so it reads in a ~400 px chat preview. Drawn from `docs/` (melody MEI, flag) + `manifest.json`, so `$PY build/share.py [slug ...]` redraws them without anthem-orchestra; build.py calls the same `job()`/`finish()`, so a new anthem gets its card with no extra step. render.cjs is Playwright Chromium. The file name `<title>-orchestra-score.png` is kept (sitemap, og:image) |
 | `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, no PDF or WebP |
@@ -116,6 +117,19 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-12: `--only` takes the slug with its suffix (`kenya-anthem`, `internationale-anthem`); a bare country name matches
+  nothing and the build still prints its home line, so it looks done (pages unchanged / check a page's time after a rebuild).
+- 2026-12-12: Fitting a translation to a melisma: read each note's length from `docs/<country>/<title>-vocal.json` "notes"
+  ([start, dur, midi, syllable]), indexed by lyrics-map note number minus the first one (Ireland starts at 80), and put "_" on
+  the long or tied notes (the original's own holds are the guide).
+- 2026-12-12: WebFetch will not quote song lyrics, even public-domain ones; read the text on the source page in a browser
+  and note the page in `source:` (Lyrics picker translations).
+- 2026-12-12: "‿" printed under a note overlapped the next syllable in Verovio; two syllables on one note now print with
+  a space (`data.read_translation`).
+- 2026-12-12: The Internationale had no share image on main, so `--no-render --only internationale-anthem` stops at
+  `finish_jobs`; rebuild its pages with a wrapper that stubs `build.finish_jobs`, or render once with Chromium.
+- 2026-12-12: Lyrics picker label: the original entry is `<language> (original)`; where the anthem's language names several
+  (Switzerland) or the sung words are not the first version (Cameroon, Ireland), set `original:` in the translation file.
 - 2026-12-09: Support button on every anthem page (country, melody, instrument; not home, 404 or the full-score
   redirect), as on the blog's posts (the user's call): the Buy Me a Coffee widget + `bmc.js` copied byte for byte from
   the blog (Trakteer for a reader whose time zone is WIB, WITA or WIT; `?tip=trakteer` / `?tip=bmc` forces either).
