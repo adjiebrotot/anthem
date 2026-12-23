@@ -43,6 +43,21 @@ SONGS = {
              'as racing violins under the full orchestra and choir. A horn calls the refrain before anyone sings it, the '
              'cellos and violins take the verse, and the last refrain returns a tone higher with trumpets, horns and choir.',
         region='songs'),
+    'the-road-ahead': dict(
+        country='Singapore', page='the-road-ahead', flag='singapore', desc='The Road Ahead',
+        title='The Road Ahead', english=None,
+        native=['The Road Ahead'],
+        music='Linying and Evan Low', words='Linying and Evan Low',
+        adopted='2021', release=('National Day Parade', 'It was the theme song of the National Day Parade of 2021.'),
+        language='English',
+        about='"The Road Ahead" is a National Day song from Singapore, written by Linying and Evan Low and first sung by '
+              'Linying, Sezairi Sezali, Shabir Sulthan and Shye. It was the theme song of the National Day Parade of 2021. '
+              'This arrangement plays the whole song: two verses, a bridge and four choruses.',
+        orch='Footsteps to a parade: plucked cellos and basses walk alone at first, with a far horn call on the first notes '
+             'of the chorus. Clarinets, violins and cellos take turns at the tune, a running string figure becomes the road '
+             'under it, the choir sings one chorus softly over harp chords, and the last chorus is a march for the full '
+             'orchestra and choir.',
+        region='songs'),
 }
 
 
@@ -62,7 +77,7 @@ TYPES = {  # key: (one, the home page's heading for the group)
 SONG_TYPE = {
     'asean-anthem': 'official', 'european-union-anthem': 'official', 'olympic-anthem': 'official',
     'internationale-anthem': 'political',
-    'friendly-father': 'patriotic', 'home': 'patriotic',
+    'friendly-father': 'patriotic', 'home': 'patriotic', 'the-road-ahead': 'patriotic',
 }
 
 
