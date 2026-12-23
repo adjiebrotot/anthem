@@ -70,7 +70,7 @@ FLAGS = {
     'algeria': 'dz', 'austria': 'at', 'bangladesh': 'bd', 'dr-congo': 'cd', 'egypt': 'eg', 'ethiopia': 'et',
     'hungary': 'hu', 'kazakhstan': 'kz', 'kenya': 'ke', 'kuwait': 'kw', 'morocco': 'ma', 'nigeria': 'ng',
     'oman': 'om', 'pakistan': 'pk', 'sudan': 'sd', 'tanzania': 'tz', 'uganda': 'ug', 'uzbekistan': 'uz',
-    'yemen': 'ye', 'friendly-father': 'kp',   # a song: its country's flag
+    'yemen': 'ye', 'friendly-father': 'kp', 'home-singapore': 'sg',   # songs: their country's flag
     'argentina': 'ar', 'asean': 'asean', 'australia': 'au', 'bahrain': 'bh', 'belgium': 'be', 'brazil': 'br',
     'brunei': 'bn', 'cambodia': 'kh', 'canada': 'ca', 'china': 'cn', 'colombia': 'co', 'denmark': 'dk',
     'european-union': 'eu', 'finland': 'fi', 'france': 'fr', 'germany': 'de', 'greece': 'gr', 'india': 'in',
@@ -294,8 +294,12 @@ class Ctx:
         self.KindOf, self.kindof = kind_of(b.arr.slug)   # National Anthem of / Song from, the national anthem of / a song from
         self.song = is_song(b.arr.slug)
         self.kw_of = 'song from' if self.song else 'national anthem of'   # search keywords
-        self.crumb = self.title if self.song else self.ct   # the second breadcrumb: the piece's own page
         self.home = 'Home' if self.song else 'Anthems'   # the first breadcrumb
+        self.crumb = self.title if self.song else self.ct   # the second breadcrumb: the piece's own page
+        if self.crumb == self.home:                      # the song "Home"
+            self.crumb = f'{self.title} ({self.ct})'
+        # how a song came out: the label in the facts and the sentence in the FAQ (songs.py `release`)
+        self.release = self.m.get('release') or ('First broadcast', f'It was first broadcast on {self.m["adopted"]}.')
         self.w = words(b.arr.slug)
         self.status, self.holder, self.year = rights(b.arr.slug)
         self.lic_name, self.lic_url = licence(b.arr.slug)
@@ -491,7 +495,7 @@ def facts_card(c: Ctx) -> str:
     rows += [('Country', c.ct), ('Music', m['music'])]
     if m.get('words') and 'instrumental' not in m['language'].lower():
         rows.append(('Words', m['words']))
-    rows += [('First broadcast' if c.song else 'Adopted', m['adopted']), ('Language', m['language'])]
+    rows += [(c.release[0] if c.song else 'Adopted', m['adopted']), ('Language', m['language'])]
     if c.key_meter:
         rows.append(('Key, meter', c.key_meter))
     if c.bpm:
@@ -665,8 +669,8 @@ def common_faq(c: Ctx, what: str) -> list[tuple[str, str]]:
     qa = [(f'Can I use this arrangement of {c.title}, and how do I credit it?', licence_answer(c), 'credit'),
           (f'Who wrote {c.title}?',
            f'The music is by {e(m["music"])}' + (f' and the words by {e(m["words"])}' if m.get('words') and 'instrumental' not in m['language'].lower() else '')
-           + (f' and the words by {e(m["words"])} (this arrangement plays the tune without them)' if c.song and m.get('words') else '')
-           + (f'. It was first broadcast on {e(m["adopted"])}.' if c.song else f'. It was adopted {e(m["adopted"])}.'))]
+           + (f' and the words by {e(m["words"])} (this arrangement plays the tune without them)' if c.song and m.get('words') and not c.arr.lyrics else '')
+           + (f'. {e(c.release[1])}' if c.song else f'. It was adopted {e(m["adopted"])}.'))]
     if inspiration(c):
         qa.append(('What inspired the orchestration?', inspiration(c)))
     if c.arr.sung:     # a song with no words has no Vocal button
