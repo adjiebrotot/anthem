@@ -117,6 +117,12 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-24: The Road Ahead (a pop song, words in copyright): `licence_answer()` tells readers what an anthem's owner usually allows, which is
+  not so for a published song; `ask_first=True` in songs.py sends them to the rights holders instead (Home has it too).
+- 2026-12-24: `synth.mjs` with no `build/.cache/loudness.json` (a fresh clone) measures all the MIDIs again, 6 minutes or more:
+  `git show HEAD:docs/assets/sf/loudness.json > build/.cache/loudness.json` first, then it measures only the new one (9 s).
+- 2026-12-24: No Chromium in the session: the share image was drawn from share.py's own measures with Pillow and cairosvg (the United Kingdom card
+  drawn the same way matched the shipped one), then `build.py --no-render`. Redraw it with `build/share.py the-road-ahead` when there is one.
 - 2026-12-12: `--only` takes the slug with its suffix (`kenya-anthem`, `internationale-anthem`); a bare country name matches
   nothing and the build still prints its home line, so it looks done (pages unchanged / check a page's time after a rebuild).
 - 2026-12-12: Fitting a translation to a melisma: read each note's length from `docs/<country>/<title>-vocal.json` "notes"

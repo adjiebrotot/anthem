@@ -609,7 +609,12 @@ def sample_credits(c: Ctx) -> str:
 
 
 def licence_answer(c: Ctx) -> str:
-    if c.status == CR:
+    if c.status == CR and c.m.get('ask_first'):   # a published song (songs.py): no customary use to point to
+        txt = (f'The melody and words of {e(c.title)} are still in copyright and belong to {e(c.owner)}: ask them before '
+               f'you perform, record or publish the song. This arrangement adds one condition only, attribution '
+               f'({lic_link(c)}): once you have their permission, you need nothing more from me than the credit. '
+               f'Credit it like this:')
+    elif c.status == CR:
         txt = (f'The melody of {e(c.title)} is still in copyright and belongs to {e(c.owner)}; using it follows their '
                f'rules. That usually means it is fine at meetings, educational events, cultural ceremonies and social '
                f'activities, but never in a context that defames it, and never commercially without their permission. '

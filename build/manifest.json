@@ -3469,6 +3469,40 @@
   "title": "Phleng Chat Thai",
   "updated": "2026-12-01"
  },
+ "the-road-ahead": {
+  "country": "Singapore",
+  "country_slug": "the-road-ahead",
+  "english": null,
+  "image": "/the-road-ahead/img/the-road-ahead-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major, 4/4",
+  "length": "3:55",
+  "native": [
+   "The Road Ahead"
+  ],
+  "parts": 25,
+  "region": "songs",
+  "title": "The Road Ahead",
+  "updated": "2026-12-24"
+ },
  "tunisia-anthem": {
   "country": "Tunisia",
   "country_slug": "tunisia",
