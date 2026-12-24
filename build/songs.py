@@ -6,7 +6,9 @@ work/youtube/anthems.py). Each takes the fields of an anthems.py entry, plus:
     desc     its name in DESCRIPTIONS.md (the anthems are found there by country)
     region   'songs': the home page's "Not anthems" section
 
-`adopted` holds the release ("16 April 2024"); the pages call a piece "a song from <country>".
+`adopted` holds the release ("16 April 2024"); the pages call a piece "a song from <country>". They introduce the
+release as "First broadcast" / "It was first broadcast on ..."; a song that came out another way says so in `release`:
+(the label in the facts, the sentence under "Who wrote ...?").
 """
 from __future__ import annotations
 
@@ -25,6 +27,21 @@ SONGS = {
         orch='A warm and epic climb through four key changes (A, D, B-flat and B major), each a step up in weight: '
              'a flute and oboe opening over pizzicato strings, verses for violins, cellos and a horn solo, and a '
              'final chorus with the choir on the tune.',
+        region='songs'),
+    'home': dict(
+        country='Singapore', page='home-singapore', flag='singapore', desc='Home',   # not /home/: `/` is the home page
+        title='Home', english=None,
+        native=['Home'],
+        music='Dick Lee', words='Dick Lee',
+        adopted='1998', release=('National Day Parade', 'It was a song of the National Day Parade of 1998.'),
+        language='English',
+        about='"Home" is a National Day song from Singapore, with music and words by Dick Lee, first sung by Kit Chan. It '
+              'was written for the Sing Singapore festival and became a song of the National Day Parade of 1998; Kit '
+              'Chan sang it at the parade again in 2010. This arrangement has the first verse and the refrain, then the '
+              'refrain once more a tone higher.',
+        orch='River to skyline: a line of rippling chord tones starts on a lone harp, spreads to the clarinets and ends '
+             'as racing violins under the full orchestra and choir. A horn calls the refrain before anyone sings it, the '
+             'cellos and violins take the verse, and the last refrain returns a tone higher with trumpets, horns and choir.',
         region='songs'),
 }
 
@@ -45,7 +62,7 @@ TYPES = {  # key: (one, the home page's heading for the group)
 SONG_TYPE = {
     'asean-anthem': 'official', 'european-union-anthem': 'official', 'olympic-anthem': 'official',
     'internationale-anthem': 'political',
-    'friendly-father': 'patriotic',
+    'friendly-father': 'patriotic', 'home': 'patriotic',
 }
 
 

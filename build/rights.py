@@ -39,6 +39,7 @@ RIGHTS = {
     'uruguay-anthem': (PD, None, 1833),
     'wales-anthem': (PD, None, 1856),
     'friendly-father': (CR, None, 2024),
+    'home': (CR, None, 1998),   # Dick Lee; the site has permission (the user, 23 Dec 2026), the holder is not documented
     'algeria-anthem': (CR, None, 1956),
     'austria-anthem': (PD, None, 1791),
     'bangladesh-anthem': (PD, None, 1905),
