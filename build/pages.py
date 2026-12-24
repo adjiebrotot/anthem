@@ -666,9 +666,11 @@ def langs_answer(c: Ctx) -> str:
     orig = orig if '(' in orig else 'the original ' + orig
     py = (' The Chinese words show the characters, with toneless pinyin under them; the voice sings the pinyin.'
           if any(x['code'] == 'zh' for x in c.arr.langs) else '')
+    ru = (' The Russian words show the Cyrillic letters, with Latin letters under them.'
+          if any(x['code'] == 'ru' for x in c.arr.langs) else '')
     return (f'Yes. Pick a language under Lyrics, beside the instrument, and the words under the melody change to it, '
             f'and so do the words the voice sings when Vocal is on. Besides {e(orig)}, '
-            f'the words are here in {listed}, fitted to the same notes.{py} The orchestra plays the same arrangement '
+            f'the words are here in {listed}, fitted to the same notes.{py}{ru} The orchestra plays the same arrangement '
             f'whichever you pick.')
 
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -203,15 +204,111 @@ def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
     return arr
 
 
+# scripts whose split words take a hyphen between the syllables, as the Latin letters under them do; Chinese, Korean,
+# Japanese, Thai, Lao, Khmer and Burmese print the syllables alone, Arabic letters show that a word goes on by their form
+HYPHENED = ('CYRILLIC', 'GREEK', 'HEBREW', 'ETHIOPIC', 'DEVANAGARI', 'BENGALI', 'SINHALA')
+# Arabic letters that never join the letter after them
+UNJOINED = set('\u0621\u0622\u0623\u0624\u0625\u0627\u0629\u062f\u0630\u0631\u0632\u0648\u0649\u0671\u0688\u0689\u0691\u0693\u0696\u0698\u06c7\u06d2')
+ZWJ, RLM = '\u200d', '\u200f'
+PUNCTUATION = ' .,!؟،؛' + RLM
+RU = dict(zip('абвгдёжзийклмнопрстуфхцчшщъыьэюя',
+              ['a', 'b', 'v', 'g', 'd', 'yo', 'zh', 'z', 'i', 'y', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'f',
+               'kh', 'ts', 'ch', 'sh', 'shch', '', 'y', '\u2019', 'e', 'yu', 'ya']))
+
+
+def script_of(text: str) -> str:
+    """The Unicode name of the script of the first letter: 'ARABIC', 'HANGUL' ..."""
+    return next((unicodedata.name(c, '?').split()[0] for c in text if c.isalpha()), '')
+
+
+def romanise_russian(sylls: list) -> list[str]:
+    """Russian syllables in Latin letters: е is ye at the start of a word and after a vowel, ь or ъ, else e."""
+    out, before = [], ''
+    for s in sylls:
+        t = ''
+        for c in s['text']:
+            low = c.lower()
+            r = RU.get(low, c) if low != 'е' else ('ye' if not before.isalpha() or before in 'аеёиоуыэюяйьъ' else 'e')
+            t += r.capitalize() if c != low else r
+            before = low
+        out.append(t)
+        if s['word_end']:
+            before = ''
+    return out
+
+
+# About how wide the letters are, in em. Verovio lays the words out with the widths of Latin letters and takes every
+# other character for half an em, so a syllable of wide letters ran into the next one (reserve_width)
+EM = dict(HANGUL=1, CJK=1, HIRAGANA=1, KATAKANA=1, CYRILLIC=.5, GREEK=.52, HEBREW=.58, ARABIC=.58, DEVANAGARI=.64,
+          BENGALI=.55, SINHALA=.8, THAI=.66, LAO=.7, KHMER=.66, MYANMAR=.7, ETHIOPIC=.7)
+EM_WIDE = {.5: '।።፣។', .62: 'ေ', .7: 'жыюмљфωφψІВКНДАЕЗБРСУТОПЎХҚҰЕΣΑΕΠΚΟΜ', .75: 'ෙේោះ', .8: 'шщআ', .9: 'ЖМआछយសហ',
+           1: 'سشصضطظШЩໜໝញភ', 1.15: 'ණណෝොကဆညတထဘယလသအ'}
+EM_LETTER = {c: w for w, letters in EM_WIDE.items() for c in letters}
+
+
+def em_width(text: str) -> float:
+    w, before = 0.0, ''
+    for c in text:
+        cat = unicodedata.category(c)
+        if before in ('\u17d2', '\u1039'):     # a Khmer or Burmese letter under the one before
+            pass
+        elif c in EM_LETTER:
+            w += EM_LETTER[c]
+        elif cat[0] == 'L':
+            w += EM.get(unicodedata.name(c, '?').split()[0], .5)
+        elif cat == 'Mc':
+            w += .42
+        elif cat[0] in 'PZ':
+            w += 1 if unicodedata.east_asian_width(c) in 'WF' else .3
+        before = c
+    # an Arabic letter that ends its word has its long tail
+    return w + (.3 if text.rstrip(PUNCTUATION)[-1:] in tuple('بتثپفقسشصض') else 0)
+
+
+def reserve_width(text: str, under: str, line_after: bool) -> str:
+    """Zero-width spaces after a syllable that is wider than Verovio thinks (it keeps half an em for each), unless the
+    romanised syllable under it is as wide and no hyphen or hold line (`line_after`) is drawn from its end."""
+    short = em_width(text) - len(text) * .5 - .08
+    if short <= 0 or (not line_after and em_width(text) <= len(under) * .4):
+        return text
+    return text + '\u200b' * math.ceil(short / .5)
+
+
+def own_script(sylls: list) -> list[dict] | None:
+    """The line in the language's own script, one entry a syllable ({'text', 'syllabic'}; an empty text where the script
+    writes nothing), or None when its words are in Latin letters only."""
+    if not any(s.get('shown') for s in sylls):
+        return None
+    script = script_of(''.join(s.get('shown', '') for s in sylls))
+    out, inside = [], False             # inside: the syllable goes on with the word of the one before
+    for i, s in enumerate(sylls):
+        text, goes_on = s.get('shown', ''), not s.get('shown_end', True)
+        syl = {(0, 0): 'single', (0, 1): 'begin', (1, 1): 'middle', (1, 0): 'end'}[inside, goes_on]
+        if script == 'ARABIC' and goes_on:
+            # a word split between two notes keeps the joined form of its letters
+            a, b = [c for c in text if c.isalpha()], [c for c in sylls[i + 1].get('shown', '') if c.isalpha()]
+            if a and b and a[-1] not in UNJOINED and b[0] != '\u0621':
+                text += ZWJ
+                sylls[i + 1] = dict(sylls[i + 1], shown=ZWJ + sylls[i + 1]['shown'])
+        if script in ('ARABIC', 'HEBREW') and text and not text[-1].isalpha() and text[-1] != ZWJ:
+            text += RLM                 # the comma after a word stands on its left
+        out.append(dict(text=text, syllabic=syl if script in HYPHENED else 'single'))
+        inside = goes_on
+    return out
+
+
 def place_lyrics(lines: list, pos: dict) -> tuple[dict, list]:
-    """A lyrics map's lines on the quantised guide: the score's lyric per note (text, syllabic, extend) and the
-    syllables the voice sings (text, word end, line, line end, notes)."""
+    """A lyrics map's lines on the quantised guide: the score's lyric per note (text, syllabic, extend; `under`, a second
+    line of words) and the syllables the voice sings (text, word end, line, line end, notes)."""
     lyrics, sung = {}, []
     for line in lines:
-        sylls = line['syllables']
+        sylls = [s for s in line['syllables'] if s.get('notes')]
+        shown, latin = sylls, None
+        if script_of(''.join(s['text'] for s in sylls)) == 'CYRILLIC':  # sung from the Cyrillic (Russian): romanised here
+            shown = [dict(s, shown=s['text'].replace('‿', ' '), shown_end=s['word_end']) for s in sylls]
+            latin = romanise_russian(sylls)
+        top = own_script(list(shown))
         for si, s in enumerate(sylls):
-            if not s.get('notes'):
-                continue
             prev_end = si == 0 or sylls[si - 1].get('word_end', True)
             if prev_end and s['word_end']:
                 syl = 'single'
@@ -225,13 +322,16 @@ def place_lyrics(lines: list, pos: dict) -> tuple[dict, list]:
             if first is not None:
                 # two syllables on one note (build/lyrics "‿") print with a space, as the French elisions do: the
                 # engraver's elision sign overlaps the next syllable
-                lyrics[first] = dict(text=s['text'].replace('‿', ' '), syllabic=syl, extend=len(s['notes']) > 1)
-                if s.get('shown'):    # words in another script (build/lyrics "N= ..."): shown, the sung text under them
+                lyrics[first] = dict(text=(latin[si] if latin else s['text']).replace('‿', ' '), syllabic=syl,
+                                     extend=len(s['notes']) > 1)
+                if top:    # words in another script ("= ..." in the lyrics file): shown, the sung text under them
                     # Verovio takes a Hangul letter for half its width and starts the hold line inside it: only the
                     # sung text under it carries the line
-                    hangul = '\uac00' <= s['shown'][0] <= '\ud7a3'
-                    lyrics[first] = dict(text=s['shown'], syllabic='single', extend=len(s['notes']) > 1 and not hangul,
-                                         under=lyrics[first])
+                    hangul = script_of(top[si]['text']) == 'HANGUL'
+                    hold = len(s['notes']) > 1 and not hangul
+                    text = reserve_width(top[si]['text'], lyrics[first]['text'],
+                                         hold or top[si]['syllabic'] in ('begin', 'middle'))
+                    lyrics[first] = dict(top[si], text=text, extend=hold, under=lyrics[first])
             notes = [pos[i] for i in s['notes'] if i in pos]
             if notes:     # the voice (build/vocal.mjs): the syllable on its first note, held over the rest
                 sung.append(dict(text=s['text'], word_end=bool(s['word_end']), line=line['n'],

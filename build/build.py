@@ -164,9 +164,11 @@ def a4_pages(mei: str, full: bool) -> tuple[int, str, dict]:
     if not tk.loadData(mei):
         raise RuntimeError('verovio could not read its own MEI')
     tries = [{}]
+    tall = {'lyricHeightFactor': 1.3} if re.search('[\u1000-\u109f\u1780-\u17ff]', mei) else {}  # score.js tallWords
     if full:
         tries = [{'spacingStaff': n} for n in (12, 10, 8, 7, 6, 5, 4)] + [{'spacingStaff': 6, 'condenseFirstPage': True}]
     for extra in tries:
+        extra = {**tall, **extra}
         o = print_options(full)
         o.update(extra)
         tk.setOptions(o)

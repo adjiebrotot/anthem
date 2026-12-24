@@ -418,6 +418,8 @@ def _render_voice(voice: list[Event], m0: int, bar: int, voice_no: int, staff: i
             if ev.lyric and j == 0 and onset:
                 lyr = ''
                 for num, L in enumerate([ev.lyric] + ([ev.lyric['under']] if ev.lyric.get('under') else []), 1):
+                    if not L['text']:       # nothing written on the first line (a Persian ezafe)
+                        continue
                     ext = '<extend/>' if L.get('extend') else ''
                     lyr += (f'<lyric number="{num}"><syllabic>{L["syllabic"]}</syllabic><text>{escape(L["text"])}</text>'
                             f'{ext}</lyric>')
