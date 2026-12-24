@@ -188,7 +188,8 @@ L['ko-RR'] = [
 L['ko-MR'] = [
   ["ch'", 'tɕʰ'], ["k'", 'kʰ'], ["t'", 'tʰ'], ["p'", 'pʰ'], ['kh', 'kʰ'], ['yŏ', 'j ʌ'], ['wŏ', 'w ʌ'], ['ŏ', 'ʌ'], ['ŭi', 'ɰ i'],
   ['ŭ', 'ɯ'], ['ae', 'ɛ'], ['oe', 'w e'], ['ë', 'e'], ['ya', 'j a'], ['yo', 'j o'], ['yu', 'j u'], ['ye', 'j e'],
-  ['wa', 'w a'], ['ch', 'dʑ'], ['ng', 'ŋ'], ['k(?=' + V + '|[ŏŭë])', 'g'], ['p(?=' + V + '|[ŏŭë])', 'b'],
+  ['wa', 'w a'], ['ch', 'dʑ'], ['ng', 'ŋ'], ['(?<=[a-zŏŭë])k(?=' + V + '|[ŏŭë])', 'k'],   // inside a word a k is tense (mitko); lax is g
+  ['k(?=' + V + '|[ŏŭë])', 'g'], ['p(?=' + V + '|[ŏŭë])', 'b'],
   ['t(?=' + V + '|[ŏŭë])', 'd'], ['r', 'ɾ'], ['l(?=' + V + ')', 'ɾ'], ['h', 'h'], ["'", ''],
 ];
 // Thai (the Royal Thai General System)
@@ -564,7 +565,7 @@ export const LANGS = {
   'turkiye-anthem': 'tr', 'greece-anthem': 'el', 'ukraine-anthem': 'uk', 'russia-anthem': 'ru', 'bahrain-anthem': 'ar',
   'qatar-anthem': 'ar', 'saudi-arabia-anthem': 'ar', 'uae-anthem': 'ar', 'iraq-anthem': 'ar', 'iran-anthem': 'fa',
   'israel-anthem': 'he', 'china-anthem': 'zh', 'taiwan-anthem': 'zh', 'japan-anthem': 'ja',
-  'south-korea-anthem': 'ko-RR', 'north-korea-anthem': 'ko-MR', 'thailand-anthem': 'th', 'laos-anthem': 'lo',
+  'south-korea-anthem': 'ko-RR', 'north-korea-anthem': 'ko-MR', 'friendly-father': 'ko-MR', 'thailand-anthem': 'th', 'laos-anthem': 'lo',
   'cambodia-anthem': 'km', 'myanmar-anthem': 'my', 'vietnam-anthem': 'vi', 'malaysia-anthem': 'ms',
   'brunei-anthem': 'ms', 'singapore-anthem': 'ms', 'indonesia-anthem': 'id', 'philippines-anthem': 'fil',
   'india-anthem': 'hi', 'ireland-anthem': 'ga', 'mongolia-anthem': 'mn',
@@ -609,6 +610,19 @@ export function readPieces(lang, pieces, chimera) {
     });
   }
   return readWord(lang, bare).map(shape);
+}
+
+/** Two syllables the lyrics put on one note ("na u" for 나 + 우, "norae"): both of them per piece, else null. Only for
+ *  Korean, whose romanisations write one vowel a syllable (the glides are consonants in its rules), so two vowels are
+ *  two syllables; vocal.mjs sings each on half the note. Elsewhere shape() makes one syllable of them. */
+export function twoOnANote(lang, pieces) {
+  if (!lang.startsWith('ko')) return pieces.map(() => null);
+  return readWord(lang, pieces).map((segs) => {
+    const v = segs.flatMap((s, i) => (isVowel(s) ? [i] : []));
+    if (v.length !== 2) return null;
+    const cut = Math.max(v[0] + 1, v[1] - 1);     // the consonant before the second vowel goes with it
+    return [shape(segs.slice(0, cut)), shape(segs.slice(cut))];
+  });
 }
 
 /* ------------------------------------------------------------------ a line written in IPA (build/ipa/<slug>.tsv) */

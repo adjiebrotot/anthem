@@ -38,7 +38,7 @@ RIGHTS = {
     'tunisia-anthem': (CR, None, 1957),
     'uruguay-anthem': (PD, None, 1833),
     'wales-anthem': (PD, None, 1856),
-    'friendly-father': (CR, None, 2024),
+    'friendly-father': (CR, None, 2024),   # its words too: the user has permission (24 Dec 2026), the holder is not documented
     'home': (CR, None, 1998),   # Dick Lee; the site has permission (the user, 23 Dec 2026), the holder is not documented
     'the-road-ahead': (CR, None, 2021),   # Linying and Evan Low; permission and holder as for 'home'
     'algeria-anthem': (CR, None, 1956),
@@ -188,7 +188,7 @@ LYRICIST = {   # '' = no lyricist to name
     'niger-anthem': 'a national committee',
     'zambia-anthem': 'G. Ellis, E. S. Musonda, J. M. S. Lichilana, I. Lowe, J. Sajiwandani and R. J. Seal',
     'cameroon-anthem': 'a student group with René Djam Afame, Samuel Minkio Bamba and Moïse Nyatte Nko\'o',
-    'friendly-father': 'An Pun Hui',   # the song's words (the arrangement is instrumental)
+    'friendly-father': 'An Pun Hui',
     'austria-anthem': 'Paula von Preradović',
     'kazakhstan-anthem': 'Jumeken Näjımedenov and Nursultan Nazarbayev',
     'kenya-anthem': 'the Kenya Anthem Commission',

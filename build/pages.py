@@ -637,6 +637,8 @@ def vocal_answer(c: Ctx) -> str:
     words = c.arr.sung
     lang = c.m.get('language', '')
     sung = (f'the melody and its words ({e(lang)}), and the score shows the words under the notes'
+            + (', in their own script and romanised below it'
+               if any(x.get('under') for x in c.arr.lyrics.values()) else '')
             if words else 'the melody on a vowel, as ' + ('this arrangement' if c.song else 'the anthem') + ' has no words')
     # where the pronunciation comes from: the IPA transcription copied from Wikipedia (build/ipa, CC BY-SA), else
     # the spelling (and for English, the CMU Pronouncing Dictionary)
