@@ -52,7 +52,8 @@ def melody_svg(mei_path: Path) -> str:
     tk.setOptions({'breaks': 'none', 'header': 'none', 'footer': 'none', 'scale': 100, 'svgViewBox': True,
                    'pageMarginLeft': 0, 'pageMarginRight': 0, 'pageMarginTop': 0, 'pageMarginBottom': 0,
                    'adjustPageHeight': True, 'adjustPageWidth': True, 'lyricSize': 4.2, 'lyricWordSpace': 2.6,
-                   'spacingLinear': 0.5, 'spacingNonLinear': 0.6})
+                   'spacingLinear': 0.5, 'spacingNonLinear': 0.6,
+                   'lyricHeightFactor': 1.2})     # room between two lines of words
     tk.loadData(mei)
     svg = ''
     # Verovio selects bars by their place in the file (1-based), not by their number

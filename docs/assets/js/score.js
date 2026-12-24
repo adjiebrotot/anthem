@@ -106,11 +106,13 @@
   if (langs.length) useLang(store(langKey) || '');
 
   // on screen the score is one continuous line of music that scrolls sideways (the page already has the title)
+  // Burmese and Khmer letters reach far below their line: more room over the romanised words (build.py a4_pages())
+  var tallWords = false;
   function screenOptions(w) {
     var base = full ? (w < 640 ? 24 : 30) : (w < 640 ? 34 : 42);
     var scale = Math.max(12, Math.round(base * zoom));
     return { pageWidth: 60000, pageHeight: 60000, scale: scale, adjustPageHeight: true, adjustPageWidth: true,
-      breaks: 'none', font: 'Leland', footer: 'none', header: 'none', svgViewBox: true,
+      lyricHeightFactor: tallWords ? 1.3 : 1, breaks: 'none', font: 'Leland', footer: 'none', header: 'none', svgViewBox: true,
       svgRemoveXlink: true, pageMarginTop: 50, pageMarginBottom: 40, pageMarginLeft: 50, pageMarginRight: 80,
       condense: 'none', lyricSize: 3.6, spacingLinear: !full && w < 640 ? 0.35 : 0.25 };   // room for the words on a phone
   }
@@ -186,6 +188,7 @@
     return Promise.all([verovioReady(), scoreText(src)]).then(function (r) {
       if (src !== loadedSrc || token !== loadToken) return;
       if (!tk) tk = new window.verovio.toolkit();
+      tallWords = /[\u1000-\u109f\u1780-\u17ff]/.test(r[1]);
       tk.setOptions(screenOptions(view.clientWidth || 800));
       if (!tk.loadData(r[1])) throw new Error('the score could not be read');
       events = tk.renderToTimemap({ includeMeasures: true, includeRests: false }) || [];

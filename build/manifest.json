@@ -29,7 +29,7 @@
   "parts": 24,
   "region": "asia",
   "title": "Milli Surud",
-  "updated": "2026-12-12"
+  "updated": "2026-12-24"
  },
  "algeria-anthem": {
   "country": "Algeria",
@@ -61,7 +61,7 @@
   "parts": 19,
   "region": "africa",
   "title": "Kassaman",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "angola-anthem": {
   "country": "Angola",
@@ -289,7 +289,7 @@
   "parts": 18,
   "region": "middle-east",
   "title": "Bahrainona",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "bangladesh-anthem": {
   "country": "Bangladesh",
@@ -321,7 +321,7 @@
   "parts": 21,
   "region": "asia",
   "title": "Amar Shonar Bangla",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "belarus-anthem": {
   "country": "Belarus",
@@ -354,7 +354,7 @@
   "parts": 24,
   "region": "europe",
   "title": "My, Belarusy",
-  "updated": "2026-12-12"
+  "updated": "2026-12-24"
  },
  "belgium-anthem": {
   "country": "Belgium",
@@ -548,7 +548,7 @@
   "parts": 18,
   "region": "asia",
   "title": "Nokoreach",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "cameroon-anthem": {
   "country": "Cameroon",
@@ -741,7 +741,7 @@
   "parts": 13,
   "region": "asia",
   "title": "March of the Volunteers",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "colombia-anthem": {
   "country": "Colombia",
@@ -1065,7 +1065,7 @@
   "parts": 20,
   "region": "africa",
   "title": "Bilady, Bilady, Bilady",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "ethiopia-anthem": {
   "country": "Ethiopia",
@@ -1098,7 +1098,7 @@
   "parts": 23,
   "region": "africa",
   "title": "Wedefit Gesgeshi, Widd Innat Ityopp'ya",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "european-union-anthem": {
   "country": "the European Union",
@@ -1321,7 +1321,7 @@
   "parts": 18,
   "region": "europe",
   "title": "Ymnos eis tin Eleftherian",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "guatemala-anthem": {
   "country": "Guatemala",
@@ -1490,7 +1490,7 @@
   "parts": 18,
   "region": "asia",
   "title": "Jana Gana Mana",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "indonesia-anthem": {
   "country": "Indonesia",
@@ -1555,7 +1555,7 @@
   "parts": 23,
   "region": "europe",
   "title": "L'Internationale",
-  "updated": "2026-12-12"
+  "updated": "2026-12-24"
  },
  "iran-anthem": {
   "country": "Iran",
@@ -1587,7 +1587,7 @@
   "parts": 22,
   "region": "middle-east",
   "title": "Sorud-e Melli-ye Jomhuri-ye Eslami-ye Iran",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "iraq-anthem": {
   "country": "Iraq",
@@ -1620,7 +1620,7 @@
   "parts": 21,
   "region": "asia",
   "title": "Mawtini",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "ireland-anthem": {
   "country": "Ireland",
@@ -1687,7 +1687,7 @@
   "parts": 21,
   "region": "asia",
   "title": "Hatikvah",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "italy-anthem": {
   "country": "Italy",
@@ -1782,7 +1782,7 @@
   "parts": 18,
   "region": "asia",
   "title": "Kimigayo",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "jordan-anthem": {
   "country": "Jordan",
@@ -1814,7 +1814,7 @@
   "parts": 22,
   "region": "asia",
   "title": "As-Salam al-Malaki al-Urduni",
-  "updated": "2026-12-09"
+  "updated": "2026-12-24"
  },
  "kazakhstan-anthem": {
   "country": "Kazakhstan",
@@ -1846,7 +1846,7 @@
   "parts": 22,
   "region": "asia",
   "title": "Menıñ Qazaqstanym",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "kenya-anthem": {
   "country": "Kenya",
@@ -1911,7 +1911,7 @@
   "parts": 22,
   "region": "asia",
   "title": "Al-Nasheed al-Watani",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "laos-anthem": {
   "country": "Laos",
@@ -1945,7 +1945,7 @@
   "parts": 23,
   "region": "asia",
   "title": "Pheng Xat Lao",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "lebanon-anthem": {
   "country": "Lebanon",
@@ -1977,7 +1977,7 @@
   "parts": 24,
   "region": "asia",
   "title": "Kullunā lil-Waṭan",
-  "updated": "2026-12-09"
+  "updated": "2026-12-24"
  },
  "madagascar-anthem": {
   "country": "Madagascar",
@@ -2165,7 +2165,7 @@
   "parts": 14,
   "region": "asia",
   "title": "Mongol Ulsyn Töriin Duulal",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "morocco-anthem": {
   "country": "Morocco",
@@ -2196,7 +2196,7 @@
   "parts": 21,
   "region": "africa",
   "title": "Hymne Chérifien",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "mozambique-anthem": {
   "country": "Mozambique",
@@ -2262,7 +2262,7 @@
   "parts": 21,
   "region": "asia",
   "title": "Kaba Ma Kyei",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "nepal-anthem": {
   "country": "Nepal",
@@ -2294,7 +2294,7 @@
   "parts": 20,
   "region": "asia",
   "title": "Sayaun Thunga Phulka",
-  "updated": "2026-12-09"
+  "updated": "2026-12-24"
  },
  "netherlands-anthem": {
   "country": "the Netherlands",
@@ -2448,7 +2448,7 @@
   "parts": 15,
   "region": "asia",
   "title": "Aegukka",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "norway-anthem": {
   "country": "Norway",
@@ -2511,7 +2511,7 @@
   "parts": 23,
   "region": "europe",
   "title": "Olympiakos Ymnos",
-  "updated": "2026-12-12"
+  "updated": "2026-12-24"
  },
  "oman-anthem": {
   "country": "Oman",
@@ -2543,7 +2543,7 @@
   "parts": 20,
   "region": "asia",
   "title": "Nashid as-Salam as-Sultani",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "pakistan-anthem": {
   "country": "Pakistan",
@@ -2575,7 +2575,7 @@
   "parts": 19,
   "region": "asia",
   "title": "Qaumi Taranah",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "palestine-anthem": {
   "country": "Palestine",
@@ -2607,7 +2607,7 @@
   "parts": 22,
   "region": "asia",
   "title": "Fida'i",
-  "updated": "2026-12-09"
+  "updated": "2026-12-24"
  },
  "panama-anthem": {
   "country": "Panama",
@@ -2861,7 +2861,7 @@
   "parts": 19,
   "region": "middle-east",
   "title": "As-Salam al-Amiri",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "romania-anthem": {
   "country": "Romania",
@@ -2928,7 +2928,7 @@
   "parts": 21,
   "region": "europe",
   "title": "State Anthem of the Russian Federation",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "saudi-arabia-anthem": {
   "country": "Saudi Arabia",
@@ -2958,7 +2958,7 @@
   "parts": 19,
   "region": "middle-east",
   "title": "Aash al-Malik",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "scotland-anthem": {
   "country": "Scotland",
@@ -3057,7 +3057,7 @@
   "parts": 22,
   "region": "europe",
   "title": "Bože pravde",
-  "updated": "2026-12-12"
+  "updated": "2026-12-24"
  },
  "singapore-anthem": {
   "country": "Singapore",
@@ -3184,7 +3184,7 @@
   "parts": 20,
   "region": "asia",
   "title": "Aegukga",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "south-sudan-anthem": {
   "country": "South Sudan",
@@ -3280,7 +3280,7 @@
   "parts": 23,
   "region": "asia",
   "title": "Sri Lanka Matha",
-  "updated": "2026-12-09"
+  "updated": "2026-12-24"
  },
  "sudan-anthem": {
   "country": "Sudan",
@@ -3312,7 +3312,7 @@
   "parts": 19,
   "region": "africa",
   "title": "Nahnu Jund Allah Jund al-Watan",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "sweden-anthem": {
   "country": "Sweden",
@@ -3406,7 +3406,7 @@
   "parts": 22,
   "region": "asia",
   "title": "Humat ad-Diyar",
-  "updated": "2026-12-12"
+  "updated": "2026-12-24"
  },
  "taiwan-anthem": {
   "country": "Taiwan (Republic of China)",
@@ -3436,7 +3436,7 @@
   "parts": 17,
   "region": "asia",
   "title": "Sanmin Zhuyi",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "tanzania-anthem": {
   "country": "Tanzania",
@@ -3501,7 +3501,7 @@
   "parts": 22,
   "region": "asia",
   "title": "Phleng Chat Thai",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "the-road-ahead": {
   "country": "Singapore",
@@ -3567,7 +3567,7 @@
   "parts": 22,
   "region": "africa",
   "title": "Humat al-Hima",
-  "updated": "2026-12-09"
+  "updated": "2026-12-24"
  },
  "turkiye-anthem": {
   "country": "Türkiye",
@@ -3629,7 +3629,7 @@
   "parts": 17,
   "region": "middle-east",
   "title": "Ishy Bilady",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "uganda-anthem": {
   "country": "Uganda",
@@ -3691,7 +3691,7 @@
   "parts": 16,
   "region": "europe",
   "title": "Shche ne vmerla Ukrainy",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "united-kingdom-anthem": {
   "country": "the United Kingdom",
@@ -3966,7 +3966,7 @@
   "parts": 22,
   "region": "asia",
   "title": "Raddidi Ayyatuha d-Dunya Nashidi",
-  "updated": "2026-12-01"
+  "updated": "2026-12-24"
  },
  "zambia-anthem": {
   "country": "Zambia",
