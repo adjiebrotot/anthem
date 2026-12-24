@@ -227,7 +227,10 @@ def place_lyrics(lines: list, pos: dict) -> tuple[dict, list]:
                 # engraver's elision sign overlaps the next syllable
                 lyrics[first] = dict(text=s['text'].replace('‿', ' '), syllabic=syl, extend=len(s['notes']) > 1)
                 if s.get('shown'):    # words in another script (build/lyrics "N= ..."): shown, the sung text under them
-                    lyrics[first] = dict(text=s['shown'], syllabic='single', extend=len(s['notes']) > 1,
+                    # Verovio takes a Hangul letter for half its width and starts the hold line inside it: only the
+                    # sung text under it carries the line
+                    hangul = '\uac00' <= s['shown'][0] <= '\ud7a3'
+                    lyrics[first] = dict(text=s['shown'], syllabic='single', extend=len(s['notes']) > 1 and not hangul,
                                          under=lyrics[first])
             notes = [pos[i] for i in s['notes'] if i in pos]
             if notes:     # the voice (build/vocal.mjs): the syllable on its first note, held over the rest

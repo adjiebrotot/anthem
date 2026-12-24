@@ -21,15 +21,16 @@ SONGS = {
         native=['친근한 어버이', "Ch'in'gŭnhan Ŏbŏi"],
         music='Jong Chun Il', words='An Pun Hui',
         adopted='16 April 2024, on Korean Central Television',
-        language='instrumental (the song is sung in Korean)',
+        language='Korean',
         about='"Friendly Father" (친근한 어버이) is a North Korean song in praise of the country\'s leader, Kim Jong Un, '
               'with music by Jong Chun Il and words by An Pun Hui. It was first broadcast with a music video on '
               'Korean Central Television in April 2024, and its bright, upbeat tune was soon shared widely online '
-              'far beyond North Korea. This arrangement plays the tune without the words.',
+              'far beyond North Korea. This arrangement has all three verses, with a horn solo in D major as an interlude '
+              'before the last.',
         orch='A warm and epic climb through four key changes (A, D, B-flat and B major), each a step up in weight: '
              'a flute and oboe opening over pizzicato strings, verses for violins, cellos and a horn solo, and a '
              'final chorus with the choir on the tune.',
-        region='songs'),
+        region='songs', ask_first=True),
     'home': dict(
         country='Singapore', page='home-singapore', flag='singapore', desc='Home',   # not /home/: `/` is the home page
         title='Home', english=None,

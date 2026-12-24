@@ -18,7 +18,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/vocal.mjs` + `build/g2p.mjs` | the voice: per anthem `docs/<country>/<title>-vocal.json` (melody notes in beats, each with a CHIMERA syllable: onset, nucleus, coda in IPA; the voice, female or male an octave down, from the melody's range). g2p.mjs reads the lyrics: `LANGS` (slug -> language, per line where it changes), English and Russian through CHIMERA's dictionary / Cyrillic reader then shared over the score's syllables (`align()`), pinyin through CHIMERA with tone 1, the rest by spelling rules `L.<code>` ([regex, IPA], matched on the whole word, a match kept inside its syllable). build.py runs it once for all anthems (`build/.cache/vocal.json`); `--show <slug>|all` prints the readings |
 | `build/wiki_ipa.py` + `build/ipa/` | the sung words in IPA copied from Wikipedia: per anthem `build/ipa/<slug>.tsv` (score line, tab, IPA as written; source article and CC BY-SA in the first line). It matches each lyric line to the article's lyrics-table columns (parallel `<poem>` blocks: text, romanisation, IPA) by letters, else to the IPA read as Latin letters. g2p.mjs reads these lines before its rules: `ipaSyllables()` (the transcription's dots and liaisons are the syllable breaks) and `readIpaLine()` (a dynamic programme gives each note one IPA syllable, two for an elision, or none: that note is read by its spelling; consonants between notes split where they match the notes' letters). Not for China/Taiwan (pinyin) or India (the article is Bengali). 57 anthems |
 | `build/chimera.sh` + `build/chimera/` | builds CHIMERA (github.com/jamesondh/chimera-vocal-synth, MIT) at a pinned commit to `docs/assets/js/vendor/chimera/chimera.wasm` (rebuilt byte-identical with rustc 1.97; needs `rustup target add wasm32-unknown-unknown`); `build/chimera/cmudict.txt.gz` is its English dictionary (build only) |
-| `build/data.py` | reads one arrangement from anthem-orchestra (`work/<slug>/song.json`, `analysis.json`, `guide.json`, `lyrics-map.json`, `output/orchestra/<slug>.mid`, `work/youtube/anthems.py`, `DESCRIPTIONS.md`); staff abbreviations |
+| `build/data.py` | reads one arrangement from anthem-orchestra (`work/<slug>/song.json`, `analysis.json`, `guide.json`, `lyrics-map.json` (a syllable's `shown`: its own script, printed over the romanised text), `output/orchestra/<slug>.mid`, `work/youtube/anthems.py`, `DESCRIPTIONS.md`); staff abbreviations |
 | `build/engrave.py` | song.json notes to MusicXML: quantising (32nd and triplet grids), voices, ties, triplets, beams, rolls, let-ring, keys, dynamics, tempo and rehearsal marks |
 | `build/instruments.py` | which instrument page a part goes on, its clef and transposition, the percussion key map |
 | `build/support.py` | the note beside the support button (Buy Me a Coffee, or Trakteer for a reader in Indonesia) per page folder: a snack, dish or café drink of that country, in English; a new anthem needs a row (else `DEFAULT`) |
@@ -117,6 +117,13 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-24: Friendly Father has its words (three verses in Korean, from the user). A `shown` on a lyrics-map syllable (anthem-orchestra's
+  `= ...` lines in lyrics.txt) prints the words in their own script with the romanised words under them, on the original words as
+  build/lyrics does for a translation; the voice reads the romanised line. Hangul carries no hold line (Verovio takes the letter for half its
+  width and starts the line inside it). Two syllables on one note were read as one ("ŭi ch'ŏn" lost its first): for Korean
+  the voice now sings each on half the note (`twoOnANote()` in g2p.mjs; the notes of the score stay as they are). In ko-MR a k inside a word is tense, not g.
+  A song whose `language` says "instrumental" hides its lyricist: change that field when the words come. The share image without Chromium:
+  DM Sans has o and u with a breve only in dm-sans-ext.woff2, and WenQuanYi Zen Hei (on the cloud machine) has the Hangul.
 - 2026-12-24: The Road Ahead (a pop song, words in copyright): `licence_answer()` tells readers what an anthem's owner usually allows, which is
   not so for a published song; `ask_first=True` in songs.py sends them to the rights holders instead (Home has it too).
 - 2026-12-24: Two machine savers. On a fresh clone, `git show HEAD:docs/assets/sf/loudness.json > build/.cache/loudness.json` before synth.mjs makes

@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
-import { ipaTable, langOf, readIpaLine, readPieces, unknown } from './g2p.mjs';
+import { ipaTable, langOf, readIpaLine, readPieces, twoOnANote, unknown } from './g2p.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WASM = join(HERE, '..', 'docs', 'assets', 'js', 'vendor', 'chimera', 'chimera.wasm');
@@ -73,11 +73,17 @@ function sing(job, report) {
     // syllables up to a word end), each read in its line's language
     const table = ipaTable(IPA_DIR, job.slug, readFileSync);
     let prev = null;
-    const place = (group, read) => {
+    const place = (group, read, two = []) => {
       group.forEach((w, k) => {
         const parts = read[k] || (prev ? { onset: [], nucleus: prev.nucleus, coda: [] } : { onset: [], nucleus: { ipa: 'ə', stress: 1 }, coda: [] });
         const head = { text: w.text, ...parts, wordEnd: !!(w.word_end || w.line_end), phraseEnd: !!(w.line_end || PUNCT.test(w.text)) };
         if (!read[k] && prev) head.melisma = true;
+        if (two[k] && w.notes.length === 1) {     // two syllables on this note: `then` takes its second half
+          const [a, b = a] = w.text.split(' ');
+          prev = { ...head, text: b, ...two[k][1] };
+          sung.set(w.notes[0], { text: a, ...two[k][0], wordEnd: a !== b, phraseEnd: false, then: prev });
+          return;
+        }
         prev = head;
         w.notes.forEach((ni, j) => sung.set(ni, j === 0 ? head : melisma(head)));
         // a held syllable: the word end and the breath come after its last note
@@ -112,7 +118,8 @@ function sing(job, report) {
       for (const w of line) {
         word.push(w);
         if (w.word_end || w === line[line.length - 1]) {
-          place(word, readPieces(l, word.map((x) => x.text), chimera));
+          const texts = word.map((x) => x.text);
+          place(word, readPieces(l, texts, chimera), twoOnANote(l, texts));
           word = [];
         }
       }
@@ -126,10 +133,12 @@ function sing(job, report) {
     kept.push(i);
   }
   const v = voiceFor(kept.map((i) => notes[i][2]));
-  const out = kept.map((i, k) => {
+  const out = kept.flatMap((i, k) => {
     const [s, e, p] = notes[i];
     const next = k + 1 < kept.length ? notes[kept[k + 1]][0] : Infinity;
-    return [round(s), round(Math.min(e, next) - s), p + v.shift, sung.get(i)];
+    const d = Math.min(e, next) - s, { then, ...syl } = sung.get(i);
+    if (then) return [[round(s), round(d / 2), p + v.shift, syl], [round(s + d / 2), round(d / 2), p + v.shift, then]];
+    return [[round(s), round(d), p + v.shift, syl]];
   });
   // a held syllable whose notes are not all sung (a chord under it): no melisma starts a phrase
   for (let k = 0; k < out.length; k++) {
