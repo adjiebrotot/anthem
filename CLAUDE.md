@@ -117,6 +117,12 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-24: Home (Singapore, 1998), the first song (songs.py) with words. Its page folder is `home-singapore`: `/home/` reads as the home
+  page, and its breadcrumb would have been "Home > Home" (pages.py names it "Home (Singapore)"). A song's release line was fixed to "First
+  broadcast on": `release` in songs.py holds the label and the sentence for one that came out another way. synth.mjs measures every MIDI again on
+  a machine with no `build/.cache/loudness.json` (6 min) and writes loudness.json without spaces: the values were the same.
+  No Chromium: `build.py --no-render` stops while a new piece has no share image; the one for Home was drawn with Pillow from card_html's
+  measures (Pillow opens dm-sans.woff2 with its weight and optical size axes). `$PY build/share.py home` redraws it with Chromium.
 - 2026-12-12: `--only` takes the slug with its suffix (`kenya-anthem`, `internationale-anthem`); a bare country name matches
   nothing and the build still prints its home line, so it looks done (pages unchanged / check a page's time after a rebuild).
 - 2026-12-12: Fitting a translation to a melisma: read each note's length from `docs/<country>/<title>-vocal.json` "notes"
