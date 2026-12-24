@@ -117,6 +117,10 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-24: The Road Ahead (a pop song, words in copyright): `licence_answer()` tells readers what an anthem's owner usually allows, which is
+  not so for a published song; `ask_first=True` in songs.py sends them to the rights holders instead (Home has it too).
+- 2026-12-24: Two machine savers. On a fresh clone, `git show HEAD:docs/assets/sf/loudness.json > build/.cache/loudness.json` before synth.mjs makes
+  it measure only the new MIDI (9 s, not 6 min). With no Chromium, cairosvg turns `share.melody_svg()` into the share image's music.
 - 2026-12-24: Home (Singapore, 1998), the first song (songs.py) with words. Its page folder is `home-singapore`: `/home/` reads as the home
   page, and its breadcrumb would have been "Home > Home" (pages.py names it "Home (Singapore)"). A song's release line was fixed to "First
   broadcast on": `release` in songs.py holds the label and the sentence for one that came out another way. synth.mjs measures every MIDI again on

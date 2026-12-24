@@ -98,6 +98,7 @@ TREATS = {
     'taiwan': 'Liked the score? A bubble tea and a pineapple cake keep the music coming!',
     'tanzania': 'Enjoyed the score? A cup of chai and a plate of chipsi mayai keep me going!',
     'thailand': 'Liked the score? A Thai iced tea and some mango sticky rice, please!',
+    'the-road-ahead': 'Liked The Road Ahead? Kaya toast and a kopi for the next one, please!',
     'tunisia': 'Enjoyed the score? A mint tea with pine nuts and a bambalouni, please!',
     'turkiye': 'Liked İstiklâl Marşı? A Turkish coffee and a piece of baklava, please!',
     'uae': 'Enjoyed the score? A cup of karak chai and some luqaimat keep me arranging!',
