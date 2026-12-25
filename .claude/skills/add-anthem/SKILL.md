@@ -12,7 +12,7 @@ around it. Read `CLAUDE.md` (rules, lessons) first.
 ## 0. Once per machine (about 2 minutes)
 
 ```bash
-python3 -m venv ~/.anthem-venv && ~/.anthem-venv/bin/pip install verovio==6.4.1 mido Pillow
+python3 -m venv ~/.anthem-venv && ~/.anthem-venv/bin/pip install verovio==6.4.1 mido Pillow uharfbuzz fonttools brotli
 (cd build && npm install)
 git clone --depth 1 https://github.com/adjiebrotot/anthem-orchestra ../anthem-orchestra   # the branch with the piece
 git clone --depth 1 https://github.com/adjiebrotot/orchestra ../orchestra                 # SoundFont (public, real file)
@@ -55,7 +55,7 @@ $PY build/add.py <slug> [<slug> ...] --soundfont ../orchestra/assets/soundfont/P
 
 It runs, and stops with a clear message at the first failure:
 1. `check.py notes --only`: every engraved note against the arrangement (must be 0 mismatches);
-2. `build.py --only` (creates the country folder, copies the MIDIs, engraves MEI, A4 page counts, share image: `build/share.py`, flag + name + the first sung bars; look at it, and if the name or the words read badly, fix share.py, never the PNG);
+2. `build.py --only` (creates the country folder, copies the MIDIs, engraves MEI, A4 page counts, the outlines of words the PDF's font does not hold (`build/letters.py`), share image: `build/share.py`, flag + name + the first sung bars; look at it, and if the name or the words read badly, fix share.py, never the PNG);
    on "no loudness for this MIDI yet" it runs `node build/synth.mjs` once and builds again;
 3. `check.py site`: links, JSON-LD, sitemap, score and player files (must say "site ok").
 
@@ -95,6 +95,7 @@ print(len(fs), 'changed .mei.xml,', n, 'restored (ids only)')
 ## Rules that bite
 
 - Never rename a published country slug, instrument slug or file name (search engines index them).
-- No PDFs or page images in `docs/` (the browser draws and prints the score).
+- No PDFs or page images in `docs/` (the browser draws the score and makes the PDF file).
+- Words in a script not yet in `SCRIPTS` (`build/letters.py`) stop the build: add its Noto font there.
 - Page copy is plain English with no em-dashes (`check.py site` flags them).
 - Never claim to have listened to the playback; report what the checks say.

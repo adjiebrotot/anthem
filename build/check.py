@@ -26,6 +26,7 @@ import verovio  # noqa: E402
 from build import SKIP, to_mei  # noqa: E402
 from data import guide_spec, load, load_anthems, load_descriptions, part_dynamics, part_spec  # noqa: E402
 from engrave import DIV, build_score  # noqa: E402
+import letters  # noqa: E402
 
 DOCS = HERE.parent / 'docs'
 
@@ -176,6 +177,19 @@ def check_site():
             errs.append(f'no flag for {v["country_slug"]} (FLAGS in build/pages.py, docs/assets/img/flags/)')
     if list(DOCS.rglob('*.pdf')):
         errs.append('PDF files in docs/ (they are made in the browser)')
+    # what a PDF is made with (pdf.js): its fonts, and the outlines of the words those fonts do not hold
+    pdf_js = (DOCS / 'assets' / 'js' / 'pdf.js').read_text(encoding='utf-8')
+    for name in re.findall(r"'((?:serif|sans|music)[\w-]*)'", re.search(r'FILES = \[(.*?)\]', pdf_js).group(1)):
+        if not (letters.OUT / f'{name}.ttf').exists():
+            errs.append(f'missing {name}.ttf in docs/assets/fonts/pdf/ (build/letters.py --fonts)')
+    drawn = re.search(r'DRAWN = /(.*?)/;', pdf_js).group(1)
+    if drawn.encode().decode('unicode_escape') != letters.DRAWN.pattern:
+        errs.append('pdf.js DRAWN and letters.py TEXT differ')
+    for f in DOCS.rglob('*.mei.xml'):
+        need, have = letters.words(f.read_text(encoding='utf-8')), letters.letters_file(f)
+        lost = set(need) - set(json.loads(have.read_text(encoding='utf-8')) if have.exists() else {})
+        if lost:
+            errs.append(f'{f.relative_to(DOCS)}: {len(lost)} words without outlines for the PDF (build/letters.py)')
     for f in (DOCS / 'assets' / 'js' / 'vendor' / 'spessasynth.js', DOCS / 'assets' / 'js' / 'vendor' / 'spessasynth_processor.min.js'):
         if not f.exists():
             errs.append(f'missing {f.relative_to(DOCS)} (node build/synth.mjs)')

@@ -6,20 +6,12 @@
    (in the page, #amPlayer) turns the player's time into beats. Click a note to play from there.
    Vocal: a voice sings the melody and its words with the orchestra (CHIMERA, vocal.js), and the score gets a Voice
    staff with the words (the melody page has them already).
-   PDF: the score again at A4 (the options build.py counts the pages with), the watermark behind the notes and a
-   footer, through the browser's print dialog ("Save as PDF"). Nothing is stored as PDF. */
+   PDF: the score again at A4, made into a file by pdf.js in a worker and saved as a download (the Saved dialog,
+   site.js). Nothing is stored as PDF. */
 (function () {
   'use strict';
   var VEROVIO = 'https://cdn.jsdelivr.net/npm/verovio@6.4.1/dist/verovio-toolkit-wasm.js';
-  var body = document.body;
-
-  function printOptions(full) {      // build.py print_options()
-    var o = { pageWidth: 2100, pageHeight: 2970, scale: full ? 28 : 40, font: 'Leland', footer: 'none', header: 'auto',
-      adjustPageHeight: true, svgViewBox: true, svgRemoveXlink: true, pageMarginTop: 80, pageMarginBottom: 140,
-      pageMarginLeft: 90, pageMarginRight: 90, spacingSystem: full ? 14 : 10 };
-    if (full) { o.condense = 'auto'; o.condenseFirstPage = false; }
-    return o;
-  }
+  var body = document.body, me = document.currentScript;
 
   var ready = null;
   function verovioReady() {
@@ -609,122 +601,107 @@
     });
   }
 
-  /* ------------------------------------------------------------------ PDF */
-  /* The pages are printed from a frame of their own, not from this page: AdSense auto ads (side rails, anchors) sit
-     on this page with inline !important styles that no print style sheet can hide, and they landed on the PDF. The
-     frame holds only the A4 pages, always black notes on white paper whatever the site's theme. */
-  var PDF_CSS = '@page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff}' +
-    '.pdf-page{position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff;page-break-after:always;break-after:page}' +
-    '.pdf-page:last-child{page-break-after:auto;break-after:auto}' +
-    '.pdf-page,.pdf-page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-    '.pdf-page svg{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;color:#000}' +
-    '.pdf-wm{position:absolute;z-index:0;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-38deg);white-space:nowrap;' +
-    "font:700 15mm/1 'DM Sans',Arial,sans-serif;letter-spacing:.5mm;color:#000;opacity:.07;pointer-events:none}" +
-    ".pdf-ft{position:absolute;z-index:2;left:0;right:0;bottom:6mm;text-align:center;font:500 3.2mm/1.2 'DM Sans',Arial,sans-serif;color:#555}";
-  var frame = null, tip = null, overlay = null, pending = null, oldTitle = '';
-  function ensureUi() {
-    if (overlay) return;
-    overlay = el('div'); overlay.id = 'pdfOverlay';
-    overlay.innerHTML = '<div class="pdf-overlay-card"><div class="spinner"></div><div class="pdf-overlay-msg" id="pdfOverlayMsg">Preparing pages…</div></div>';
-    body.appendChild(overlay);
-    tip = el('div'); tip.id = 'printTip'; tip.setAttribute('aria-hidden', 'true');
-    tip.innerHTML = '<div class="print-tip-card" role="dialog" aria-modal="true" aria-labelledby="printTipTitle">' +
-      '<div class="print-tip-title" id="printTipTitle">Save the sheet music as PDF</div>' +
-      '<p class="print-tip-text">A print dialog opens next. Set the <strong>Destination</strong> (or printer) to:</p>' +
-      '<div class="print-tip-do">“Save as PDF” <span>(Chrome, Edge, Android)</span>, “Save to PDF” in Firefox, or PDF › Save as PDF on a Mac and Share › Save to Files on an iPhone</div>' +
-      '<p class="print-tip-text">Or pick your printer to print the parts straight away. Paper: A4, margins: none.</p>' +
-      '<label class="print-tip-skip"><input type="checkbox" id="printTipSkip"/> Don’t show this again</label>' +
-      '<div class="print-tip-actions"><button class="btn btn-ghost" id="printTipCancel" type="button">Cancel</button>' +
-      '<button class="btn btn-primary" id="printTipGo" type="button">Open print dialog</button></div></div>';
-    body.appendChild(tip);
-    document.getElementById('printTipCancel').addEventListener('click', closeTip);
-    tip.addEventListener('click', function (e) { if (e.target === tip) closeTip(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tip.classList.contains('visible')) closeTip(); });
-    document.getElementById('printTipGo').addEventListener('click', function () {
-      if (document.getElementById('printTipSkip').checked) store('am-skip-pdf-tip', '1');
-      closeTip();
-      if (pending) runPrint(pending);
-    });
-  }
-  function closeTip() { tip.classList.remove('visible'); tip.setAttribute('aria-hidden', 'true'); }
-  function cleanup() {
-    if (frame) { frame.parentNode.removeChild(frame); frame = null; }
-    if (oldTitle) { document.title = oldTitle; oldTitle = ''; }
-  }
-  // a frame holding only the pages; resolves when its fonts (watermark, footer) are ready to print
-  function pagesFrame(title, html) {
-    frame = el('iframe'); frame.id = 'pdfFrame';
-    frame.setAttribute('aria-hidden', 'true'); frame.setAttribute('tabindex', '-1'); frame.title = title;
-    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;';
-    body.appendChild(frame);
-    var d = frame.contentDocument;
-    d.open();
-    d.write('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><title>' + esc(title) + '</title>' +
-      '<link rel="stylesheet" href="/assets/css/fonts.css"/><style>' + PDF_CSS + '</style></head><body>' + html + '</body></html>');
-    d.close();
-    var link = d.querySelector('link');
-    var css = new Promise(function (ok) {
-      if (link.sheet) { ok(); return; }
-      link.onload = link.onerror = ok; setTimeout(ok, 3000);
-    });
-    return css.then(function () {
-      if (!d.fonts || !d.fonts.load) return;
-      return Promise.race([
-        Promise.all([d.fonts.load("700 15mm 'DM Sans'"), d.fonts.load("500 3.2mm 'DM Sans'")]).then(function () { return d.fonts.ready; }),
-        new Promise(function (ok) { setTimeout(ok, 3000); })
-      ]);
-    }).catch(function () {});
-  }
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function requestPdf(b) {
-    ensureUi();
-    pending = b;
-    if (store('am-skip-pdf-tip') === '1') { runPrint(b); return; }
-    document.getElementById('printTipSkip').checked = false;
-    tip.classList.add('visible'); tip.setAttribute('aria-hidden', 'false');
-    document.getElementById('printTipGo').focus();
-  }
-  function runPrint(b) {
-    var src = b.getAttribute('data-src');
-    var footer = b.getAttribute('data-footer') || 'anthem.adjiebrotots.com';
-    var name = (b.getAttribute('data-pdf') || 'sheet-music.pdf').replace(/\.pdf$/, '');
-    var isFull = b.getAttribute('data-full') === '1', extra = {};
-    try { extra = JSON.parse(b.getAttribute('data-print') || '{}'); } catch (e) {}
-    if (!src) return;
-    cleanup();
-    overlay.classList.add('visible');
-    document.getElementById('pdfOverlayMsg').textContent = 'Preparing the pages…';
-    Promise.all([verovioReady(), fetchText(src), document.fonts && document.fonts.ready]).then(function (r) {
-      var ptk = new window.verovio.toolkit();
-      var po = printOptions(isFull);
-      Object.keys(extra).forEach(function (k) { po[k] = extra[k]; });   // what build.py counted the pages with
-      ptk.setOptions(po);
-      if (!ptk.loadData(r[1])) throw new Error('the score could not be read');
-      var n = ptk.getPageCount(), html = '';
-      for (var i = 1; i <= n; i++) {
-        // the SVG is as tall as its music: from the top of the page, scaled down if Verovio overfilled the page
-        var svg = ptk.renderToSVG(i).replace(/^(\s*<svg\b)/, '$1 preserveAspectRatio="xMidYMin meet"');
-        html += '<div class="pdf-page"><div class="pdf-wm">anthem.adjiebrotots.com</div>' + svg +
-          '<div class="pdf-ft">' + esc(footer + ' · page ' + i + ' of ' + n) + '</div></div>';
+  /* ------------------------------------------------------------------ PDF
+     The file is made here, in the browser, by pdf.js in a worker, and saved like any download: no print dialog. The
+     work shows in the site's Saved dialog (AnthemSaved in site.js), open from the click: its Close is off until the
+     file is in the reader's downloads, or could not be made, and then the same dialog says so. */
+  var PDF_JS = me ? me.getAttribute('data-pdf-js') : '', STALL_MS = 60000;   // no step forward for this long: Close works
+  var making = false;
+  function openWork(file, stop) {
+    var work = el('div', 'pdf-work', '<svg class="pdf-sheet" viewBox="0 0 52 68" fill="none" aria-hidden="true"><path class="page" d="M5 2h30l12 12v48a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z"/>' +
+      [20, 42].map(function (y) {
+        return '<path class="staff" d="' + [0, 3, 6, 9, 12].map(function (d) { return 'M11 ' + (y + d) + 'h30'; }).join('') + '"/>' +
+          [[15, 9], [23, 6], [31, 3], [38, 6]].map(function (n, i) {
+            var ny = y + (y > 30 ? 12 - n[1] : n[1]);
+            return '<g class="note"><ellipse cx="' + n[0] + '" cy="' + ny + '" rx="2.3" ry="1.7"/><path d="M' + (n[0] + 1.8) + ' ' + ny + 'v-9"/></g>';
+          }).join('');
+      }).join('') + '</svg><div><p class="pdf-step" role="status"></p>' +
+      '<div class="pdf-track" role="progressbar" aria-label="Making the PDF" aria-valuemin="0" aria-valuemax="100"><div class="pdf-fill"></div></div></div>');
+    var notes = work.querySelectorAll('.note'), shown = 0, at = 0, idle = 0;
+    var dlg = window.AnthemSaved.wait({ title: 'Preparing your sheet music', body: work, file: file, stop: function () { clearTimeout(idle); stop(); } });
+    return {
+      step: function (text, p) {
+        clearTimeout(idle); idle = setTimeout(dlg.free, STALL_MS);
+        var line = work.querySelector('.pdf-step');
+        if (line.textContent !== text) line.textContent = text;
+        at = Math.max(at, Math.min(1, p));
+        work.querySelector('.pdf-fill').style.transform = 'scaleX(' + at.toFixed(3) + ')';
+        work.querySelector('.pdf-track').setAttribute('aria-valuenow', Math.round(at * 100));
+        for (; shown < notes.length && at >= (shown + 1) / (notes.length + 0.5); shown++) notes[shown].classList.add('on');
+      },
+      done: function (size, again) { clearTimeout(idle); dlg.done(file, size, 'Download again', again); },
+      fail: function (text, retry) {
+        clearTimeout(idle);
+        work.classList.add('is-failed');
+        work.querySelector('.pdf-step').textContent = text;
+        dlg.fail('The PDF could not be made', 'Try again', retry);
       }
-      if (ptk.destroy) ptk.destroy();
-      return pagesFrame(name, html);
-    }).then(function () {
-      if (!frame) return;
-      overlay.classList.remove('visible');
-      oldTitle = document.title;
-      document.title = name;   // the file name the print dialog offers (some browsers take the top page's title)
-      try { if (window.gtag) window.gtag('event', 'file_download', { file_name: name + '.pdf', file_extension: 'pdf', link_text: 'PDF' }); } catch (e) {}
-      var w = frame.contentWindow;
-      w.addEventListener('afterprint', function () { if (oldTitle) { document.title = oldTitle; oldTitle = ''; } });
-      requestAnimationFrame(function () { requestAnimationFrame(function () { w.focus(); w.print(); }); });
-    }).catch(function (e) {
-      overlay.classList.remove('visible');
-      alert('The PDF could not be made here (' + e.message + ').');
+    };
+  }
+  // pdf.js in a worker, or on the page where a browser has none
+  function writer(job, tell) {
+    var w = null, stopped = false;
+    function here() {
+      return new Promise(function (resolve, reject) {
+        if (window.AnthemPdf) { resolve(); return; }
+        var s = el('script');
+        s.src = PDF_JS; s.onload = resolve;
+        s.onerror = function () { s.remove(); var e = new Error('pdf.js did not load'); e.net = true; reject(e); };
+        document.head.appendChild(s);
+      }).then(function () { return window.AnthemPdf.make(job, tell); });
+    }
+    return {
+      out: new Promise(function (resolve, reject) {
+        try { w = new Worker(PDF_JS); } catch (e) { here().then(resolve, reject); return; }
+        w.onmessage = function (ev) {
+          var m = ev.data;
+          if (m.step) { tell(m); return; }
+          w.terminate();
+          if (m.pdf) { resolve(m); return; }
+          var e = new Error(m.error); e.net = m.net; reject(e);
+        };
+        w.onerror = function (ev) { ev.preventDefault(); w.terminate(); if (!stopped) here().then(resolve, reject); };
+        w.postMessage(job);
+      }),
+      stop: function () { stopped = true; if (w) w.terminate(); }
+    };
+  }
+  function save(blob, name) {
+    var a = el('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+  function weight(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB'; }
+  function makePdf(b) {
+    if (making || !b.getAttribute('data-src')) return;
+    making = true;
+    var stopped = false, name = b.getAttribute('data-pdf') || 'sheet-music.pdf', extra = {};
+    try { extra = JSON.parse(b.getAttribute('data-print') || '{}'); } catch (e) {}
+    var work = openWork(name, function () { stopped = true; making = false; job.stop(); });
+    var job = writer({ verovio: VEROVIO, src: b.getAttribute('data-src'), full: b.getAttribute('data-full') === '1', print: extra,
+      name: name, footer: b.getAttribute('data-footer') || 'anthem.adjiebrotots.com' }, function (m) {
+      if (stopped) return;
+      work.step(m.step === 'draw' ? 'Drawing page ' + m.page + ' of ' + m.pages + '…' : m.step === 'write' ? 'Writing the PDF…' : 'Reading the score…', m.progress);
+    });
+    work.step('Reading the score…', 0.02);
+    job.out.then(function (out) {
+      if (stopped) return;
+      making = false;
+      var blob = new Blob([out.pdf], { type: 'application/pdf' });
+      work.step('Writing the PDF…', 1);
+      save(blob, name);
+      work.done(out.pages + (out.pages === 1 ? ' page, ' : ' pages, ') + weight(blob.size), function () { save(blob, name); });
+      try { if (window.gtag) window.gtag('event', 'file_download', { file_name: name, file_extension: 'pdf', link_text: 'PDF' }); } catch (e) {}
+    }, function (e) {
+      if (stopped) return;
+      making = false;
+      if (window.console) console.warn(e);
+      work.fail(e.net ? 'A file it needs did not load. Check your connection.' : 'Something in this score could not be written. The MIDI downloads still work.', function () { makePdf(b); });
     });
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-pdf]');
-    if (b) { e.preventDefault(); requestPdf(b); }
+    if (b) { e.preventDefault(); makePdf(b); }
   });
 })();

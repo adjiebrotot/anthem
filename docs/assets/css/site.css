@@ -167,7 +167,7 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
 .btn small { font-weight: 500; opacity: .8; font-size: .74rem; }
 .btn-primary { background: var(--brand); color: var(--text-inv); box-shadow: var(--sticker-accent); border-color: var(--brand); }
 .btn-ghost { background: var(--panel); color: var(--text); box-shadow: var(--sticker); }
-.dl-note { margin: 12px 0 0; font-size: .8rem; color: var(--muted); }
+.dl-licence { margin: 12px 0 0; font-size: .8rem; color: var(--muted); }
 .facts { margin: 0; display: grid; gap: 8px; }
 .facts div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; font-size: .9rem; }
 .facts dt { color: var(--muted); font-weight: 600; }
@@ -239,31 +239,56 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
 .ad-preview .an-grid .ad-cell { margin: 0; }
 .ad-preview .an-grid .ad-cell ins { min-height: 90px; }
 
-/* PDF made in the browser (score.js): tip and progress overlay. Each page is the score drawn by Verovio at A4 with the
-   anthem.adjiebrotots.com watermark BEHIND the notes (the SVG is transparent), so it never covers a note, and a footer
-   line, printed from a frame that holds nothing else. */
-#printTip, #pdfOverlay { display: none; position: fixed; inset: 0; z-index: 9100; background: rgba(15,23,40,.45);
-  backdrop-filter: blur(2px); align-items: center; justify-content: center; padding: 20px; }
-#printTip.visible, #pdfOverlay.visible { display: flex; }
-.print-tip-card, .pdf-overlay-card { background: var(--panel); color: var(--text); border: 1px solid var(--border);
-  border-radius: 14px; box-shadow: var(--shadow-lg); padding: 22px 24px; max-width: 440px; width: 100%; }
-.pdf-overlay-card { display: flex; align-items: center; gap: 14px; max-width: 320px; }
-.print-tip-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 10px; }
-.print-tip-text { font-size: .9rem; line-height: 1.6; margin: 0 0 12px; }
-.print-tip-do { font-size: .86rem; line-height: 1.55; border-radius: 9px; padding: 9px 12px; margin-bottom: 10px; font-weight: 600;
-  background: rgba(46,160,67,.10); border: 1px solid rgba(46,160,67,.35); }
-.print-tip-do span { font-weight: 400; color: var(--muted); }
-.print-tip-skip { display: flex; align-items: center; gap: 7px; font-size: .82rem; color: var(--muted); margin: 6px 0 16px; cursor: pointer; }
-.print-tip-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.print-tip-actions .btn { cursor: pointer; font-family: inherit; }
+/* Saved dialog (site.js, as on tool.adjiebrotots.com): what a download saved and what opens it, its buttons, then an
+   ad. A PDF shows its work here first, over the room the file's own words will take, so nothing below moves when it is
+   done. */
+.dl-note-overlay { display: none; position: fixed; inset: 0; z-index: 9500; background: rgba(8,12,22,.4); align-items: center;
+  justify-content: center; padding: 16px; }
+.dl-note-overlay.is-open { display: flex; }
+.dl-note { width: 100%; max-width: 560px; max-height: calc(100vh - 32px); overflow: auto; padding: 18px 20px; box-shadow: var(--shadow-lg); }
+.dl-note.card { background: var(--panel); }
+.dl-note:focus { outline: none; }
+.dl-note h2 { margin: 0; font-size: 1.05rem; }
+.dl-note-body { display: grid; margin: 10px 0 0; }
+.dl-note-made, .dl-note-work { grid-area: 1 / 1; }
+.dl-note-made.is-held { visibility: hidden; }
+.dl-note-files { margin: 0; padding: 0; list-style: none; font-family: 'DM Mono', ui-monospace, monospace; font-size: .8rem; word-break: break-all; }
+.dl-note-files li + li { margin-top: 2px; }
+.dl-note-files small { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; }
+.dl-note-tip { margin: 8px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+.dl-note-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+.dl-note-act { padding: 0; background: none; border: 0; color: var(--accent); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+.dl-note-act[hidden] { display: none; }
+.dl-note-act:focus-visible, .dl-note-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dl-note-close { font-family: inherit; cursor: pointer; }
+.dl-note-close:disabled { opacity: .5; cursor: default; transform: none; }
+.dl-note-ad { margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--border); min-height: 250px; }
+.dl-note-ad[hidden], .dl-note-ad:has(ins[data-ad-status="unfilled"]) { display: none; }
+.dl-note-ad-label { display: block; margin: 0 0 4px; color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; }
+.ad-preview .dl-note-ad ins { min-height: 210px; border: 1.5px dashed var(--border); border-radius: 10px; background: var(--bg-subtle); }
+
+/* the work a PDF shows in the dialog (score.js): a page of music that fills with notes as it is written */
 .btn[data-pdf] { cursor: pointer; font-family: inherit; }
-.pdf-overlay-msg { font-weight: 600; font-size: .92rem; }
+.pdf-work { display: grid; grid-template-columns: 52px 1fr; gap: 0 16px; align-items: center; }
+.pdf-sheet { width: 52px; height: 68px; color: var(--accent); }
+.pdf-sheet .page { fill: var(--input-bg); stroke: var(--border); stroke-width: 1.5; }
+.pdf-sheet .staff { stroke: var(--muted); stroke-width: .6; opacity: .7; }
+.pdf-sheet .note { opacity: 0; transform: translateY(3px); transition: opacity .3s ease-out, transform .3s ease-out; }
+.pdf-sheet .note.on { opacity: 1; transform: none; }
+.pdf-sheet .note ellipse { fill: currentColor; }
+.pdf-sheet .note path { stroke: currentColor; stroke-width: 1; }
+.pdf-step { margin: 0; min-height: 1.5em; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+.pdf-track { height: 5px; margin-top: 8px; border-radius: 99px; background: var(--input-bg); overflow: hidden; }
+.pdf-fill { height: 100%; border-radius: inherit; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform .3s ease-out; }
+.pdf-work.is-failed .pdf-sheet { color: var(--negative); }
+.pdf-work.is-failed .pdf-track { display: none; }
+@media (prefers-reduced-motion: reduce) { .pdf-sheet .note, .pdf-fill { transition: none; } }
+
+/* the score while it loads */
 .spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--brand);
   animation: am-spin .8s linear infinite; flex: none; }
 @keyframes am-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
-/* the A4 pages themselves are drawn in a frame of their own (PDF_CSS in score.js), away from this page's ads */
-
 /* country flags (SVG files, not emoji: Windows draws flag emoji as two letters) */
 .flag { display: inline-block; width: 1.33em; height: 1em; margin-right: .4em; vertical-align: -.12em; object-fit: cover;
   border-radius: 2px; box-shadow: 0 0 0 1px var(--border); }

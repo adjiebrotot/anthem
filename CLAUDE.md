@@ -25,18 +25,19 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/songs.py` | pieces that are not anthems (`SONGS`: an anthems.py-style entry + `page` folder, `desc` name in DESCRIPTIONS.md, region `songs`): "Song from <country>" copy, the country's flag (`FLAGS` by page slug), the home page's last section "Non-anthem", never in "More national anthems"; key changes from form.txt when the source MIDI has none |
 | `build/i18n.py` | search words in each anthem's language (`LANG_OF`, `WORDS`) |
 | `build/pages.py` | HTML of the country (full score), melody and instrument pages, the player bar, the `/full-score/` redirect (SEO head, JSON-LD, ad slots) |
+| `build/letters.py` | the letters of the PDFs. The words are real text in an embedded font (`docs/assets/fonts/pdf/`, made by `--fonts`: Tinos, the widths Verovio lays the words out with; licences in its `OFL.txt`) where it holds them: Latin, Greek, Cyrillic, Hebrew. Every other script needs shaping, which the PDF library gets wrong (Khmer and Sinhala make it throw), so HarfBuzz shapes those words here with a Noto font and the score gets their outlines beside its MEI: `<score>.letters.json`, {"word": [width, "svg path"]}. build.py calls `write()` per score; without arguments the command does all of `docs/`. A new script needs a row in `SCRIPTS`; `TEXT` = `DRAWN` in pdf.js (`check.py site` compares them) |
 | `build/lyrics/<slug>.<code>.txt` | the words in another language, for the Lyrics picker (format in `data.read_translation`): `name:`, `credit:`, `source:` (required) and `original:` (the original entry's label when the anthem's language names several, or to say which version came first); then `N words` per lyrics-map line, "-" between syllables (one a note), "_" holds the syllable before over the next note, "‿" sings two syllables on one note (printed as a space); `N= 字字` gives the Chinese characters, shown with the sung pinyin under them. Each line must fill exactly the notes of its lyrics-map line |
 | `build/sitefiles.py` | home, 404, privacy redirect, sitemap (with share images), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll |
 | `build/share.py` + `build/render.cjs` | the share image (og:image, sitemap), 1200 x 630: flag, country, the anthem's name (two lines at most, shrunk to fit) and the first sung bars of the melody page with their words, light on the night palette, so it reads in a ~400 px chat preview. Drawn from `docs/` (melody MEI, flag) + `manifest.json`, so `$PY build/share.py [slug ...]` redraws them without anthem-orchestra; build.py calls the same `job()`/`finish()`, so a new anthem gets its card with no extra step. render.cjs is Playwright Chromium. The file name `<title>-orchestra-score.png` is kept (sitemap, og:image) |
-| `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, no PDF or WebP |
+| `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, the PDF's fonts and outlines, no PDF or WebP |
 | `build/add.py` | one command to add or update anthems: preflight (anthem-orchestra files, RIGHTS, FLAGS + file, LANG_OF/WORDS), `check.py notes --only`, `build.py --only` (+ `synth.mjs` on a new MIDI), `check.py site` |
 | `build/manifest.json` | what is on the site (one row per anthem); partial builds merge into it |
-| `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, search, ads), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, PDF), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (CHIMERA's AudioWorklet), `bmc.js` (the support button, the same file as the blog's `assets/js/bmc.js` and the tool site's: change all three together), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
+| `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, search, ads, the Saved dialog of a download), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, the PDF buttons), `pdf.js` (the worker that makes a PDF file, loaded on the first click), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (CHIMERA's AudioWorklet), `bmc.js` (the support button, the same file as the blog's `assets/js/bmc.js` and the tool site's: change all three together), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
 
 ## Commands
 
 ```bash
-python3 -m venv ~/.anthem-venv && ~/.anthem-venv/bin/pip install verovio==6.4.1 mido Pillow   # once
+python3 -m venv ~/.anthem-venv && ~/.anthem-venv/bin/pip install verovio==6.4.1 mido Pillow uharfbuzz fonttools brotli   # once
 PY=~/.anthem-venv/bin/python
 $PY build/check.py notes                         # every note of every arrangement (about 10 min, must say 0 mismatches)
 (cd build && npm install)                        # once: spessasynth + esbuild, pinned (Node 24)
@@ -48,6 +49,7 @@ $PY build/sitefiles.py                           # home, sitemap ... again (buil
 $PY build/check.py site                          # must say "site ok"
 $PY build/build.py --no-render                   # no Chromium: keeps the share images
 $PY build/share.py [slug ...]                    # redraw share images from docs/ (about 1 s each)
+$PY build/letters.py [country folder ...]        # the PDFs' word outlines again from docs/ (build.py does it; --fonts: the fonts)
 ```
 
 **How a page works** (`docs/assets/js/score.js`). Verovio's JS toolkit (jsDelivr, `verovio@6.4.1`, the version the
@@ -75,17 +77,27 @@ ahead with their music time. score.js keeps its own clock of the music for this 
 the voice gain -10 dB (about -22 LUFS, under the orchestra's -16); the slider beside Vocal (`.pl-vvol`, stored as
 `am-vocal-vol`, 0.5 = that level) scales it by (2v)^2: +12 dB at the top, silent at 0. With Vocal on, `withVoice()` merges the
 melody page's MEI (multi-measure rests written out, ids `v-`, its key changes kept for a transposing part) into the
-page's as a Voice staff on top, so the words show and light up; the melody page is its own lead sheet. PDFs print
-the page's own MEI (no Voice staff). EU and Spain have no words: the voice sings their tune on "ah" and "lo".
+page's as a Voice staff on top, so the words show and light up; the melody page is its own lead sheet. PDFs are
+made from the page's own MEI (no Voice staff). EU and Spain have no words: the voice sings their tune on "ah" and "lo".
 
-**PDFs are not stored.** A PDF button (`data-pdf`, `data-src`, `data-full`, `data-print`, `data-footer`) draws the
-score again with Verovio at A4 (`print_options()` in build.py = `printOptions()` in score.js, plus the button's
-`data-print` overrides), puts the anthem.adjiebrotots.com watermark faint BEHIND the notes and a footer on each page,
-sets the document title to the file name and calls `window.print()` (a one-time tip says to pick "Save as PDF").
-Vector pages, nothing over the notes.
+**PDFs are not stored, and a click downloads the file** (no print dialog). A PDF button (`data-pdf`, `data-src`,
+`data-full`, `data-print`, `data-footer`) sends its score to `pdf.js` in a worker, so the page and its music keep going:
+Verovio draws it at A4 (`print_options()` in build.py = `printOptions()` in pdf.js, plus the button's `data-print`
+overrides), `clean()` turns Verovio's SVG into what pdfmake's SVG reader takes (its style sheet as attributes, words of
+other scripts as the outlines of `<score>.letters.json`), and pdfmake 0.2.12 (jsDelivr) sets the pages: vectors, real
+text, the anthem.adjiebrotots.com watermark BEHIND the notes, a footer with a link. A melody takes 1 to 3 s, a 46-page full
+score about 8 s and 0.9 MB. Where a browser starts no worker, score.js loads pdf.js into the page and runs the same `make()`.
+score.js tags pdf.js's address (`data-pdf-js` on its own script tag, with the `?v=` hash).
+
+**The Saved dialog** (`AnthemSaved` in site.js, `.dl-note` in site.css; the tool site's `SharedSaved`, kept alike) opens on the
+click with the progress (`.pdf-work`), then says what was saved, its size and what to do with it, with Download again and
+Close. Close, Esc and a click outside wait until the file is saved or has failed (or stood still for 60 s). It carries one ad
+(Display 2) under Close, never beside or above a button, labelled, filled once per page view and only on the live domain; the
+file never waits for it. A MIDI link (`a[download]`) gets the same dialog after its own download. The licence line under the
+download buttons is `.dl-licence`.
 
 Node with Playwright (pre-installed in cloud sessions) runs `build/render.cjs`. Local preview:
-`python3 -m http.server -d docs 8765`; off the live domain the ad slots show as labelled boxes. In headless tests route `cdn.jsdelivr.net` to a local copy of the toolkit (`npm pack verovio@6.4.1`).
+`python3 -m http.server -d docs 8765`; off the live domain the ad slots show as labelled boxes. In headless tests route `cdn.jsdelivr.net` to local copies (`npm pack verovio@6.4.1 pdfmake@0.2.12`).
 
 ## A new arrangement in anthem-orchestra
 
@@ -105,7 +117,7 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 - **URLs are kept.** `/<country>/`, `/<country>/melody/`, `/<country>/<instrument>/` and the file names are indexed by
   search engines: never rename a country slug, instrument slug or part key once published. `/<country>/full-score/`
   is a redirect to `/<country>/` (the full score moved there): keep it.
-- **No PDF or page images in `docs/`** (`check.py site` fails on one): the score is drawn and printed in the browser.
+- **No PDF or page images in `docs/`** (`check.py site` fails on one): the score is drawn, and its PDF made, in the browser.
 - **Ads:** AdSense `ca-pub-8730116101825381`, slot ids in `build/pages.py` (Display 2 sits under the score card, not
   inside the score, which re-lays itself out). Never put a unit right beside or under a download button (accidental clicks get the account flagged). Auto ads (anchor, vignette) are set in AdSense.
 - Brand: "Anthem Madness by adjiebrotot", logo from adjiebrotot/personal-website `logos/anthem-madness*`.
@@ -117,6 +129,15 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-25: A PDF button downloads the file (the user's call: no print dialog, no "Save as PDF" tip) and the Saved dialog
+  from the tool site carries an ad. pdfmake's SVG reader (SVG-to-PDFKit) reads attributes only: inline what Verovio keeps
+  in its style sheet (bold, italic, hidden, the stroke of every line). pdfmake also trims each text node, and Verovio
+  writes a leading space as U+00A0, so "= 60" ran into its note: the space is now a `dx`. Its shaping misplaces Arabic, Thai,
+  Lao and Burmese marks and throws on Khmer and Sinhala: outlines from HarfBuzz (letters.py). A "_" in the words becomes
+  Verovio's elision arc (U+E551, font Leipzig), seen only by making every PDF (Germany, Uruguay), not by reading the MEI.
+  Verovio 6.4.1's module has no `calledRun`: on a page that has drawn its score, wait on `_vrvToolkit_constructor` instead.
+  A DM Sans instance needs its opsz axis set too (12 for the footer, 40 for the watermark). Shipped without
+  anthem-orchestra: letters.py over `docs/`, then the new `?v=` hashes, `data-pdf-js` and `.dl-licence` in every page.
 - 2026-12-24: Every anthem not written in Latin letters shows its own script over the romanised words (43 anthems, and the Russian Internationale).
   `own_script()` in data.py: hyphens between the syllables where the script takes them, joined letter forms kept in a split Arabic word (a
   zero-width joiner on both sides), the comma of an Arabic or Hebrew word on its left (a right-to-left mark). Verovio takes every character it

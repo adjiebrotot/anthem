@@ -229,7 +229,7 @@ def footer(bmc: str = '') -> str:
 </section></footer>
 <script src="/assets/js/dropdown.js"></script>
 <script src="{v('/assets/js/site.js')}"></script>
-<script src="{v('/assets/js/score.js')}"></script>
+<script src="{v('/assets/js/score.js')}" data-pdf-js="{v('/assets/js/pdf.js')}"></script>
 {support(bmc) if bmc else ''}</body>
 </html>
 '''
@@ -445,7 +445,7 @@ def score_viewer(c: Ctx, parts, current: str, what: str) -> str:
 
 
 def pdf_button(p, cls: str = 'btn-primary', label: str = 'PDF') -> str:
-    """The PDF is drawn in the reader's browser at A4 from the score file (score.js), watermark and footer added."""
+    """The PDF is made in the reader's browser at A4 from the score file (pdf.js), watermark and footer added."""
     n = p.pages
     return (f'<button type="button" class="btn {cls}" data-pdf="{e(p.pdf)}" data-src="{p.src}" '
             f'data-full="{1 if p.full else 0}" data-print="{e(json.dumps(p.print, separators=(",", ":")))}" '
@@ -472,7 +472,7 @@ def download_card(c: Ctx, parts, extra: list) -> str:
   <h2 id="dlTitle">Download</h2>
   <ul class="dl-list">{''.join(rows)}</ul>
   {sub}
-  <p class="dl-note">{licence_note(c)}</p>
+  <p class="dl-licence">{licence_note(c)}</p>
 </section>'''
 
 

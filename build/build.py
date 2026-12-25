@@ -30,6 +30,7 @@ from PIL import Image  # noqa: E402
 
 from data import Arrangement, guide_spec, load, load_anthems, load_descriptions, part_dynamics, part_spec, slugify  # noqa: E402
 from engrave import build_score  # noqa: E402
+import letters  # noqa: E402
 import share  # noqa: E402
 from instruments import Instrument  # noqa: E402
 
@@ -43,7 +44,7 @@ VEROVIO = verovio.toolkit().getVersion().split('-')[0]   # score.js loads this v
 
 
 def print_options(full: bool) -> dict:
-    """A4 pages for the PDF (10 units per mm); score.js PRINT uses the same, so the page counts on the buttons hold."""
+    """A4 pages for the PDF (10 units per mm); pdf.js printOptions() is the same, so the page counts on the buttons hold."""
     o = {'pageWidth': 2100, 'pageHeight': 2970, 'scale': 28 if full else 40, 'font': 'Leland', 'footer': 'none',
          'header': 'auto', 'adjustPageHeight': True, 'svgViewBox': True, 'svgRemoveXlink': True,
          'pageMarginTop': 80, 'pageMarginBottom': 140, 'pageMarginLeft': 90, 'pageMarginRight': 90,
@@ -60,8 +61,8 @@ class ScoreFile:
     src: str = ''            # site path of the MEI file the page draws
     pages: int = 0           # A4 pages of its PDF
     full: bool = False
-    print: dict = field(default_factory=dict)      # print options beyond print_options() (score.js data-print)
-    pdf: str = ''            # file name the browser saves the PDF as (made on click, see score.js)
+    print: dict = field(default_factory=dict)      # print options beyond print_options() (the button's data-print)
+    pdf: str = ''            # file name the browser saves the PDF as (made on click, see pdf.js)
     footer: str = ''         # the PDF's footer line
     mid: str = ''            # site path
     transpose_name: str = ''
@@ -158,7 +159,7 @@ def a4_pages(mei: str, full: bool) -> tuple[int, str, dict]:
     A full score's system (every staff on the first page) can be taller than A4: the staves close up until every
     page fits, and only if even that fails are empty staves hidden on the first page too. A page fits when its
     content and both margins are within A4 (adjustPageHeight: the SVG is as tall as what is on it); the bottom
-    margin keeps the PDF footer clear of the notes. Verovio's breaks can still overfill a page: score.js then scales
+    margin keeps the PDF footer clear of the notes. Verovio's breaks can still overfill a page: pdf.js then scales
     that page down to fit."""
     tk = verovio.toolkit()
     if not tk.loadData(mei):
@@ -305,6 +306,7 @@ def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, voc
         mei = to_mei(xml, m['title'], subtitle, head_left, ARRANGER, labels=full)
         name = f'{title_slug}-{key}.mei.xml'   # .xml: GitHub Pages gzips it (about 20x)
         (folder / name).write_text(mei)
+        letters.write(folder / name)           # its words in scripts the PDF's own font does not hold
         pages, first, extra = a4_pages(mei, full)
         return ScoreFile(key=key, label=label, src=f'{url}{name}', pages=pages, full=full, print=extra,
                          pdf=f'{title_slug}-{key}-sheet-music.pdf',
@@ -356,6 +358,8 @@ def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, voc
     for old in list((out / 'melody').glob(f'{title_slug}-melody-*.mei.xml')) + list(out.glob(f'{title_slug}-vocal-*.json')):
         if old.name not in keep_files:
             old.unlink()
+            if old.name.endswith('.mei.xml'):
+                letters.letters_file(old).unlink(missing_ok=True)
     if langs:
         b.player['langs'] = [dict(code='', name=orig if '(' in (orig := next((x['original'] for x in arr.langs if x.get('original')), m.get('language', 'Original'))) else orig + ' (original)', voice=b.melody.src,
                                   vocal=b.player['vocal'], pdf=b.melody.pdf, pages=b.melody.pages,
