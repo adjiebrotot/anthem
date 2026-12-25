@@ -77,6 +77,22 @@ SONGS = {
              'alone. Clarinets, an oboe, violins, a flute and horns take the tune in turn, each verse bringing in more of the '
              'orchestra. The choir enters in the second refrain, sings the third alone at first, and the full orchestra joins it.',
         region='songs', ask_first=True),
+    'we-are-singapore': dict(
+        country='Singapore', page='we-are-singapore', flag='singapore', desc='We Are Singapore',
+        title='We Are Singapore', english=None,
+        native=['We Are Singapore'],
+        music='Hugh Harrison', words='Hugh Harrison',
+        adopted='1987', release=('National Day', 'It was the National Day song of 1987.'),
+        language='English',
+        about='"We Are Singapore" is a National Day song from Singapore, with music and words by Hugh Harrison, who had already written '
+              '"Stand Up for Singapore" and "Count On Me, Singapore". It was the song of the National Day Parade of 1987. This '
+              'arrangement plays the whole song: the verse, two choruses with the bridge between them, and the refrain three times, '
+              'the last a tone higher.',
+        orch='The call and the growl: a far horn and a trumpet call the first line of the refrain over a drum heartbeat, and the '
+             'cellos start the verse alone. Trumpets march through the bridge and the choir enters in the second chorus. The refrain '
+             'then grows from an oboe over plucked strings to the full orchestra and choir, and low brass and timpani growl '
+             'closer each time under the line about the lion.',
+        region='songs', ask_first=True),
 }
 
 
@@ -97,7 +113,7 @@ SONG_TYPE = {
     'asean-anthem': 'official', 'european-union-anthem': 'official', 'olympic-anthem': 'official',
     'internationale-anthem': 'political',
     'friendly-father': 'patriotic', 'home': 'patriotic', 'the-road-ahead': 'patriotic',
-    'i-am-australian': 'patriotic',
+    'i-am-australian': 'patriotic', 'we-are-singapore': 'patriotic',
 }
 
 

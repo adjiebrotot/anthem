@@ -572,7 +572,7 @@ export const LANGS = {
   'new-zealand-anthem': [[1, 'mi'], [9, 'en']],
   'south-africa-anthem': [[1, 'zu'], [5, 'st'], [10, 'af'], [14, 'en']],
   'asean-anthem': 'en', 'australia-anthem': 'en', 'south-sudan-anthem': 'en', 'united-kingdom-anthem': 'en',
-  'united-states-anthem': 'en', 'home': 'en', 'the-road-ahead': 'en',
+  'united-states-anthem': 'en', 'home': 'en', 'the-road-ahead': 'en', 'we-are-singapore': 'en',
   'algeria-anthem': 'ar', 'egypt-anthem': 'ar', 'kuwait-anthem': 'ar', 'morocco-anthem': 'ar', 'oman-anthem': 'ar',
   'sudan-anthem': 'ar', 'yemen-anthem': 'ar', 'austria-anthem': 'de', 'dr-congo-anthem': 'fr',
   'hungary-anthem': 'hu', 'kazakhstan-anthem': 'kk', 'ethiopia-anthem': 'am', 'bangladesh-anthem': 'bn',

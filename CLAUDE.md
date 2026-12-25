@@ -134,6 +134,9 @@ Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
   Its score mixes 4/4 with single 2/4 bars; the arrangement (and so every page) is in 2/4.
 - 2026-12-25: Playwright's own Chromium is missing on the cloud machine: a small `playwright` module that launches `@sparticuz/chromium` through
   `playwright-core`, found by `NODE_PATH`, lets `render.cjs` and add.py run unchanged. The same browser has WebGL 2.
+- 2026-12-25: We Are Singapore (the third National Day song; page folder `we-are-singapore`, `/singapore/` is the anthem's). Read `vocal.mjs --show` before
+  the PR: `mi+ly` on one note in lyrics.txt reached the page as "fa-mi ly" and the voice as "mlai"; `fa-mily` prints and reads right (two syllables of one
+  word on one note need no `+`). Song entries in songs.py name the parade in `release`; the rights holder is only on Wikipedia, so it stays None.
 - 2026-12-25: A PDF button downloads the file (the user's call: no print dialog, no "Save as PDF" tip) and the Saved dialog
   from the tool site carries an ad. pdfmake's SVG reader (SVG-to-PDFKit) reads attributes only: inline what Verovio keeps
   in its style sheet (bold, italic, hidden, the stroke of every line). pdfmake also trims each text node, and Verovio

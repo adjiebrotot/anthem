@@ -3970,6 +3970,40 @@
   "title": "Hen Wlad Fy Nhadau",
   "updated": "2026-12-09"
  },
+ "we-are-singapore": {
+  "country": "Singapore",
+  "country_slug": "we-are-singapore",
+  "english": null,
+  "image": "/we-are-singapore/img/we-are-singapore-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major to C major, 2/4",
+  "length": "3:05",
+  "native": [
+   "We Are Singapore"
+  ],
+  "parts": 25,
+  "region": "songs",
+  "title": "We Are Singapore",
+  "updated": "2026-12-25"
+ },
  "yemen-anthem": {
   "country": "Yemen",
   "country_slug": "yemen",
