@@ -46,6 +46,7 @@ RIGHTS = {
     # Hugh Harrison; the user has permission (24 Dec 2026). Wikipedia names the Ministry of Information, Communications and the Arts and
     # the National Arts Council as the owners; no official page read says so
     'we-are-singapore': (CR, None, 1987),
+    'where-i-belong': (CR, None, 2001),   # Tanya Chua; the user has permission (24 Dec 2026), the holder is not documented
     'algeria-anthem': (CR, None, 1956),
     'austria-anthem': (PD, None, 1791),
     'bangladesh-anthem': (PD, None, 1905),

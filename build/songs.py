@@ -93,6 +93,19 @@ SONGS = {
              'then grows from an oboe over plucked strings to the full orchestra and choir, and low brass and timpani growl '
              'closer each time under the line about the lion.',
         region='songs', ask_first=True),
+    'where-i-belong': dict(
+        country='Singapore', page='where-i-belong', flag='singapore', desc='Where I Belong',
+        title='Where I Belong', english=None,
+        native=['Where I Belong'],
+        music='Tanya Chua', words='Tanya Chua',
+        adopted='2001', release=('National Day Parade', 'It was the theme song of the National Day Parade of 2001.'),
+        language='English',
+        about='"Where I Belong" is a National Day song from Singapore, written and first sung by Tanya Chua. It was the theme '
+              'song of the National Day Parade of 2001. This arrangement plays the whole song: two verses, and the refrain twice.',
+        orch='One voice, then everyone: a lone harp climbs the first three notes of the tune under a far horn call. An oboe, '
+             'violins and horns take the verses in turn, and woodwinds answer with the song\'s own backing voice. The choir '
+             'hums under the first refrain and opens the second one alone over harp chords, before the full orchestra joins it.',
+        region='songs', ask_first=True),
 }
 
 
@@ -114,6 +127,7 @@ SONG_TYPE = {
     'internationale-anthem': 'political',
     'friendly-father': 'patriotic', 'home': 'patriotic', 'the-road-ahead': 'patriotic',
     'i-am-australian': 'patriotic', 'we-are-singapore': 'patriotic',
+    'where-i-belong': 'patriotic',
 }
 
 

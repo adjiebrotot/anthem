@@ -114,6 +114,7 @@ TREATS = {
     'vietnam': 'Liked the score? A cà phê sữa đá and a bánh mì keep the music coming!',
     'wales': 'Enjoyed the score? A cup of tea and a Welsh cake would be lovely!',
     'we-are-singapore': 'Liked We Are Singapore? A plate of char kway teow and a teh tarik, please!',
+    'where-i-belong': 'Liked Where I Belong? A bowl of laksa and a teh tarik would fuel the next one!',
     'yemen': 'Liked the score? A cup of qishr and a slice of bint al-sahn, please!',
     'syria': 'Enjoyed Humat ad-Diyar? A cup of Arabic coffee and some Damascus booza, please!',
     'niger': 'Liked the score? A glass of sweet Tuareg tea would keep me arranging!',

@@ -129,6 +129,12 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-25: Where I Belong (the fourth National Day song, `/where-i-belong/`). Its tune has naturals, and the drawn melody sheet showed none: the MusicXML
+  named no `<accidental>`, Verovio prints only the signs a file names, and `check.py notes` compares pitches, so no check saw it. `written_accidentals()` in
+  engrave.py now writes the signs (against the key and the bar's earlier signs, per staff; none on a tied-over note). Pages built before this keep their
+  scores without them until they are built again. Seen by drawing the melody MEI with the Python Verovio and cairosvg, which needs no browser.
+- 2026-12-25: `synth.mjs` measures every MIDI again when `build/.cache/loudness.json` is missing (a fresh clone): copy `docs/assets/sf/loudness.json` there first
+  (same keys and hashes), and one new song takes seconds.
 - 2026-12-25: I Am Australian, a song from a country whose anthem is here too: its own `page` folder (`i-am-australian`), `flag` for the country. It has no
   words: `language` starts with "instrumental" and there is no lyrics-map.json, so the melody page has no words and there is no Vocal button.
   Its score mixes 4/4 with single 2/4 bars; the arrangement (and so every page) is in 2/4.
