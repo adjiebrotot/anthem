@@ -61,6 +61,22 @@ SONGS = {
              'under it, the choir sings one chorus softly over harp chords, and the last chorus is a march for the full '
              'orchestra and choir.',
         region='songs', ask_first=True),
+    'i-am-australian': dict(                       # /australia/ is the national anthem's folder
+        country='Australia', page='i-am-australian', flag='australia', desc='I Am Australian',
+        title='I Am Australian', english=None,
+        native=['I Am Australian'],
+        music='Bruce Woodley and Dobe Newton', words='Bruce Woodley and Dobe Newton',
+        adopted='1987', release=('First released', 'It was first released in 1987, on Bruce Woodley\'s album '
+                                                   'Roaring Days / I Am Australian.'),
+        language='instrumental (the song\'s own words are in English)',
+        about='"I Am Australian" is an Australian song written in 1987 by Bruce Woodley of the Seekers and Dobe Newton of the '
+              'Bushwackers. The version most people know is the 1997 single by Judith Durham, Russell Hitchcock and Mandawuy '
+              'Yunupingu, and the song is often heard on Australia Day and at sporting events. This arrangement plays the '
+              'whole song, five verses and three refrains, without its words.',
+        orch='One voice, then many: a bare open fifth is held under a far horn call, and the cellos have the first verse '
+             'alone. Clarinets, an oboe, violins, a flute and horns take the tune in turn, each verse bringing in more of the '
+             'orchestra. The choir enters in the second refrain, sings the third alone at first, and the full orchestra joins it.',
+        region='songs', ask_first=True),
 }
 
 
@@ -81,6 +97,7 @@ SONG_TYPE = {
     'asean-anthem': 'official', 'european-union-anthem': 'official', 'olympic-anthem': 'official',
     'internationale-anthem': 'political',
     'friendly-father': 'patriotic', 'home': 'patriotic', 'the-road-ahead': 'patriotic',
+    'i-am-australian': 'patriotic',
 }
 
 

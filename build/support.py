@@ -44,6 +44,7 @@ TREATS = {
     'haiti': 'Liked La Dessalinienne? A cup of Haitian coffee and some pâté kode, please!',
     'home-singapore': 'Liked Home? A plate of chicken rice and an iced Milo keep me arranging!',
     'hungary': 'Enjoyed the score? A coffee and a warm kürtőskalács would keep me arranging!',
+    'i-am-australian': 'Liked I Am Australian? Billy tea and a slice of damper for the next one, please!',
     'india': 'Liked Jana Gana Mana? A cutting chai and a samosa keep the music coming!',
     'indonesia': 'Enjoyed Indonesia Raya? Treat me to a kopi susu and a slice of martabak!',
     'iran': 'Enjoyed the score? A glass of chai and a piece of saffron sohan, please!',

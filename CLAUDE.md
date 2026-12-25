@@ -129,6 +129,11 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-25: I Am Australian, a song from a country whose anthem is here too: its own `page` folder (`i-am-australian`), `flag` for the country. It has no
+  words: `language` starts with "instrumental" and there is no lyrics-map.json, so the melody page has no words and there is no Vocal button.
+  Its score mixes 4/4 with single 2/4 bars; the arrangement (and so every page) is in 2/4.
+- 2026-12-25: Playwright's own Chromium is missing on the cloud machine: a small `playwright` module that launches `@sparticuz/chromium` through
+  `playwright-core`, found by `NODE_PATH`, lets `render.cjs` and add.py run unchanged. The same browser has WebGL 2.
 - 2026-12-25: A PDF button downloads the file (the user's call: no print dialog, no "Save as PDF" tip) and the Saved dialog
   from the tool site carries an ad. pdfmake's SVG reader (SVG-to-PDFKit) reads attributes only: inline what Verovio keeps
   in its style sheet (bold, italic, hidden, the stroke of every line). pdfmake also trims each text node, and Verovio

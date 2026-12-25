@@ -41,6 +41,8 @@ RIGHTS = {
     'friendly-father': (CR, None, 2024),   # its words too: the user has permission (24 Dec 2026), the holder is not documented
     'home': (CR, None, 1998),   # Dick Lee; the site has permission (the user, 23 Dec 2026), the holder is not documented
     'the-road-ahead': (CR, None, 2021),   # Linying and Evan Low; permission and holder as for 'home'
+    # Bruce Woodley assigned it in February 2013 (Copyright Tribunal of Australia, 2015); the user has permission (24 Dec 2026)
+    'i-am-australian': (CR, 'Pocketful of Tunes Pty Ltd', 1987),
     'algeria-anthem': (CR, None, 1956),
     'austria-anthem': (PD, None, 1791),
     'bangladesh-anthem': (PD, None, 1905),
