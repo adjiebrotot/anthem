@@ -20,6 +20,7 @@ sys.path.insert(0, str(HERE))
 
 from pages import (BRAND, DOCS, ICO_PAUSE, ICO_PLAY, MANIFEST, PERSON, SITE, SLOT_MULTI2, SLOT_TOP, TODAY, ad, chiaki_info,  # noqa: E402
                    country_title, crumbs, crumbs_ld, e, flag, footer, head, header, v)
+import voice_art as art  # noqa: E402
 from rights import CR, RIGHTS  # noqa: E402
 
 SLUG = 'chiaki-chimera-vocal-generator'
@@ -111,7 +112,7 @@ def player(samples: dict, man: dict) -> str:
         tabs.append(f'<button type="button" class="vg-song" data-song="{slug}" aria-pressed="{"true" if not i else "false"}">'
                     f'{flag(slug)}<span><b>{e(country_title(m["country"]))}</b><small>{e(info["name"])}</small></span></button>')
         panels.append(
-            f'<div class="vg-panel" data-song="{slug}" data-seconds="{s["seconds"]}" data-files="{e(json.dumps(files, separators=(",", ":")))}"{" hidden" if i else ""}>'
+            f'<div class="vg-panel" data-song="{slug}" data-seconds="{s["seconds"]}" data-files="{e(json.dumps(files, separators=(",", ":")))}" data-mouth="{v(f'{URL}mouth/{slug}.json')}"{" hidden" if i else ""}>'
             f'<h3><a href="/{slug}/">{e(m["title"])}</a></h3>'
             f'<div class="vg-lyrics">{lyrics(s, samples["lead"])}</div>'
             f'<p class="vg-note">{info["note"]}</p>'
@@ -122,7 +123,7 @@ def player(samples: dict, man: dict) -> str:
     return f'''<section class="card vg-card" id="listen" aria-labelledby="listenTitle">
   <h2 id="listenTitle">Same lines, two singers</h2>
   <p>Pick an anthem, press play, then switch singers while it plays. The song carries on from the same spot, so you
-  compare the same syllable and not your memory of it. CHIMERA sings in two voices an octave apart, CHiAKi in one. Both singers are set to the same loudness, because the louder one
+  compare the same syllable and not your memory of it. While CHIMERA sings, its mouth moves with the words. CHIMERA sings in two voices an octave apart, CHiAKi in one. Both singers are set to the same loudness, because the louder one
   tends to win for no good reason.</p>
   <div class="vg-songs" role="group" aria-label="Anthem">{"".join(tabs)}</div>
   <div class="vg-player" id="vgPlayer" hidden>
@@ -136,7 +137,7 @@ def player(samples: dict, man: dict) -> str:
       <button type="button" class="vg-band" aria-pressed="false">With orchestra</button></div>
     <p class="vg-say" role="status"></p>
   </div>
-  {"".join(panels)}
+  <div class="vg-stage">{art.singing(art.data(), lambda f: v(f"{URL}mouth/{f}"))}<div>{"".join(panels)}</div></div>
   <p class="vg-credit">Vocal: <a href="https://chiaki.ch/en/character/chiaki" rel="noopener">CHiAKi (DiffSinger)</a> by Chiaki.C, voicebank version
   {chiaki_info()["v"]}, <a href="https://chiaki.ch/en/character/chiaki#chiaki-terms" rel="noopener">terms of use</a>, and
   <a href="https://github.com/jamesondh/chimera-vocal-synth" rel="noopener">CHIMERA</a> by Jameson Hodge (MIT licence). Orchestra arranged by
@@ -144,8 +145,8 @@ def player(samples: dict, man: dict) -> str:
 </section>'''
 
 
-def step(n: int, name: str, text: str) -> str:
-    return f'<li><b>{name}</b><p>{text}</p></li>'
+def step(name: str, text: str, picture: str) -> str:
+    return f'<li><b>{name}</b><p>{text}</p>{picture}</li>'
 
 
 def copy(samples: dict) -> str:
@@ -153,24 +154,27 @@ def copy(samples: dict) -> str:
     pace = {w: sum(s['pace'][w] for s in songs) / len(songs) for w in ('chimera', 'chiaki')}
     engine = len(gzip.compress((DOCS / 'assets/js/vendor/chimera/chimera.wasm').read_bytes(), 9)) / 1024
     work = {w: f'{p:.1f} s' for w, p in pace.items()}
+    fig = art.data()
     chimera = ''.join([
-        step(1, 'Each sound becomes a movement', 'An <i>m</i> is closed lips with the air leaving through the nose. An <i>ah</i> is a '
-             'dropped jaw and a low tongue. CHIMERA writes every sound as moves of the jaw, tongue, lips, soft palate and vocal folds.'),
-        step(2, 'The movements overlap', 'Your tongue sets off for the next vowel while your lips are still busy with the consonant. '
-             'So does CHIMERA’s, and that overlap is what glues separate sounds into a word.'),
-        step(3, 'Air goes through', 'The model lungs push, the vocal folds open and close at the pitch of the note, and the program works out the '
-             'pressure all along the throat, mouth and nose tens of thousands of times a second.'),
-        step(4, 'Whatever leaves the lips is the voice', 'Nobody recorded the hiss of an <i>s</i>. It appears because the air turns '
+        step('Each sound becomes a movement', 'CHIMERA writes every sound as moves of the jaw, tongue, lips, soft palate and vocal folds.', art.moves(fig)),
+        step('The movements overlap', 'Your tongue sets off for the next vowel while you are still busy with the consonant. So does CHIMERA’s, and that is '
+             'what glues separate sounds into a word. Here it sings the “-nce Austra-” of “Advance Australia”: the blocks are the moves it plans, the lines are '
+             'what its mouth does.', art.overlap(fig)),
+        step('Air goes through', 'To the program the airway is a row of short tubes. The model lungs push, the vocal folds open and close at the pitch '
+             'of the note, and it works out the pressure in every tube tens of thousands of times a second. This is an <i>ah</i>.', art.tube(fig)),
+        step('Whatever leaves the lips is the voice', 'Nobody recorded the hiss of an <i>s</i>. It appears because the air turns '
              'turbulent in a narrow gap. On this site a second CHIMERA sings an octave away, and a little stereo spread and room '
-             'echo go on top.')])
+             'echo go on top.', art.sound(fig))])
     chiaki = ''.join([
-        step(1, 'How long is each sound?', 'A first network shares out the time of every note between its consonants and its vowel.'),
-        step(2, 'Where does the pitch go?', 'A second one draws the pitch as a curve, with the slides and the vibrato a singer would add. '
-             'The player here keeps that curve close to the written note.'),
-        step(3, 'How tense, how breathy?', 'Two more curves say how hard the voice pushes and how much air escapes with it.'),
-        step(4, 'Noise becomes a picture', 'Now the part that gives DiffSinger, the system CHiAKi is built on, its name: diffusion. The network takes a rough sketch buried in random noise '
-             'and cleans it up in a few steps, until it has a picture of the sound: how strong the low, middle and high parts are at each moment.'),
-        step(5, 'The picture becomes a voice', 'A last network, the vocoder, turns that picture and the pitch curve into sound you can hear.')])
+        step('How long is each sound?', 'The first network shares out the time of every note. The vowel lands on the beat, so the consonants borrow their '
+             'time from the note before.', art.lengths(fig)),
+        step('Where does the pitch go?', 'The second one draws the pitch as a curve, with the slides and the vibrato a singer would add. '
+             'The player here keeps that curve close to the written notes, the blocks behind it.', art.pitch(fig)),
+        step('How tense, how breathy?', 'Two more curves say how hard the voice pushes and how much air escapes with it.', art.air(fig)),
+        step('Noise becomes a picture', 'Now the part that gives DiffSinger, the system CHiAKi is built on, its name: diffusion. The network buries a rough sketch in random noise '
+             'and cleans it up in a few steps. What is left is a picture of the sound, time from left to right, low to high from the bottom up.',
+             art.spectrum(fig, lambda f: v(f'{URL}img/{f}'))),
+        step('The picture becomes a voice', 'The last network, the vocoder, turns that picture and the pitch curve into sound you can hear.', art.wave(fig))])
     rows = [
         ('Method', 'Physical model of the airway', 'Neural network (DiffSinger)'),
         ('First download', f'{engine:.0f} KB', f'{ci["mb"]} MB, then kept in your browser'),
@@ -185,11 +189,13 @@ def copy(samples: dict) -> str:
 sounds. After that they have almost nothing in common. One builds the instrument. The other learned the singer.</p>
 <div class="vg-two">
 <div id="chimera"><h3>CHIMERA builds a mouth and blows</h3>
-<p>There is no recording inside CHIMERA. It is a physical model: a wind instrument shaped like a head, made of numbers.</p>
+<p>There is no recording inside CHIMERA. It is a physical model: a wind instrument shaped like a head, made of numbers. Try a few sounds.</p>
+{art.mouth(fig)}
 <ol class="vg-steps">{chimera}</ol></div>
 <div id="chiaki"><h3>CHiAKi learned from recordings</h3>
 <p>CHiAKi is a set of neural networks trained on recordings, with synthetic speech filling some gaps, and built around the voice of one person, Suzukaze Chiaki. It has no idea
 that a tongue exists. It works through five steps, each one feeding the next.</p>
+{art.networks(fig)}
 <ol class="vg-steps">{chiaki}</ol></div>
 </div>
 </section>
@@ -211,7 +217,7 @@ that a tongue exists. It works through five steps, each one feeding the next.</p
 <li><b>It is at home in three languages:</b> Japanese, English and Mandarin.</li>
 <li><b>It only has to sing a line once.</b> The player keeps what it sang, so an anthem you heard recently starts straight away at the same speed.</li></ul>
 <h4 class="vg-con">Cons</h4><ul>
-<li><b>You wait the first time.</b> It is a {ci["mb"]} MB download, so CHIMERA sings until CHiAKi can keep ahead. On a slow computer that is the next time around.</li>
+<li><b>You wait the first time.</b> It is a {ci["mb"]} MB download, so the orchestra plays without a voice until CHiAKi can keep ahead. On a slow computer that is the next time around.</li>
 <li><b>It is slow without a graphics card.</b> On a four-core machine without one, a second of singing took {work["chiaki"].replace(" s", " seconds")} of work, too slow to
 sing live.</li>
 <li><b>It improvises.</b> Left alone, it sang some notes a semitone or more flat. That is why the player here holds it close to the tune.</li>
