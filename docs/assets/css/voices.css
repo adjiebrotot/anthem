@@ -1,0 +1,165 @@
+/* /chiaki-chimera-vocal-generator/ (build/voices.py, voices.js): the two singers. CHIMERA wears the brand blue, CHiAKi the gold */
+.vg { --chimera: var(--brand); --chiaki: var(--gold); --vg-air: #0B1220; }
+body.light .vg { --vg-air: #FFFFFF; }
+.vg-card { padding: 18px 20px; margin-top: 18px; }
+.vg-card h2 { margin: 0 0 8px; font-size: 1.35rem; }
+.vg-card > p { margin: 0 0 14px; max-width: 76ch; }
+.vg-songs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.vg-song { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font: inherit; text-align: left; cursor: pointer; color: var(--text);
+  background: var(--panel); border: 1.5px solid var(--border); border-radius: var(--radius-sm); }
+.vg-song .flag { width: 28px; height: 21px; margin: 0; flex: none; }
+.vg-song b, .vg-song small, .vg-singer b, .vg-singer small { display: block; line-height: 1.25; }
+.vg-song small { color: var(--muted); }
+.vg-song:hover { border-color: var(--ink-line); }
+.vg-song[aria-pressed="true"] { border-color: var(--ink-line); box-shadow: var(--sticker); }
+.vg-player { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; align-items: center; margin: 16px 0 0; }
+.vg-player[hidden], .vg-panel[hidden] { display: none; }
+.vg-player .pl-play { width: 56px; height: 56px; }
+.vg-singers { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-subtle); }
+.vg-singer { padding: 8px 10px; font: inherit; cursor: pointer; color: var(--muted); background: none; border: 1.5px solid transparent; border-radius: var(--radius-sm); }
+.vg-singer b { font-size: 1.05rem; }
+.vg-singer:hover { color: var(--text); }
+.vg-singer[aria-pressed="true"] { color: var(--text-inv); background: var(--chimera); }
+.vg-singer[data-who="chiaki"][aria-pressed="true"] { background: var(--chiaki); }
+.vg-line2 { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+.vg-line2 .pl-seek { height: 8px; }
+.vg-card[data-who="chiaki"] .pl-seek { background: linear-gradient(to right, var(--chiaki) var(--p, 0%), var(--border) var(--p, 0%)); }
+.vg-band { flex: none; height: 36px; padding: 0 12px; font: 600 .86rem/1 inherit; font-family: inherit; cursor: pointer; color: var(--text); background: var(--panel);
+  border: 1.5px solid var(--border); border-radius: 999px; }
+.vg-band:hover { border-color: var(--ink-line); }
+.vg-band[aria-pressed="true"] { color: var(--text-inv); background: var(--brand); border-color: var(--brand); }
+.vg button:focus-visible, .vg .pl-seek:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vg-say { grid-column: 1 / -1; margin: 0; min-height: 1.5em; font-size: var(--fs-sm); color: var(--muted); }
+.vg-panel h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.vg-lyrics { padding: 14px 16px; border-radius: 10px; background: var(--paper); border: 1px solid var(--border); }
+.vg-line { margin: 0; font-size: 1.3rem; font-weight: 600; line-height: 1.45; }
+.vg-line + .vg-line { margin-top: 4px; }
+.vg-own { display: block; font-size: 1.45rem; }
+.vg-own + .vg-lat { display: block; font-size: 1rem; font-weight: 500; color: var(--muted); }
+.vg-line:has(.vg-own) + .vg-line { margin-top: 10px; }
+.vg-line [data-t] { cursor: pointer; border-radius: 4px; transition: color var(--transition-fast), background var(--transition-fast); }
+.vg-line [data-t]:hover { background: var(--score-band); }
+.vg-line [data-t].sung { color: var(--chimera); }
+.vg-line [data-t].on { color: var(--text-inv); background: var(--chimera); box-shadow: 0 0 0 2px var(--chimera); }
+.vg-card[data-who="chiaki"] .vg-line [data-t].sung { color: var(--chiaki); }
+.vg-card[data-who="chiaki"] .vg-line [data-t].on { color: var(--text-inv); background: var(--chiaki); box-shadow: 0 0 0 2px var(--chiaki); }
+.vg-note { margin: 12px 0 0; max-width: 76ch; }
+.vg-card > .vg-credit { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--border); max-width: none; font-size: .8rem; color: var(--muted); }
+.vg .prose > p { max-width: 76ch; }
+.vg .prose h2 { font-size: 1.35rem; }
+.vg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 36px; margin-top: 16px; }
+.vg-two > div { --c: var(--chimera); scroll-margin-top: 16px; padding-top: 12px; border-top: 4px solid var(--chimera); }
+.vg-two > div + div { --c: var(--chiaki); border-color: var(--chiaki); }
+.vg-two h3 { margin: 0 0 8px; font-size: 1.12rem; }
+.vg-steps { list-style: none; margin: 14px 0 0; padding: 0; counter-reset: s; }
+.vg-steps li { position: relative; padding: 0 0 16px 42px; counter-increment: s; }
+.vg-steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 800; font-size: .86rem; color: var(--text-inv); background: var(--chimera); z-index: 1; }
+.vg-steps li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--border); }
+.vg-two > div + div .vg-steps li::before { background: var(--chiaki); }
+.vg-steps p { margin: 2px 0 0; color: var(--text); }
+.vg-two h4 { margin: 14px 0 6px; font-size: .95rem; }
+.vg-two ul { margin: 0; padding: 0; list-style: none; }
+.vg-two ul li { position: relative; padding-left: 24px; }
+.vg-two ul li + li { margin-top: 8px; }
+.vg-two ul li::before { position: absolute; left: 2px; font-weight: 800; }
+.vg-pro + ul li::before { content: "+"; color: var(--accent2); }
+.vg-con + ul li::before { content: "\2212"; color: var(--accent3); }
+.vg-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.vg-table th, .vg-table td { padding: 10px 12px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+.vg-table thead th { border-bottom: 3px solid var(--chimera); }
+.vg-table thead th:last-child { border-color: var(--chiaki); }
+.vg-table tbody th { width: 24%; color: var(--muted); font-weight: 600; }
+.vg-table tbody td { width: 38%; }
+.vg .prose .vg-small { margin-top: 10px; font-size: var(--fs-sm); color: var(--muted); }
+.vg-sources ul { margin: 0; padding-left: 20px; font-size: var(--fs-sm); }
+.vg-sources li + li { margin-top: 4px; }
+/* the pictures (build/voice_art.py): one colour, the singer's own (--c), on the page's neutrals */
+.vg-art { display: block; width: 100%; height: auto; overflow: visible; font-family: inherit; }
+.vg-steps .vg-art, .vg-steps .vg-row3, .vg-spec { margin-top: 10px; }
+.vg-art .lab { font-size: 14px; font-weight: 600; fill: var(--text); }
+.vg-art .dim { fill: var(--muted); }
+.vg-art .big { font-size: 18px; }
+.vg-art .strong { font-size: 15px; font-weight: 700; }
+.vg-art .on { fill: var(--text-inv); }
+.vg-art path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.vg-art .curve { stroke: var(--c); stroke-width: 2.5; }
+.vg-art .thin { stroke-width: 1.8; }
+.vg-art .solid, .vg-art .vowel { fill: var(--c); }
+.vg-art .fill { fill: color-mix(in srgb, var(--c) 18%, transparent); }
+.vg-art .grid { stroke: var(--border); stroke-width: 1; }
+.vg-art .beat { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.vg-art .arrow { stroke: var(--muted); stroke-width: 1.8; }
+.vg-art .bar { fill: color-mix(in srgb, var(--c) 20%, transparent); stroke: var(--c); stroke-width: 1; stroke-opacity: .55; }
+.vg-art .note { fill: color-mix(in srgb, var(--c) 20%, var(--panel)); }
+.vg-art .cons { fill: color-mix(in srgb, var(--c) 34%, var(--panel)); }
+.vg-art .cell { fill: color-mix(in srgb, var(--c) 20%, var(--panel)); stroke: var(--c); stroke-width: 1; }
+.vg-art .chip { fill: none; stroke: var(--border); stroke-width: 1.5; }
+.vg-art .stage { fill: color-mix(in srgb, var(--c) 8%, var(--panel)); stroke: var(--border); stroke-width: 1; }
+.vg-art .wire { stroke: color-mix(in srgb, var(--c) 45%, transparent); stroke-width: .6; }
+.vg-art .dots { stroke: var(--c); stroke-width: 6; }
+.vg-art.head { overflow: hidden; }
+.vg-art .skin { fill: color-mix(in srgb, var(--c) 26%, var(--panel)); stroke: var(--text); stroke-width: 1.6; }
+.vg-art .air { fill: var(--vg-air); }
+.vg-art .bone { fill: color-mix(in srgb, var(--text) 26%, var(--panel)); }
+.vg-art .tooth { fill: var(--text); }
+.vg-art .tongue { fill: var(--c); }
+.vg-art .velum { fill: color-mix(in srgb, var(--c) 62%, var(--panel)); }
+.vg-art .folds { fill: var(--accent3); }
+.vg-art .flow { stroke: var(--accent2); stroke-width: 3; stroke-dasharray: 1 8; }
+.vg-art .lead { stroke: var(--text); stroke-width: 1; }
+.vg-art .pin { fill: var(--text); }
+.vg-art.by-mouth .nasal, .vg-art.by-nose .oral { visibility: hidden; }
+.vg-hero { margin: 14px 0 0; }
+.vg-hero figcaption { margin-top: 10px; min-height: 3em; font-size: var(--fs-sm); color: var(--muted); }
+.vg-keys { display: flex; gap: 8px; margin-top: 12px; }
+.vg-keys[hidden] { display: none; }
+.vg-keys button { flex: 1; height: 42px; padding: 0; font: inherit; font-weight: 700; cursor: pointer; color: var(--text); background: var(--panel);
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm); }
+.vg-keys button:hover { border-color: var(--ink-line); }
+.vg-keys button[aria-pressed="true"] { color: var(--text-inv); background: var(--c); border-color: var(--c); }
+.vg-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vg-row3 .vg-art { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.vg-row3 span, .vg-spec span { display: block; margin-top: 4px; font-size: .8rem; line-height: 1.3; color: var(--muted); }
+.vg-spec { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vg-spec i { display: block; aspect-ratio: 5 / 2; border-radius: 6px; background: var(--bg-subtle); position: relative; overflow: hidden; }
+.vg-spec i::before { content: ''; position: absolute; inset: 0; background: var(--c); -webkit-mask: var(--m) 0 0 / 100% 100%; mask: var(--m) 0 0 / 100% 100%; }
+/* the mouth beside the words of the player */
+.vg-stage { margin-top: 14px; }
+.vg-live { --c: var(--chimera); display: none; margin: 0; }
+.vg-live.ready { display: block; }
+.vg-live .vg-art { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.vg-live .flow { opacity: var(--loud, 0); }
+.vg-live figcaption { margin-top: 6px; font-size: .8rem; color: var(--muted); }
+.vg-live p { display: none; }
+.vg-card[data-who="chiaki"] .vg-live .vg-art, .vg-card[data-who="chiaki"] .vg-live figcaption { visibility: hidden; }
+.vg-card[data-who="chiaki"] .vg-live { position: relative; }
+.vg-card[data-who="chiaki"] .vg-live p { display: grid; place-items: center; position: absolute; inset: 0 0 26px; margin: 0; padding: 16px; text-align: center; font-size: var(--fs-sm); color: var(--muted);
+  border: 1px dashed var(--border); border-radius: 10px; }
+@media (min-width: 761px) {
+  .vg-stage:has(.vg-live.ready) { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+}
+@media (max-width: 760px) {
+  .vg-art .lab { font-size: 17px; }
+  .vg-art .strong { font-size: 18px; }
+  .vg-steps li { padding-left: 0; }
+  .vg-steps li > b, .vg-steps li > p { display: block; margin-left: 42px; }
+  .vg-steps li:not(:last-child)::after { display: none; }
+  .vg-live { max-width: 230px; margin: 0 auto 14px; text-align: center; }
+  .vg-card, .vg .prose { padding: 16px 14px; }
+  .vg-songs { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vg-line { font-size: 1.12rem; }
+  .vg-own { font-size: 1.25rem; }
+  .vg-line2 { flex-wrap: wrap; }
+  .vg-line2 .pl-seek { flex-basis: 50%; }
+  .vg-two { grid-template-columns: minmax(0, 1fr); }
+  /* the table as one block per row, each value under its singer's name */
+  .vg-table thead { display: none; }
+  .vg-table, .vg-table tbody, .vg-table tr, .vg-table th, .vg-table td { display: block; width: auto !important; }
+  .vg-table tr { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .vg-table th, .vg-table td { padding: 2px 0; border: 0; }
+  .vg-table td { display: flex; gap: 10px; }
+  .vg-table td::before { content: attr(data-who); flex: none; width: 76px; font-size: .8rem; line-height: 1.9; font-weight: 700; color: var(--chimera); }
+  .vg-table td:last-child::before { color: var(--chiaki); }
+}
+@media (prefers-reduced-motion: reduce) { .vg-line [data-t] { transition: none; } }
