@@ -61,6 +61,51 @@ SONGS = {
              'under it, the choir sings one chorus softly over harp chords, and the last chorus is a march for the full '
              'orchestra and choir.',
         region='songs', ask_first=True),
+    'i-am-australian': dict(                       # /australia/ is the national anthem's folder
+        country='Australia', page='i-am-australian', flag='australia', desc='I Am Australian',
+        title='I Am Australian', english=None,
+        native=['I Am Australian'],
+        music='Bruce Woodley and Dobe Newton', words='Bruce Woodley and Dobe Newton',
+        adopted='1987', release=('First released', 'It was first released in 1987, on Bruce Woodley\'s album '
+                                                   'Roaring Days / I Am Australian.'),
+        language='instrumental (the song\'s own words are in English)',
+        about='"I Am Australian" is an Australian song written in 1987 by Bruce Woodley of the Seekers and Dobe Newton of the '
+              'Bushwackers. The version most people know is the 1997 single by Judith Durham, Russell Hitchcock and Mandawuy '
+              'Yunupingu, and the song is often heard on Australia Day and at sporting events. This arrangement plays the '
+              'whole song, five verses and three refrains, without its words.',
+        orch='One voice, then many: a bare open fifth is held under a far horn call, and the cellos have the first verse '
+             'alone. Clarinets, an oboe, violins, a flute and horns take the tune in turn, each verse bringing in more of the '
+             'orchestra. The choir enters in the second refrain, sings the third alone at first, and the full orchestra joins it.',
+        region='songs', ask_first=True),
+    'we-are-singapore': dict(
+        country='Singapore', page='we-are-singapore', flag='singapore', desc='We Are Singapore',
+        title='We Are Singapore', english=None,
+        native=['We Are Singapore'],
+        music='Hugh Harrison', words='Hugh Harrison',
+        adopted='1987', release=('National Day', 'It was the National Day song of 1987.'),
+        language='English',
+        about='"We Are Singapore" is a National Day song from Singapore, with music and words by Hugh Harrison, who had already written '
+              '"Stand Up for Singapore" and "Count On Me, Singapore". It was the song of the National Day Parade of 1987. This '
+              'arrangement plays the whole song: the verse, two choruses with the bridge between them, and the refrain three times, '
+              'the last a tone higher.',
+        orch='The call and the growl: a far horn and a trumpet call the first line of the refrain over a drum heartbeat, and the '
+             'cellos start the verse alone. Trumpets march through the bridge and the choir enters in the second chorus. The refrain '
+             'then grows from an oboe over plucked strings to the full orchestra and choir, and low brass and timpani growl '
+             'closer each time under the line about the lion.',
+        region='songs', ask_first=True),
+    'where-i-belong': dict(
+        country='Singapore', page='where-i-belong', flag='singapore', desc='Where I Belong',
+        title='Where I Belong', english=None,
+        native=['Where I Belong'],
+        music='Tanya Chua', words='Tanya Chua',
+        adopted='2001', release=('National Day Parade', 'It was the theme song of the National Day Parade of 2001.'),
+        language='English',
+        about='"Where I Belong" is a National Day song from Singapore, written and first sung by Tanya Chua. It was the theme '
+              'song of the National Day Parade of 2001. This arrangement plays the whole song: two verses, and the refrain twice.',
+        orch='One voice, then everyone: a lone harp climbs the first three notes of the tune under a far horn call. An oboe, '
+             'violins and horns take the verses in turn, and woodwinds answer with the song\'s own backing voice. The choir '
+             'hums under the first refrain and opens the second one alone over harp chords, before the full orchestra joins it.',
+        region='songs', ask_first=True),
 }
 
 
@@ -81,6 +126,8 @@ SONG_TYPE = {
     'asean-anthem': 'official', 'european-union-anthem': 'official', 'olympic-anthem': 'official',
     'internationale-anthem': 'political',
     'friendly-father': 'patriotic', 'home': 'patriotic', 'the-road-ahead': 'patriotic',
+    'i-am-australian': 'patriotic', 'we-are-singapore': 'patriotic',
+    'where-i-belong': 'patriotic',
 }
 
 

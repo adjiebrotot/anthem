@@ -150,6 +150,20 @@ Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
   Vocal click), set its clock back by up to a second and pulled the lit notes and the voice with it: score.js skips late reports.
   To reproduce: `taskset -c 0` on the browser, a probe AudioWorklet comparing `Date.now()` with `currentTime`, `ctx.playbackStats`.
   Playwright's `page.route` does not see worklet or worker files: serve each version on its own port.
+- 2026-12-25: Where I Belong (the fourth National Day song, `/where-i-belong/`). Its tune has naturals, and the drawn melody sheet showed none: the MusicXML
+  named no `<accidental>`, Verovio prints only the signs a file names, and `check.py notes` compares pitches, so no check saw it. `written_accidentals()` in
+  engrave.py now writes the signs (against the key and the bar's earlier signs, per staff; none on a tied-over note). Pages built before this keep their
+  scores without them until they are built again. Seen by drawing the melody MEI with the Python Verovio and cairosvg, which needs no browser.
+- 2026-12-25: `synth.mjs` measures every MIDI again when `build/.cache/loudness.json` is missing (a fresh clone): copy `docs/assets/sf/loudness.json` there first
+  (same keys and hashes), and one new song takes seconds.
+- 2026-12-25: I Am Australian, a song from a country whose anthem is here too: its own `page` folder (`i-am-australian`), `flag` for the country. It has no
+  words: `language` starts with "instrumental" and there is no lyrics-map.json, so the melody page has no words and there is no Vocal button.
+  Its score mixes 4/4 with single 2/4 bars; the arrangement (and so every page) is in 2/4.
+- 2026-12-25: Playwright's own Chromium is missing on the cloud machine: a small `playwright` module that launches `@sparticuz/chromium` through
+  `playwright-core`, found by `NODE_PATH`, lets `render.cjs` and add.py run unchanged. The same browser has WebGL 2.
+- 2026-12-25: We Are Singapore (the third National Day song; page folder `we-are-singapore`, `/singapore/` is the anthem's). Read `vocal.mjs --show` before
+  the PR: `mi+ly` on one note in lyrics.txt reached the page as "fa-mi ly" and the voice as "mlai"; `fa-mily` prints and reads right (two syllables of one
+  word on one note need no `+`). Song entries in songs.py name the parade in `release`; the rights holder is only on Wikipedia, so it stays None.
 - 2026-12-25: A PDF button downloads the file (the user's call: no print dialog, no "Save as PDF" tip) and the Saved dialog
   from the tool site carries an ad. pdfmake's SVG reader (SVG-to-PDFKit) reads attributes only: inline what Verovio keeps
   in its style sheet (bold, italic, hidden, the stroke of every line). pdfmake also trims each text node, and Verovio

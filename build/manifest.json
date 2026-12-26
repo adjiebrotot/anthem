@@ -1459,6 +1459,40 @@
   "title": "Himnusz",
   "updated": "2026-12-01"
  },
+ "i-am-australian": {
+  "country": "Australia",
+  "country_slug": "i-am-australian",
+  "english": null,
+  "image": "/i-am-australian/img/i-am-australian-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major, 2/4",
+  "length": "4:33",
+  "native": [
+   "I Am Australian"
+  ],
+  "parts": 25,
+  "region": "songs",
+  "title": "I Am Australian",
+  "updated": "2026-12-25"
+ },
  "india-anthem": {
   "country": "India",
   "country_slug": "india",
@@ -3935,6 +3969,74 @@
   "region": "europe",
   "title": "Hen Wlad Fy Nhadau",
   "updated": "2026-12-09"
+ },
+ "we-are-singapore": {
+  "country": "Singapore",
+  "country_slug": "we-are-singapore",
+  "english": null,
+  "image": "/we-are-singapore/img/we-are-singapore-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major to C major, 2/4",
+  "length": "3:05",
+  "native": [
+   "We Are Singapore"
+  ],
+  "parts": 25,
+  "region": "songs",
+  "title": "We Are Singapore",
+  "updated": "2026-12-25"
+ },
+ "where-i-belong": {
+  "country": "Singapore",
+  "country_slug": "where-i-belong",
+  "english": null,
+  "image": "/where-i-belong/img/where-i-belong-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "E major, 4/4",
+  "length": "2:52",
+  "native": [
+   "Where I Belong"
+  ],
+  "parts": 24,
+  "region": "songs",
+  "title": "Where I Belong",
+  "updated": "2026-12-25"
  },
  "yemen-anthem": {
   "country": "Yemen",
