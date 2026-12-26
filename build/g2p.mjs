@@ -594,6 +594,7 @@ export const LANGS = {
   'south-africa-anthem': [[1, 'zu'], [5, 'st'], [10, 'af'], [14, 'en']],
   'asean-anthem': 'en', 'australia-anthem': 'en', 'south-sudan-anthem': 'en', 'united-kingdom-anthem': 'en',
   'united-states-anthem': 'en', 'home': 'en', 'the-road-ahead': 'en', 'where-i-belong': 'en', 'we-are-singapore': 'en',
+  'i-am-australian': 'en',
   'algeria-anthem': 'ar', 'egypt-anthem': 'ar', 'kuwait-anthem': 'ar', 'morocco-anthem': 'ar', 'oman-anthem': 'ar',
   'sudan-anthem': 'ar', 'yemen-anthem': 'ar', 'austria-anthem': 'de', 'dr-congo-anthem': 'fr',
   'hungary-anthem': 'hu', 'kazakhstan-anthem': 'kk', 'ethiopia-anthem': 'am', 'bangladesh-anthem': 'bn',
@@ -611,6 +612,10 @@ export function langOf(slug, line) {
   return cur;
 }
 
+// English words the CMU dictionary lacks, or syllabifies unlike the score (Aus-tra-li-an is three syllables there): their IPA,
+// a dot between syllables. Used only where the score has as many pieces.
+const EN_WORDS = { 'australian': 'ɔ.ˈstɹeɪ.li.ən', 'bushie': 'ˈbʊʃ.i', 'namatjira': 'næ.mət.ˈdʒɪ.ɹə', 'waltzed': 'wɔltst' };
+
 /** One word's sung syllables: `pieces` are its score syllables (text as printed). `chimera(fn, args)` calls the
  *  engine's JSON interface. Returns one {onset, nucleus, coda} per piece (null: hold the vowel before). */
 export function readPieces(lang, pieces, chimera) {
@@ -618,6 +623,11 @@ export function readPieces(lang, pieces, chimera) {
   const bare = pieces.map((p) => (lang === 'zh' ? p.split('‿')[0] : p.replace(/‿/g, '')).replace(/[.,;:!?¡¿"“”«»()…—–]/g, '').trim());
   if (lang === 'en' || lang === 'ru') {
     const word = bare.join('').replace(/[’`]/g, "'");
+    const fixed = lang === 'en' && EN_WORDS[word.toLowerCase()];
+    if (fixed) {
+      const read = ipaSyllables(fixed);
+      if (read.length === bare.length) return read.map((s) => shape([...s.onset, ...s.nucleus, ...s.coda]));
+    }
     const syls = word.replace(/['\-]/g, '') ? chimera('lyricsToSyllables', { text: word }) : [];
     return align(syls.filter((s) => !s.melisma), bare);
   }
