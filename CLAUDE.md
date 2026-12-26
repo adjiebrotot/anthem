@@ -32,7 +32,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, the PDF's fonts and outlines, no PDF or WebP |
 | `build/add.py` | one command to add or update anthems: preflight (anthem-orchestra files, RIGHTS, FLAGS + file, LANG_OF/WORDS), `check.py notes --only`, `build.py --only` (+ `synth.mjs` on a new MIDI), `check.py site` |
 | `build/manifest.json` | what is on the site (one row per anthem); partial builds merge into it |
-| `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, search, ads, the Saved dialog of a download), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, the PDF buttons), `pdf.js` (the worker that makes a PDF file, loaded on the first click), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (CHIMERA's AudioWorklet), `bmc.js` (the support button, the same file as the blog's `assets/js/bmc.js` and the tool site's: change all three together), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
+| `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, search, ads, the Saved dialog of a download), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, the PDF buttons), `pdf.js` (the worker that makes a PDF file, loaded on the first click), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (one file, two places: CHIMERA's Workers, and the AudioWorklet that plays their samples), `bmc.js` (the support button, the same file as the blog's `assets/js/bmc.js` and the tool site's: change all three together), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
 
 ## Commands
 
@@ -65,17 +65,25 @@ offer the full orchestra, the part alone or the orchestra without it (channel mu
 channel, spessasynth's multi-port numbering).
 
 **Vocal** (the `Vocal` button, off by default, remembered as `am-vocal`). score.js imports `vocal.js`, which
-loads CHIMERA (1.2 MB wasm, 425 KB gzipped) twice: on the main thread it plans each phrase (`planSong`: the
-`-vocal.json` syllables on their notes, seconds from the tempo map and the speed; pronounced from Wikipedia's IPA where
-`build/ipa/` has the line, else from the spelling), in `voice-worklet.js` on the
-orchestra's AudioContext it sings them. A phrase is a run of notes without a rest (a run over 24 notes is cut at a
-line end or a long note, which gives up 0.15 s for a breath: the engine takes 4,000 gestures a call). Sync: score.js
-sends the voice an `anchor` (music time, speed) in the same task as the sequencer's play, jump or speed change, and
-the worklet takes its own `currentTime` for it, so both start on the same render quantum; phrases are sent 8 s
-ahead with their music time. score.js keeps its own clock of the music for this (`vpos`): spessasynth's main-thread
-`currentTime` is stale right after a jump and only corrected when 50 ms off. Level: CHIMERA is about -12 LUFS raw,
-the voice gain -10 dB (about -22 LUFS, under the orchestra's -16); the slider beside Vocal (`.pl-vvol`, stored as
-`am-vocal-vol`, 0.5 = that level) scales it by (2v)^2: +12 dB at the top, silent at 0. With Vocal on, `withVoice()` merges the
+compiles CHIMERA (1.2 MB wasm, 425 KB gzipped) once per AudioContext. On the main thread, `planSong` fits the
+`-vocal.json` syllables to the notes at the current tempo and playback speed. Pronunciation comes from Wikipedia's
+IPA where `build/ipa/` has the line, otherwise from spelling. Two Workers running `voice-worklet.js` sing ahead of the
+music (up to 20 s, in quarter-second blocks): the lead, and the opposite register an octave away. The AudioWorklet of the
+same file only mixes their samples: **never render CHIMERA on the audio thread**, the orchestra's synth needs it. If the
+second singer is unavailable or falls behind, only the lead continues until playback restarts; if the lead falls behind,
+it skips to a later line and the music goes on. Both share the vowel envelopes, stereo delays and room in `vocal.js`.
+With Vocal on, Play loads and warms up the voice together with the orchestra, and the music starts when both are there
+and the audio clock runs at its normal pace (`allReady()`, `settled()` in score.js). Within a line the singer connects short gaps up to 160 ms
+at score tempo. Runs over 24 notes split at a line ending or a long note, with up to 150 ms for a breath.
+English tracks also leave space to breathe at marked phrase ends after at least three seconds of singing
+if the last note lasts at least 450 ms at score tempo. Both registers open sustained English vowels and
+allow time for sibilants and final consonants. Written beat positions and the source syllables stay intact.
+The engine takes at most 4,000 gestures per call. For synchronization, score.js
+sends the voice an `anchor` in the same task as the sequencer's play, jump or speed change, and the worklet counts from
+the next render quantum, so both start on the same one; every block of samples has its frame from that anchor. score.js keeps its own clock of the music for this (`vpos`): spessasynth's main-thread
+`currentTime` is stale right after a jump and only corrected when 50 ms off. The mixed vocal gain is -14 dB
+at the midpoint. The slider beside Vocal (`.pl-vvol`, stored as
+`am-vocal-vol`) scales it by (2v)^2, +12 dB at the top and silent at 0. With Vocal on, `withVoice()` merges the
 melody page's MEI (multi-measure rests written out, ids `v-`, its key changes kept for a transposing part) into the
 page's as a Voice staff on top, so the words show and light up; the melody page is its own lead sheet. PDFs are
 made from the page's own MEI (no Voice staff). EU and Spain have no words: the voice sings their tune on "ah" and "lo".
@@ -95,6 +103,11 @@ Close. Close, Esc and a click outside wait until the file is saved or has failed
 (Display 2) under Close, never beside or above a button, labelled, filled once per page view and only on the live domain; the
 file never waits for it. A MIDI link (`a[download]`) gets the same dialog after its own download. The licence line under the
 download buttons is `.dl-licence`.
+
+`node build/check-g2p.mjs` checks the spelling, IPA and pronunciation timing rules offline.
+With the preview server running, `node build/check-vocal.cjs` checks both registers, the audio thread's mixer, playback after
+a seek, and on a real page that the voice is loaded before the first note and the audio clock keeps its pace.
+Set `CHROMIUM_PATH` for a system Chromium.
 
 Node with Playwright (pre-installed in cloud sessions) runs `build/render.cjs`. Local preview:
 `python3 -m http.server -d docs 8765`; off the live domain the ad slots show as labelled boxes. In headless tests route `cdn.jsdelivr.net` to local copies (`npm pack verovio@6.4.1 pdfmake@0.2.12`).
@@ -129,6 +142,14 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-26: The player "suddenly fast forwarded" (user, after the choir PR). An overloaded audio thread does not drop time: Chrome
+  queues it, so the music dragged at 0.6 to 0.8 speed while CHIMERA sang on the orchestra's thread, then raced at 3x once it stopped.
+  CHIMERA renders at only about 2x real time on a cloud core; the PR's effects and second singer took it over the edge. Now both
+  singers render in Workers and the worklet only mixes. The same rush came at the start (reading the samples holds the thread 0.4 s):
+  wait for the clock to settle. Second cause: spessasynth's once-a-second `sync` report, read late by a page redrawing the score (each
+  Vocal click), set its clock back by up to a second and pulled the lit notes and the voice with it: score.js skips late reports.
+  To reproduce: `taskset -c 0` on the browser, a probe AudioWorklet comparing `Date.now()` with `currentTime`, `ctx.playbackStats`.
+  Playwright's `page.route` does not see worklet or worker files: serve each version on its own port.
 - 2026-12-25: Where I Belong (the fourth National Day song, `/where-i-belong/`). Its tune has naturals, and the drawn melody sheet showed none: the MusicXML
   named no `<accidental>`, Verovio prints only the signs a file names, and `check.py notes` compares pitches, so no check saw it. `written_accidentals()` in
   engrave.py now writes the signs (against the key and the bar's earlier signs, per staff; none on a tied-over note). Pages built before this keep their
