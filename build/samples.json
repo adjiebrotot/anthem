@@ -1,0 +1,53 @@
+{
+ "samples": [
+  {
+   "slug": "australia",
+   "beats": [
+    67,
+    99
+   ],
+   "seconds": 26.28,
+   "pace": {
+    "chimera": 0.36,
+    "chiaki": 2.66
+   }
+  },
+  {
+   "slug": "china",
+   "beats": [
+    43.5,
+    72
+   ],
+   "seconds": 18.82,
+   "pace": {
+    "chimera": 0.38,
+    "chiaki": 3.36
+   }
+  },
+  {
+   "slug": "singapore",
+   "beats": [
+    47,
+    87
+   ],
+   "seconds": 23.84,
+   "pace": {
+    "chimera": 0.35,
+    "chiaki": 2.69
+   }
+  },
+  {
+   "slug": "japan",
+   "beats": [
+    80,
+    103
+   ],
+   "seconds": 21.18,
+   "pace": {
+    "chimera": 0.47,
+    "chiaki": 4.1
+   }
+  }
+ ],
+ "lead": 0.8
+}

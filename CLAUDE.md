@@ -28,6 +28,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/pages.py` | HTML of the country (full score), melody and instrument pages, the player bar, the `/full-score/` redirect (SEO head, JSON-LD, ad slots) |
 | `build/letters.py` | the letters of the PDFs. The words are real text in an embedded font (`docs/assets/fonts/pdf/`, made by `--fonts`: Tinos, the widths Verovio lays the words out with; licences in its `OFL.txt`) where it holds them: Latin, Greek, Cyrillic, Hebrew. Every other script needs shaping, which the PDF library gets wrong (Khmer and Sinhala make it throw), so HarfBuzz shapes those words here with a Noto font and the score gets their outlines beside its MEI: `<score>.letters.json`, {"word": [width, "svg path"]}. build.py calls `write()` per score; without arguments the command does all of `docs/`. A new script needs a row in `SCRIPTS`; `TEXT` = `DRAWN` in pdf.js (`check.py site` compares them) |
 | `build/lyrics/<slug>.<code>.txt` | the words in another language, for the Lyrics picker (format in `data.read_translation`): `name:`, `credit:`, `source:` (required) and `original:` (the original entry's label when the anthem's language names several, or to say which version came first); then `N words` per lyrics-map line, "-" between syllables (one a note), "_" holds the syllable before over the next note, "‿" sings two syllables on one note (printed as a space); `N= 字字` gives the Chinese characters, shown with the sung pinyin under them. Each line must fill exactly the notes of its lyrics-map line |
+| `build/voices.py` + `build/samples.json` + `build/voice-samples.mjs` | `/chiaki-chimera-vocal-generator/`: how the two singers make a voice, their pros and cons, and the same lines of four anthems sung by both. voices.py writes the page and its share image (its copy is in there); samples.json names the lines (`beats` of the arrangement) and holds what the last render measured (seconds, work per second of song, shown on the page); voice-samples.mjs renders the MP3s in `docs/chiaki-chimera-vocal-generator/audio/` with the site's own vocal.js and chiaki.js in Chromium, in real time, and the orchestra with spessasynth_core. The page's own style sheet and player are `docs/assets/css/voices.css` and `docs/assets/js/voices.js` |
 | `build/sitefiles.py` | home, 404, privacy redirect, sitemap (with share images), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll |
 | `build/share.py` + `build/render.cjs` | the share image (og:image, sitemap), 1200 x 630: flag, country, the anthem's name (two lines at most, shrunk to fit) and the first sung bars of the melody page with their words, light on the night palette, so it reads in a ~400 px chat preview. Drawn from `docs/` (melody MEI, flag) + `manifest.json`, so `$PY build/share.py [slug ...]` redraws them without anthem-orchestra; build.py calls the same `job()`/`finish()`, so a new anthem gets its card with no extra step. render.cjs is Playwright Chromium. The file name `<title>-orchestra-score.png` is kept (sitemap, og:image) |
 | `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, the PDF's fonts and outlines, no PDF or WebP |
@@ -51,6 +52,8 @@ $PY build/sitefiles.py                           # home, sitemap ... again (buil
 $PY build/check.py site                          # must say "site ok"
 $PY build/build.py --no-render                   # no Chromium: keeps the share images
 $PY build/share.py [slug ...]                    # redraw share images from docs/ (about 1 s each)
+$PY build/voices.py                              # the page about the two singers (sitefiles.py writes it too; --no-render keeps its share image)
+node build/voice-samples.mjs [slug ...]          # its sound files again (about 1 min each, on a quiet machine; --orchestra: only the orchestra)
 $PY build/letters.py [country folder ...]        # the PDFs' word outlines again from docs/ (build.py does it; --fonts: the fonts)
 ```
 
@@ -162,6 +165,10 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-26: The page about the two singers (`/chiaki-chimera-vocal-generator/`). The samples are three files per song (each singer, the orchestra) that
+  start at the same moment and play on one clock, so switching singers only changes gains. spessasynth_core needs `await BasicSoundBank.isSF3DecoderReady`
+  before it renders an sf3, else the orchestra is near silent and nothing fails. Kimigayo's first verse is a quiet solo by design: its sample is the second verse.
+  A page's own CSS and JS go in files of their own: one byte in site.css or site.js changes the `?v=` of every page.
 - 2026-12-26: CHiAKi, a second singer (DiffSinger, 112 MB) that runs in the browser. What it took: cut the diffusion loops out of the ONNX graphs and
   step them in JS (a jump stops it, a second-order solver needs a third of the steps); 8-bit weights with a scale per channel, unfolded again
   for the heavy models (`session.disable_quant_qdq`), else WebGPU and wasm run them slowly; clear `graph.value_info` after cutting, or the browser
