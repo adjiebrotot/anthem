@@ -168,6 +168,10 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-26: Links to `/chiaki-chimera-vocal-generator/`: a sentence on the home page under "Showing N songs." (`VOICES_LINK` in pages.py; only "here ↗" is the link) and in the README, and a ? (`.pl-help`)
+  after the singer menu, in `singers()`. Both open a new tab, so the music plays on. The ? hides with the menu by CSS alone
+  (`.pl-singer[hidden] + .pl-help`): keep it right after the select. One more button in `.pl-tools` breaks the phone row: measure it at 360 px with Vocal on
+  (a select's padding and arrow there go through `--sel-pad` and `--sel-chev`, dropdown.css outranks a plain `padding`).
 - 2026-12-26: Pictures for `/chiaki-chimera-vocal-generator/` and a mouth that moves while CHIMERA sings a sample. The site's own chimera.wasm gives the mouth's
   outlines (`frame` with the articulation from its telemetry), so no Rust build is needed. vocal.js planned the samples for stand-in Workers and the moves were
   sung again in Node: the loudness matches the MP3 within 20 ms, which is the check that mouth and sound belong together. 360 points a picture became 16

@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape as xesc
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from pages import (kind, kind_of, BRAND, DOCS, MANIFEST, PERSON, PUB, REGION_NAMES, SITE, SLOT_BETWEEN, SLOT_MULTI2, SLOT_TOP, TODAY,  # noqa: E402
+from pages import (kind, kind_of, BRAND, DOCS, MANIFEST, PERSON, PUB, REGION_NAMES, SITE, SLOT_BETWEEN, SLOT_MULTI2, SLOT_TOP, TODAY, VOICES_LINK,  # noqa: E402
                    ad, country_title, e, flag, faq_block, faq_ld, footer, head, header)
 
 from rights import CR, RIGHTS  # noqa: E402
@@ -70,6 +70,7 @@ def filters(items_k: list) -> str:
     <div class="field field-reset"><button class="filter-reset" id="anReset" type="reset">Reset</button></div>
   </form>
   <p class="results-summary" id="anCount" aria-live="polite">Showing {len(items_k)} songs.</p>
+  <p class="results-summary">{VOICES_LINK}</p>
 </section>'''
 
 

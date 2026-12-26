@@ -18,13 +18,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from pages import (BRAND, DOCS, ICO_PAUSE, ICO_PLAY, MANIFEST, PERSON, SITE, SLOT_MULTI2, SLOT_TOP, TODAY, ad, chiaki_info,  # noqa: E402
+from pages import (BRAND, DOCS, ICO_PAUSE, ICO_PLAY, MANIFEST, PERSON, SITE, SLOT_MULTI2, SLOT_TOP, TODAY, VOICES_URL as URL, ad, chiaki_info,  # noqa: E402
                    country_title, crumbs, crumbs_ld, e, flag, footer, head, header, v)
 import voice_art as art  # noqa: E402
 from rights import CR, RIGHTS  # noqa: E402
 
-SLUG = 'chiaki-chimera-vocal-generator'
-URL = f'/{SLUG}/'
+SLUG = URL.strip('/')
 IMAGE = f'{URL}img/{SLUG}.png'
 TITLE = 'CHIMERA vs CHiAKi: Two Browser Vocal Generators Compared'
 DESC = ('Hear CHIMERA and CHiAKi sing the same lines of four national anthems in English, Chinese, Malay and Japanese, '

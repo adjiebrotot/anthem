@@ -383,11 +383,18 @@ def chiaki_files() -> dict:
                 worker=v('/assets/js/chiaki-worker.js'), manifest=v('/assets/chiaki/manifest.json'))
 
 
+VOICES_URL = '/chiaki-chimera-vocal-generator/'     # the page about the two singers (voices.py)
+VOICES_LINK = (f'Learn how vocals are generated using CHIMERA and CHiAKi in <a href="{VOICES_URL}" target="_blank" '
+               f'rel="noopener">here ↗</a>')
+
+
 def singers() -> str:
-    """Who sings (shown while Vocal is on)."""
+    """Who sings, and a ? to the page about the two (both shown while Vocal is on; a new tab, so the music plays on)."""
     return (f'    <select class="pl-singer" aria-label="Who sings" title="Who sings. CHiAKi is downloaded once and kept in your '
             f'browser" hidden><option value="" selected>Default (CHIMERA)</option><option value="chiaki">CHiAKi '
-            f'({chiaki_info()["mb"]} MB)</option></select>\n')
+            f'({chiaki_info()["mb"]} MB)</option></select>\n'
+            f'    <a class="pl-help" href="{VOICES_URL}" target="_blank" rel="noopener" aria-label="How the vocals are generated" '
+            f'title="How the vocals are generated">?</a>\n')
 
 
 def player(c: Ctx, what: str, part: bool = False) -> str:
