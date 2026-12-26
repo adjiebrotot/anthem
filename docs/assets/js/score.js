@@ -274,7 +274,7 @@
      the app's SoundFont (Pawchestra: VSCO 2 CE and VCSL over GeneralUser GS), one file per instrument
      (build/synth.mjs): the page loads only the instruments its MIDI plays, on the first press of play. */
   var VENDOR = '/assets/js/vendor/';
-  var seq = null, synthRef = null, ctx = null, loading = null, raf = 0, wantPlay = false, pendingSec = 0, rate = 1, master = null;
+  var seq = null, synthRef = null, ctx = null, loading = null, raf = 0, wantPlay = false, pendingSec = 0, rate = 1, bus = null, master = null, waiting = false;
   var vvol = parseFloat(store('am-vocal-vol'));     // the voice's volume slider, 0 to 1 (0.5: vocal.js VOICE_DB)
   if (!(vvol >= 0 && vvol <= 1)) vvol = 0.5;
   var mix = 'all', partChannel = view && view.hasAttribute('data-channel') ? +view.getAttribute('data-channel') : -1;
@@ -311,8 +311,15 @@
     if (loading) return loading;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC || !window.AudioWorkletNode) return Promise.reject(new Error('this browser cannot play it'));
-    ctx = new AC();
-    bar.classList.add('pl-wait');
+    if (!ctx) {      // once: a second try after a failed load goes on with it
+      ctx = new AC();
+      // the orchestra app's level: the piece's gain to -16 LUFS (build.py, measured by build/synth.mjs), then a limiter
+      bus = ctx.createGain(); master = ctx.createDynamicsCompressor();
+      bus.gain.value = Math.pow(10, (data.gain || 0) / 20);
+      master.threshold.value = -2; master.knee.value = 0; master.ratio.value = 20;
+      master.attack.value = 0.002; master.release.value = 0.15;
+      bus.connect(master); master.connect(ctx.destination);
+    }
     var files = data.sf || [], done = 0;
     say('Loading the orchestra…');
     function count(p) { return p.then(function (b) { done++; say('Loading the orchestra… ' + done + ' of ' + (files.length + 1)); return b; }); }
@@ -323,13 +330,7 @@
     ].concat(files.map(function (f) { return count(fetchBuf(f)); }))).then(function (r) {
       var lib = r[1], midi = r[2], banks = r.slice(3);
       var synth = new lib.WorkletSynthesizer(ctx);
-      // the orchestra app's level: the piece's gain to -16 LUFS (build.py, measured by build/synth.mjs), then a limiter
-      var gain = ctx.createGain(), limiter = ctx.createDynamicsCompressor();
-      gain.gain.value = Math.pow(10, (data.gain || 0) / 20);
-      limiter.threshold.value = -2; limiter.knee.value = 0; limiter.ratio.value = 20;
-      limiter.attack.value = 0.002; limiter.release.value = 0.15;
-      synth.connect(gain); gain.connect(limiter); limiter.connect(ctx.destination);
-      master = limiter;
+      synth.connect(bus);
       // spessasynth reports a new channel's default settings before the channel itself (the orchestra MIDIs open a
       // second port, channels 17 to 32): skip those reports, the channel starts with the defaults anyway
       var receive = synth.receiveEventCallback;
@@ -337,6 +338,18 @@
         var ch = ev && ev.data && ev.data.channel;
         if (typeof ch === 'number' && !this.midiChannels[ch]) return;
         return receive.call(this, ev);
+      };
+      // Once a second the synth reports where the sequencer is. A page that was busy (redrawing the score) reads the report
+      // late and would take it for now: the lit notes and the voice jumped back, then ahead with the next one. Skip the
+      // late ones (against the usual delay, which may grow a little each time so a real change gets through).
+      var read = synth.handleMessages, delay = Infinity;
+      synth.handleMessages = function (list) {
+        return read.call(this, list.filter(function (m) {
+          if (m.type !== 'sequencerReturn' || m.data.type !== 'sync') return true;
+          var age = ctx.currentTime - m.currentTime;
+          delay = Math.min(delay + 0.05, age);
+          return age - delay < 0.1;
+        }));
       };
       return Promise.resolve(synth.isReady).then(function () {
         return banks.reduce(function (p, b, i) {
@@ -356,18 +369,42 @@
         applyMix();
         if (seq.duration) total = seq.duration;
         seq.currentTime = pendingSec;
-        bar.classList.remove('pl-wait');
         say('');
       });
     }).catch(function (e) {
       loading = null;
-      bar.classList.remove('pl-wait');
       bar.classList.add('pl-error');
       say('The orchestra could not play here (' + e.message + ')');
       setBtn(false);
       throw e;
     });
     return loading;
+  }
+  /* Reading the samples holds the audio thread for a moment, and the browser then plays the lost time in a rush: the
+     music would race through its first notes. Start when the audio clock goes at its normal pace again. */
+  function settled() {
+    return new Promise(function (resolve) {
+      var t0 = performance.now(), w = t0, a = ctx.currentTime, calm = 0;
+      (function look() {
+        if (ctx.state !== 'running') { resolve(); return; }
+        setTimeout(function () {
+          var n = performance.now(), c = ctx.currentTime, pace = (c - a) * 1000 / (n - w);
+          w = n; a = c;
+          calm = pace > 0.75 && pace < 1.25 ? calm + 1 : 0;
+          if (calm > 1 || n - t0 > 2500) resolve(); else look();
+        }, 100);
+      })();
+    });
+  }
+  /* everything that plays is there before the first note: the orchestra and, with Vocal on, the voice */
+  function allReady() {
+    var orchestra = ensureSynth();
+    if (vocalOn && ctx) ensureVoice().catch(function () {});     // at the same time
+    return orchestra.then(function () {
+      if (!vocalOn || voice) return;
+      say('Loading the voice…');
+      return ensureVoice().then(function () { say(''); }, function () {});
+    }).then(settled);
   }
   function ended() {
     if (voice) voice.stop();
@@ -418,13 +455,13 @@
     anchor(pendingSec);
     setBtn(true);
     loop();
-    if (vocalOn) sing();
+    if (vocalOn && !voice) sing();
   }
-  /* the voice (vocal.js, CHIMERA): loaded on the first play with Vocal on, then it sings from where the music is */
+  /* the voice (vocal.js, CHIMERA): loaded with the orchestra when Vocal is on, or when the reader turns it on */
   function ensureVoice() {
     if (voiceLoading) return voiceLoading;
     var said = false;
-    if (!voice) { say('Loading the voice…'); said = true; }
+    if (!voice && playing()) { say('Loading the voice…'); said = true; }
     var words = data.vocal, mine;
     mine = voiceLoading = vocalModule().then(function (m) {
       return m.createVoice({ ctx: ctx, out: master, volume: vvol, wasm: data.vocalWasm, worklet: data.vocalWorklet, data: words,
@@ -445,6 +482,7 @@
     ensureVoice().then(function (v) { if (vocalOn && playing() && vpos) v.play(vNow(), rate); }, function () {});
   }
   function toggle() {
+    if (waiting) { wantPlay = !wantPlay; setBtn(wantPlay); return; }
     if (playing()) {
       var at = vpos ? vNow() : seq.currentTime;
       seq.pause(); setBtn(false); pendingSec = at; vpos = null;
@@ -452,17 +490,19 @@
       return;
     }
     try { if (window.gtag && !toggle.sent) { toggle.sent = 1; window.gtag('event', 'play_score', { page_path: location.pathname }); } } catch (e) {}
-    if (seq) { start(); return; }
-    wantPlay = true;
+    if (synthRef && (voice || !vocalOn)) { start(); return; }
+    wantPlay = waiting = true;
     setBtn(true);
-    ensureSynth().then(function () { if (wantPlay) start(); }, function () {});
+    bar.classList.add('pl-wait');
+    function done() { waiting = false; bar.classList.remove('pl-wait'); }
+    allReady().then(function () { done(); if (wantPlay) start(); }, done);
     if (ctx && ctx.state !== 'running') ctx.resume();   // inside the click: browsers start audio only on a gesture
   }
 
   if (bar && data && data.midi) {
     bar.hidden = false;
     ui(0);
-    btn.addEventListener('click', function () { if (loading && !seq) { wantPlay = !wantPlay; setBtn(wantPlay); return; } toggle(); });
+    btn.addEventListener('click', toggle);
     seek.addEventListener('input', function () { jump(seek.value / 1000 * total); });
     var sp = bar.querySelector('.pl-speed');
     if (sp) sp.addEventListener('change', function () {
@@ -523,7 +563,7 @@
       var n = noteAt(e);
       if (!n) return;
       jump(beatToSec(noteBeat[n.id]) + 0.001);
-      if (!playing()) toggle();
+      if (!playing() && !(waiting && wantPlay)) toggle();
     });
   }
   function noteAt(e) {

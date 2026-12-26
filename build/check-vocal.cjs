@@ -1,7 +1,67 @@
 // Serve docs/ with python3 -m http.server -d docs 8765, then run node build/check-vocal.cjs [base URL].
 // Uses Playwright like render.cjs. Set CHROMIUM_PATH to use a system Chromium.
 const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const { chromium } = require('playwright');
+
+// The audio thread's half of voice-worklet.js on its own, with no WebAssembly: it may only mix finished samples,
+// since the orchestra needs that thread. Blocks meet without a seam, late ones and holes are eased, a stop fades.
+function checkMixer() {
+  const src = fs.readFileSync(path.join(__dirname, '../docs/assets/js/voice-worklet.js'), 'utf8');
+  let Voice;
+  const env = vm.createContext({ sampleRate: 48000, currentFrame: 0, WebAssembly: undefined,
+    AudioWorkletProcessor: class { constructor() { this.port = {}; } }, registerProcessor: (name, c) => { Voice = c; } });
+  vm.runInContext(src, env);
+  const v = new Voice(), send = data => v.port.onmessage({ data });
+  const play = frames => {
+    const out = [];
+    for (let i = 0; i < frames; i += 128, env.currentFrame += 128) { const ch = new Float32Array(128); v.process([], [[ch]]); out.push(...ch); }
+    return out;
+  };
+  const block = (part, frame, n, more, gain = 1) => ({ type: 'pcm', run: 1, part, frame, more, gain, pcm: new Float32Array(n).fill(0.5) });
+  play(256);
+  send({ type: 'anchor', run: 1 });
+  send(block('lead', 100, 300, true)); send(block('lead', 400, 1000, false)); send(block('second', 512, 256, false, 0.5));
+  let o = play(1536);
+  assert.ok(o.slice(0, 100).every(x => x === 0) && o.slice(100, 512).every(x => x === 0.5), 'blocks meet without a seam');
+  assert.ok(o.slice(512, 768).every(x => x === 0.75) && o.slice(1400).every(x => x === 0), 'both singers are mixed');
+  send(block('lead', 1500, 700, true));     // 36 frames late, and nothing follows it
+  o = play(768);
+  const steps = o.slice(1).map((x, i) => Math.abs(x - o[i]));
+  assert.ok(o[0] === 0 && Math.max(...o) === 0.5 && Math.max(...steps) < 0.01, 'ease in a late block and out before a hole');
+  send(block('lead', 2304, 48000, true));
+  play(256);
+  send({ type: 'stop' }); send(block('lead', 2560, 48000, true));
+  o = play(2048);
+  assert.ok(o[0] > 0.45 && o[960] > 0.2 && o[960] < 0.3 && o.slice(1920).every(x => x === 0), 'a stop fades in 40 ms');
+  console.log('mixer ok');
+}
+
+// The player on a real page: with Vocal on, both singers are warm before the first note, and the audio clock keeps
+// its pace from that note on (it raced when the audio thread had been held).
+async function checkPlayer(browser, base) {
+  const page = await (await browser.newContext()).newPage();
+  await page.route(u => u.host !== new URL(base).host, r => r.abort());
+  await page.addInitScript(() => {
+    localStorage.setItem('am-vocal', '1');
+    window.log = [];
+    const Context = window.AudioContext, Hired = window.Worker, post = MessagePort.prototype.postMessage;
+    window.AudioContext = class extends Context { constructor(...a) { super(...a); window.ctx = this; } };
+    window.Worker = class extends Hired { constructor(...a) { super(...a); this.addEventListener('message', e => { if (e.data.type === 'ready') window.log.push('ready'); }); } };
+    MessagePort.prototype.postMessage = function (m, ...a) {
+      const name = m && m.type === 'anchor' ? 'anchor' : m && m.data && m.data.type === 'play' ? 'play' : '';
+      if (name) { window.log.push(name); window.t0 = window.t0 || [performance.now() / 1000, window.ctx.currentTime]; }
+      return post.call(this, m, ...a);
+    };
+  });
+  await page.goto(new URL('/france/', base).href);
+  await page.click('.pl-play');
+  await page.waitForFunction(() => window.t0 && performance.now() / 1000 - window.t0[0] > 2, null, { timeout: 30000 });
+  const r = await page.evaluate(() => ({ log: window.log, pace: (window.ctx.currentTime - window.t0[1]) / (performance.now() / 1000 - window.t0[0]) }));
+  console.log('player', r);
+  assert.deepEqual(r.log, ['ready', 'ready', 'play', 'anchor'], 'load both singers before the first note, and start them once');
+  assert.ok(Math.abs(r.pace - 1) < 0.1, 'the audio clock keeps its pace from the first note');
+}
 
 // Compare the real planner's messages for identical syllables with and without
 // English diction. Keep this independent of audio hardware and worker timing.
@@ -20,18 +80,20 @@ async function checkDiction(page) {
         wasm: '/assets/js/vendor/chimera/chimera.wasm', worklet: '/assets/js/voice-worklet.js' });
       URL.revokeObjectURL(data);
       const plans = [];
-      const post = MessagePort.prototype.postMessage;
+      const post = Worker.prototype.postMessage;
       try {
-        MessagePort.prototype.postMessage = function (m, ...args) {
-          if (m.type === 'phrase') plans.push(m);
+        Worker.prototype.postMessage = function (m, ...args) {
+          if (m.type === 'phrase' && m.part === 'lead') plans.push(m);
           return post.call(this, m, ...args);
         };
         voice.play(0, 1);
+        // the singer gets its next phrase when it has sung the last
+        for (let i = 0; i < 100 && !plans.some(p => p.gestures.some(g => g.label === 'o')); i++) await new Promise(r => setTimeout(r, 50));
       } finally {
-        MessagePort.prototype.postMessage = post;
+        Worker.prototype.postMessage = post;
         voice.close();
       }
-      const gestures = plans.flatMap(p => p.gestures.map(g => ({ ...g, start: p.t + g.t0, end: p.t + g.t1 })));
+      const gestures = plans.flatMap(p => p.gestures.map(g => ({ ...g, start: p.frame / ctx.sampleRate + g.t0, end: p.frame / ctx.sampleRate + g.t1 })));
       const vowel = ipa => gestures.find(g => g.label === ipa);
       results.push({
         jaw: vowel('e').targets.jaw, glide: vowel('i').start,
@@ -44,10 +106,11 @@ async function checkDiction(page) {
   });
   console.log('diction', { plain, english });
   assert.ok(english.jaw > plain.jaw && english.glide === plain.glide, 'open the vowel and preserve its glide');
-  assert.ok(english.gap > plain.gap && english.next === plain.next, 'leave a breath without moving the next vowel');
+  assert.ok(english.gap > plain.gap && Math.abs(english.next - plain.next) < 1e-4, 'leave a breath without moving the next vowel');
 }
 
 async function check() {
+  checkMixer();
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     const page = await browser.newPage();
@@ -58,19 +121,23 @@ async function check() {
     const base = process.argv[2] || 'http://localhost:8765';
     await page.goto(new URL('/assets/js/vocal.js', base).href);
     await checkDiction(page);
+    await checkPlayer(browser, base);
     for (const female of [0, 1]) {
       const result = await page.evaluate(async female => {
         const { createVoice } = await import('/assets/js/vocal.js');
         const hz = female ? 44100 : 48000;
         const ctx = new AudioContext({ sampleRate: hz });
         await ctx.resume();
-        // Track the rendered backing buffers separately from the lead worklet.
-        let blocks = 0;
-        const createSource = ctx.createBufferSource.bind(ctx);
-        ctx.createBufferSource = () => {
-          const source = createSource(), start = source.start.bind(source);
-          source.start = (...args) => { blocks++; start(...args); };
-          return source;
+        // Count the second singer's blocks that go to the audio thread. Once `slow`, its worker gets each phrase late.
+        let blocks = 0, slow = false;
+        const toThread = MessagePort.prototype.postMessage, toWorker = Worker.prototype.postMessage;
+        MessagePort.prototype.postMessage = function (m, ...args) {
+          if (m && m.type === 'pcm' && m.part === 'second') blocks++;
+          return toThread.call(this, m, ...args);
+        };
+        Worker.prototype.postMessage = function (m, ...args) {
+          if (slow && m.type === 'phrase' && m.part === 'second') setTimeout(() => toWorker.call(this, m, ...args), 1500);
+          else toWorker.call(this, m, ...args);
         };
         const left = new Float32Array(7 * hz), right = new Float32Array(7 * hz);
         const capture = ctx.createScriptProcessor(2048, 2, 2);
@@ -88,7 +155,6 @@ async function check() {
         const start = ctx.currentTime;
         voice.play(0, 1);
         let stopped = false, jumped = false, beforeJump;
-        const Worker = window.Worker;
         await new Promise((resolve, reject) => {
           const timer = setTimeout(() => reject(new Error('no complete audio capture')), 20000);
           let offset = 0;
@@ -102,9 +168,9 @@ async function check() {
               stopped = true;
             }
             if (!jumped && ctx.currentTime - start >= 4.8) {
-              // Simulate a blocked worker and seek to the second phrase at half speed.
+              // Seek to the second phrase at half speed, with a second singer that cannot keep up.
               beforeJump = blocks;
-              window.Worker = undefined;
+              slow = true;
               voice.play(2.5, 0.5);
               jumped = true;
             }
@@ -112,7 +178,8 @@ async function check() {
           };
         });
         voice.close();
-        window.Worker = Worker;
+        MessagePort.prototype.postMessage = toThread;
+        Worker.prototype.postMessage = toWorker;
         await ctx.close();
         function rms(start, end) {
           const samples = left.subarray(hz * start, hz * end);
@@ -131,8 +198,8 @@ async function check() {
       assert.ok(result.clean && result.stereo, 'expected unclipped stereo audio');
       assert.ok(result.lead === 0 && result.next > 0.01, 'check phrase timing');
       assert.ok(result.release > 0.01 && result.sustain > 1.1 * result.release, 'expected a tapered held vowel');
-      assert.ok(result.beforeJump > 1 && result.blocks === result.beforeJump, 'expected backing only before seek');
-      assert.ok(result.gap < 0.0001 && result.resumed > 0.01, 'expected lead at the new tempo without worker');
+      assert.ok(result.beforeJump > 1 && result.blocks === result.beforeJump, 'expected the second singer only before the seek');
+      assert.ok(result.gap < 0.0001 && result.resumed > 0.01, 'expected the lead alone at the new tempo');
       assert.ok(result.stopped < 0.00001, 'expected silence after stop and room decay');
     }
   } finally {
