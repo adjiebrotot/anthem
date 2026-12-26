@@ -104,9 +104,9 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
 .score-page.is-scrolled .score-names { box-shadow: 6px 0 10px -6px var(--score-shade); }
 .score-page g.note { cursor: pointer; }
 .score-page g.playing, .score-page g.playing * { fill: var(--score-play); stroke: var(--score-play); color: var(--score-play); }
-.score-cursor { position: absolute; z-index: 0; width: 18px; margin-left: -9px; border-radius: 9px; pointer-events: none;
+.score-cursor { position: absolute; z-index: 0; left: 0; top: 0; width: 18px; border-radius: 9px; pointer-events: none;
                 display: none; background: var(--score-band); box-shadow: inset 0 0 0 1px var(--score-band-line);
-                transition: left 90ms linear; }
+                will-change: transform; transition: transform 90ms linear; }
 .score-status { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 420px; padding: 24px;
                 text-align: center; color: var(--muted); font-weight: 600; background: var(--bg-subtle); border-radius: 6px; }
 .score-cursor.is-measure { border-radius: 6px; background: var(--score-band-measure); }

@@ -170,6 +170,9 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-26: A thin blue line stayed in the score after the playback band had moved on (user's screenshot): it stood exactly where the band's right edge had been, so a
+  paint leftover, not notation. The band was moved by fractions of a pixel (`left`) inside the score's own layer. It now has a layer of its own (`will-change: transform`) and
+  moves by `transform` in whole pixels. Headless Chromium (software drawing) never showed the line, old code or new: judge it on a real screen.
 - 2026-12-26: The guessing game (`/national-anthem-guessing-game/`). The -16 LUFS gain is for a whole piece: where the singing starts, anthems are 35 dB
   apart (Hungary and Japan seem silent on a phone), so game.js puts a compressor before its limiter, which leaves 9 dB. One spessasynth plays all songs:
   pause, `addSoundBank` for the missing presets, `loadNewSongList`, seek, `settled()`, play; `addSoundBank` empties the buffer it is given. Its only ad
