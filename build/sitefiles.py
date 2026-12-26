@@ -1,5 +1,5 @@
 """Site-wide files for anthem.adjiebrotots.com, from build/manifest.json and the pages in docs/:
-home (/), 404.html, privacy/, the page about the two singers (voices.py), the guessing game (game.py), sitemap.xml (with each anthem's share image), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll.
+home (/: the search and three cards), library/ (every song, by region), 404.html, privacy/, the page about the two singers (voices.py), the guessing game (game.py), sitemap.xml (with each anthem's share image), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll.
 
     ~/.anthem-venv/bin/python build/sitefiles.py      (build.py runs it at the end)
 """
@@ -14,101 +14,108 @@ from xml.sax.saxutils import escape as xesc
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from pages import (kind, kind_of, BRAND, DOCS, MANIFEST, PERSON, PUB, REGION_NAMES, SITE, SLOT_BETWEEN, SLOT_MULTI2, SLOT_TOP, TODAY, VOICES_LINK,  # noqa: E402
-                   ad, country_title, e, flag, faq_block, faq_ld, footer, head, header)
+from pages import (kind, kind_of, BRAND, DOCS, MANIFEST, PERSON, PUB, REGION_NAMES, SITE, SLOT_MULTI2, SLOT_TOP, TODAY,  # noqa: E402
+                   LIBRARY_URL, ad, country_title, crumbs_ld, e, flag, faq_ld, footer, head, header, v as asset)
 
 from rights import CR, RIGHTS  # noqa: E402
 from songs import SONGS, TYPES, is_song, song_type  # noqa: E402
 import game  # noqa: E402
 import voices  # noqa: E402
 
-REGION_ORDER = ['asia', 'europe', 'americas', 'middle-east', 'africa', 'oceania', 'songs']   # songs: the non-anthem pieces, last
-
-
-def card(k: str, v: dict) -> str:
-    """One piece on the home page: flag, country, title, native title, size; data-* for the filters (site.js)."""
-    t = song_type(k)
-    nat = v['native'][0] if v.get('native') and v['native'][0] != v['title'] else ''
-    search = ' '.join([v['country'], v['title'], nat, v.get('english') or '', TYPES[t][0]]).lower()
-    tag = '' if t == 'anthem' else f'<span class="an-type">{TYPES[t][0]}</span>'
-    return (f'<a class="an-card" href="/{v["country_slug"]}/" data-search="{e(search)}" data-type="{t}" '
-            f'data-country="{e(country_key(k, v))}">'
-            f'<span class="an-country">{flag(v["country_slug"])}{e(cap(country_title(v["country"])))}</span>'
-            f'<span class="an-title">{e(v["title"])}</span>'
-            + (f'<span class="an-nat" lang="und">{e(nat)}</span>' if nat else '')
-            + tag + f'<span class="an-meta">{len(v["insts"])} instruments · {v["parts"]} parts · {e(v.get("length", ""))}</span></a>')
+REGION_ORDER = ['asia', 'europe', 'americas', 'middle-east', 'africa', 'oceania']   # then OTHER, the pieces that are not national anthems
+OTHER = 'other-songs'
+# other names people type for a country, by page slug: found by the search, not shown
+ALIASES = {'united-states': 'usa us america american', 'united-kingdom': 'uk great britain british england english',
+           'netherlands': 'holland dutch', 'turkiye': 'turkey turkish', 'czech-republic': 'czechia', 'myanmar': 'burma',
+           'uae': 'united arab emirates', 'dr-congo': 'democratic republic of the congo drc', 'ivory-coast': "cote d'ivoire",
+           'south-korea': 'republic of korea', 'north-korea': 'dprk', 'cape-verde': 'cabo verde', 'vatican-city': 'holy see',
+           'european-union': 'eu', 'iran': 'persia', 'saudi-arabia': 'ksa'}
 
 
 def cap(s: str) -> str:
-    """First letter up: "international workers' movement" reads as a name at the start of a card or option."""
+    """First letter up: "international workers' movement" reads as a name at the start of a row."""
     return s[:1].upper() + s[1:]
 
 
-def country_key(k: str, v: dict) -> str:
-    """The Country filter's value: the country's page slug (a song files under its country's anthem's)."""
-    return SONGS[k].get('flag') or v['country_slug'] if is_song(k) else v['country_slug']
+def region_of(k: str, v: dict) -> str:
+    return v['region'] if song_type(k) == 'anthem' else OTHER
 
 
-def filters(items_k: list) -> str:
-    """The filter row (as on tool.adjiebrotots.com): keyword, Type, Country, Reset; site.js does the filtering."""
-    types = [t for t in TYPES if any(song_type(k) == t for k, _v in items_k)]
-    topt = ''.join(f'<option value="{t}">{TYPES[t][1].split(" of ")[0]}</option>' for t in types)
-    nations, bodies = {}, {}
-    for k, v in items_k:
-        name = country_title(v['country'])
-        (nations if song_type(k) == 'anthem' or is_song(k) else bodies)[country_key(k, v)] = cap(name)
-    copt = lambda d: ''.join(f'<option value="{e(s)}">{e(n)}</option>' for s, n in sorted(d.items(), key=lambda kv: kv[1].lower()))
-    return f'''<section class="filter-panel" aria-labelledby="filterHeading">
-  <h2 id="filterHeading" class="visually-hidden">Find a song</h2>
-  <form class="filter-grid" id="anFilters" action="#anList" role="search">
-    <div class="field field-search"><label for="anSearch">Keyword</label>
-      <input id="anSearch" name="q" type="search" placeholder="Country, song or words, e.g. Brazil, Kimigayo" autocomplete="off"/></div>
-    <button type="button" class="filter-fold" id="filterFold" aria-expanded="false" aria-controls="anFilters" hidden>More filters</button>
-    <div class="field"><label for="anType">Type of song</label>
-      <select id="anType" name="type"><option value="all">All types</option>{topt}</select></div>
-    <div class="field"><label for="anCountry">Country</label>
-      <select id="anCountry" name="country"><option value="all">All countries</option>{copt(nations)}<optgroup label="Organisations and movements">{copt(bodies)}</optgroup></select></div>
-    <div class="field field-reset"><button class="filter-reset" id="anReset" type="reset">Reset</button></div>
-  </form>
-  <p class="results-summary" id="anCount" aria-live="polite">Showing {len(items_k)} songs.</p>
-  <p class="results-summary">{VOICES_LINK}</p>
-</section>'''
+def row(k: str, v: dict, hidden: bool = False) -> str:
+    """One piece in a list: flag, country, title (a song that is not a national anthem: title, country).
+    data-search holds what home.js looks in: the name and ALIASES, then after a | the rest, which counts for less
+    (the title in its own script and in English, what kind of song it is)."""
+    nat = v['native'][0] if v.get('native') and v['native'][0] != v['title'] else ''
+    country = cap(country_title(v['country']))
+    a, b = (country, v['title']) if song_type(k) == 'anthem' else (v['title'], country)
+    tidy = lambda *x: ' '.join(' '.join(x).lower().split())
+    tag = '' if song_type(k) == 'anthem' else TYPES[song_type(k)][0]
+    search = f"{tidy(a, ALIASES.get(v['country_slug'], ''))} | {tidy(b, v['country'], nat, v.get('english') or '', tag)}"
+    return (f'<a class="an-row" href="/{v["country_slug"]}/" data-search="{e(search)}"{" hidden" if hidden else ""}>'
+            f'{flag(v["country_slug"])}<span><b>{e(a)}</b><small>{e(b)}</small></span></a>')
+
+
+def search_box(label: str) -> str:
+    """The search field. Without scripts it is a plain form that opens the library."""
+    return (f'<form class="an-search" id="anSearchForm" action="{LIBRARY_URL}" method="get" role="search">'
+            f'<label class="visually-hidden" for="anSearch">{label}</label>'
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>'
+            f'<input id="anSearch" name="q" type="search" placeholder="Country or song, e.g. Brazil" autocomplete="off" enterkeyhint="search"/></form>')
+
+
+def faq_fold(qas: list) -> str:
+    """The questions of the home page, folded: the answers are in the page (and in its JSON-LD), a click opens one."""
+    items = ''.join(f'<details><summary><h3>{e(q)}</h3></summary><p>{a}</p></details>' for q, a in qas)
+    return f'<section class="hm-faq" aria-labelledby="faqTitle"><h2 id="faqTitle">Questions</h2>{items}</section>'
+
+
+def notes_art() -> str:
+    """The first five notes of the Australian anthem with their syllables (pitch and words of its -vocal.json)."""
+    art = ''.join(f'<rect x="{4 + i * 50}" y="{8 + (67 - m) * 4.5}" width="44" height="11" rx="5.5"/>'
+                  f'<text x="{26 + i * 50}" y="70">{t}</text>'
+                  for i, (m, t) in enumerate([(62, 'Aus'), (67, 'tra'), (62, 'lians'), (59, 'all'), (62, 'let')]))
+    return f'<svg class="hm-notes" viewBox="0 0 252 76" width="252" height="76" aria-hidden="true">{art}</svg>'
+
+
+def items_of(man: dict) -> list:
+    return sorted(man.items(), key=lambda kv: country_title(kv[1]['country']).lower())
+
+
+def counts(items_k: list) -> tuple[int, int]:
+    n = sum(song_type(k) == 'anthem' for k, _v in items_k)
+    return n, len(items_k) - n
+
+
+def regions(items_k: list) -> list[tuple[str, str, list]]:
+    """(id, name, rows) of the library's groups, in order."""
+    names = {**REGION_NAMES, OTHER: 'Other songs'}
+    out = [(r, names[r], [(k, v) for k, v in items_k if region_of(k, v) == r]) for r in REGION_ORDER + [OTHER]]
+    lost = len(items_k) - sum(len(x) for _r, _n, x in out)
+    if lost:
+        raise SystemExit(f'{lost} pieces have a region that is not in REGION_ORDER')
+    return [x for x in out if x[2]]
+
+
+def first_image(items_k: list) -> str:
+    return next((v['image'] for _k, v in items_k if v.get('image')), '/assets/img/anthem-madness-square.png')
+
+
+def home_assets() -> str:
+    """home.css and home.js serve the home page and the library only (a byte in site.css changes every page)."""
+    return f'<link rel="stylesheet" href="{asset("/assets/css/home.css")}"/>\n</head>'
+
+
+def home_script(page: str) -> str:
+    return page.replace('</body>', f'<script src="{asset("/assets/js/home.js")}"></script>\n</body>')
 
 
 def home(man: dict) -> str:
-    items_k = sorted(man.items(), key=lambda kv: country_title(kv[1]['country']).lower())
-    items = [v for _k, v in items_k]
-    total_parts = sum(v['parts'] for v in items)
-    anthems = [(k, v) for k, v in items_k if song_type(k) == 'anthem']
-    others = [(k, v) for k, v in items_k if song_type(k) != 'anthem']
-    n_anthems = len(anthems)
-    also = (f' Also here, in a group of their own: {len(others)} songs that are not national anthems.') if others else ''
+    items_k = items_of(man)
+    n_anthems, n_other = counts(items_k)
     title = 'National Anthem Sheet Music & Orchestra MIDI | Anthem Madness'
     desc = (f'Free sheet music and MIDI of {n_anthems} national anthems in full orchestral arrangements: read the full '
             f'score as the orchestra plays, the melody with lyrics and every instrument as a PDF part (violin, flute, trumpet ...).')
-    # national anthems by region, with a banner after each region but the last, inside its grid: site.js spans it
-    # over the empty cells of the last row when there are two or more, else it takes a row of its own under the cards
-    regions = [r for r in REGION_ORDER if any(v['region'] == r for _k, v in anthems)]
-    parts = []
-    for r in regions:
-        cards = [card(k, v) for k, v in anthems if v['region'] == r]
-        if r != regions[-1]:
-            cards.append(ad(SLOT_BETWEEN, fmt='horizontal', cls='ad-cell', extra=' data-full-width-responsive="false"'))
-        parts.append(f'<section class="region" aria-labelledby="r-{r}"><h3 id="r-{r}">{REGION_NAMES[r]}</h3>'
-                     f'<div class="an-grid">{"".join(cards)}</div></section>')
-    groups = [f'<section class="an-group" id="g-anthem" aria-labelledby="h-anthem"><div class="group-head">'
-              f'<h2 id="h-anthem">National anthems</h2><span class="group-count">{n_anthems}</span></div>'
-              f'<p class="group-lead">The anthem of each country or nation, by region.</p>{"".join(parts)}</section>']
-    if others:
-        parts = []
-        for t in [t for t in TYPES if t != 'anthem' and any(song_type(k) == t for k, _v in others)]:
-            cards = [card(k, v) for k, v in others if song_type(k) == t]
-            parts.append(f'<section class="region" aria-labelledby="r-{t}"><h3 id="r-{t}">{TYPES[t][1]}</h3>'
-                         f'<div class="an-grid">{"".join(cards)}</div></section>')
-        groups.append(f'<section class="an-group" id="g-other" aria-labelledby="h-other"><div class="group-head">'
-                      f'<h2 id="h-other">Other songs</h2><span class="group-count">{len(others)}</span></div>'
-                      f'<p class="group-lead">Not national anthems: the songs of organisations and movements, and '
-                      f'other songs from a country.</p>{"".join(parts)}</section>')
+    also = f', and {n_other} other songs,' if n_other else ''
     copyrighted = [country_title(v['country']) for k, v in items_k if RIGHTS.get(k, ('',))[0] == CR and not is_song(k)]
     faq = [('What licence are the arrangements under?',
             'It depends on the melody. Most national anthems are in the public domain: their arrangements here, with '
@@ -127,36 +134,83 @@ def home(man: dict) -> str:
         {'@type': 'WebSite', '@id': SITE + '/#website', 'url': SITE + '/', 'name': BRAND,
          'alternateName': 'Anthem Madness by adjiebrotot', 'inLanguage': 'en', 'publisher': {'@id': PERSON},
          'description': desc},
-        {'@type': 'CollectionPage', '@id': SITE + '/', 'url': SITE + '/', 'name': title, 'description': desc,
+        {'@type': 'WebPage', '@id': SITE + '/', 'url': SITE + '/', 'name': title, 'description': desc,
          'isPartOf': {'@id': SITE + '/#website'}, 'dateModified': TODAY.isoformat(),
-         'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(items), 'itemListElement': [
-             {'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/{v["country_slug"]}/',
-              'name': f'{v["title"]} ({kind_of(k)[0]} {country_title(v["country"])})'} for i, (k, v) in enumerate(items_k)]}},
+         'mainEntity': {'@id': SITE + LIBRARY_URL}, 'significantLink': [SITE + u for u in (LIBRARY_URL, game.URL, voices.URL)]},
+        {'@type': 'CollectionPage', '@id': SITE + LIBRARY_URL, 'url': SITE + LIBRARY_URL, 'name': LIBRARY_NAME,
+         'isPartOf': {'@id': SITE + '/#website'}},
         {'@type': 'Person', '@id': PERSON, 'name': 'Adjie Brotosukmono', 'alternateName': 'adjiebrotot',
          'url': 'https://www.adjiebrotots.com/'},
         faq_ld(faq)]}
+    chips = ''.join(f'<a class="chip" href="{LIBRARY_URL}#{r}">{n}</a>' for r, n, _x in regions(items_k))
+    wall = ''.join(flag(v['country_slug']) for _k, v in [x for x in items_k if song_type(x[0]) == 'anthem'][2:23])
+    four = ''.join(f'<span{" class=is-pick" if s == "japan" else ""}>{flag(s)}</span>' for s in ('brazil', 'japan', 'kenya', 'france'))
+    door = lambda url, art, name, text, go: (f'<a class="hm-door" href="{url}">{art}<span class="hm-door-text"><h2>{name}</h2>'
+                                             f'<span>{text}</span></span><span class="hm-go">{go}</span></a>')
     body = f'''<main class="container">
-<div class="page-title home-title">
+<div class="hm-top">
   <h1>National anthem sheet music &amp; orchestra MIDI</h1>
-  <p class="geo">Sheet music and MIDI of {n_anthems} national anthems arranged for full orchestra: the full score, a part for every instrument and the melody with its words. {total_parts} parts in all.{also}</p>
+  <p>Free sheet music and MIDI of {n_anthems} national anthems{also} arranged for full orchestra: the full score, a part for every instrument and the melody with its words.</p>
+  {search_box('Search by country, song or words')}
+  <p class="visually-hidden" id="anCount" aria-live="polite"></p>
+  <div class="hm-hits" id="anHits" hidden><div class="an-rows">{''.join(row(k, v, True) for k, v in items_k)}</div>
+    <p id="noMatch" hidden>No song matches that yet. <a href="{LIBRARY_URL}">See the full library</a></p>
+    <a class="hm-all" id="anAll" href="{LIBRARY_URL}" hidden></a></div>
+  <nav class="chips" id="hmRegions" aria-label="Browse by region">{chips}</nav>
 </div>
-{ad(SLOT_TOP, fmt='horizontal', cls='ad-top')}
-{filters(items_k)}
-<div id="anList">{''.join(groups)}</div>
-<p class="no-match" id="noMatch" hidden>No song matches these filters yet. <button type="button" class="link-btn" id="anClear">Show all songs</button></p>
-{faq_block(faq)}
+<div class="hm-doors">{door(LIBRARY_URL, f'<span class="hm-wall" aria-hidden="true">{wall}</span>', 'Full library', f'All {len(items_k)} songs on one page, by region.', f'Browse all {len(items_k)}')}{door(game.URL, f'<span class="hm-four" aria-hidden="true">{four}</span>', 'Guess the anthem', 'An anthem plays. Pick its country from four flags, ten a game.', 'Play the game')}{door(voices.URL, notes_art(), 'Vocal synthesiser', 'Meet CHIMERA and CHiAKi, the two voices that sing the words.', 'Hear them sing')}</div>
+{ad(SLOT_TOP, fmt='horizontal')}
+{faq_fold(faq)}
+</main>
+'''
+    h = head(title=title, desc=desc, url='/', image=first_image(items_k), jsonld=ld,
+             keywords='national anthem sheet music, national anthem midi, national anthem orchestra, '
+                      'anthem violin sheet music, anthem pdf').replace('</head>', home_assets())
+    return home_script(h + header() + body + footer())
+
+
+LIBRARY_NAME = 'Library of anthems and songs'
+
+
+def library(man: dict) -> str:
+    """Every piece on one page, by region: the page a reader browses, and the list search engines follow."""
+    items_k = items_of(man)
+    n_anthems, n_other = counts(items_k)
+    groups = regions(items_k)
+    title = f'All {n_anthems} National Anthems by Region: Sheet Music & MIDI | Anthem Madness'
+    desc = (f'The full library: {n_anthems} national anthems' + (f' and {n_other} other songs' if n_other else '')
+            + ' by region, from Asia to Oceania, each with a free orchestra score, a part for every instrument and MIDI.')
+    ld = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'CollectionPage', '@id': SITE + LIBRARY_URL, 'url': SITE + LIBRARY_URL, 'name': title, 'description': desc,
+         'inLanguage': 'en', 'isPartOf': {'@id': SITE + '/#website'}, 'dateModified': TODAY.isoformat(),
+         'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(items_k), 'itemListElement': [
+             {'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/{v["country_slug"]}/',
+              'name': f'{v["title"]} ({kind_of(k)[0]} {country_title(v["country"])})'} for i, (k, v) in enumerate(items_k)]}},
+        crumbs_ld([('Home', '/'), ('Library', LIBRARY_URL)])]}
+    chips = f'<a class="chip" href="#all" aria-current="true">All songs <span>{len(items_k)}</span></a>' + ''.join(
+        f'<a class="chip" href="#{r}">{n} <span>{len(x)}</span></a>' for r, n, x in groups)
+    lists = ''.join(f'<section class="lib-region" id="{r}" aria-labelledby="h-{r}"><h2 id="h-{r}">{n} <span>{len(x)}</span></h2>'
+                    f'<div class="an-rows">{"".join(row(k, v) for k, v in x)}</div></section>' for r, n, x in groups)
+    body = f'''<main class="container">
+<div class="page-title"><h1>{LIBRARY_NAME}</h1>
+  <p class="geo">{n_anthems} national anthems{f' and {n_other} other songs' if n_other else ''}, arranged for full orchestra. Pick one to read the score, play it and download the parts.</p></div>
+<div class="lib-find">{search_box('Search the library by country, song or words')}
+  <nav class="chips" id="libRegions" aria-label="Region">{chips}</nav>
+  <p class="visually-hidden" id="anCount" aria-live="polite"></p></div>
+<div id="anList">{lists}</div>
+<p class="no-match" id="noMatch" hidden>No song matches that yet. <button type="button" class="link-btn" id="anClear">Show all songs</button></p>
 {ad(SLOT_MULTI2, fmt='autorelaxed', cls='ad-multi')}
 </main>
 '''
-    first = next((v['image'] for v in items if v.get('image')), '/assets/img/anthem-madness-square.png')
-    return head(title=title, desc=desc, url='/', image=first, jsonld=ld,
-                keywords='national anthem sheet music, national anthem midi, national anthem orchestra, '
-                         'anthem violin sheet music, anthem pdf') + header() + body + footer()
+    h = head(title=title, desc=desc, url=LIBRARY_URL, image=first_image(items_k), jsonld=ld,
+             keywords='national anthems list, national anthems by country, national anthem sheet music, '
+                      'national anthem midi').replace('</head>', home_assets())
+    return home_script(h + header() + body + footer())
 
 
 def not_found() -> str:
     body = '''<main class="container"><div class="page-title"><h1>Page not found</h1>
-<p class="geo">That page is not here. Every anthem is listed on the <a href="/">home page</a>; each has a page per instrument at anthem.adjiebrotots.com/&lt;country&gt;/&lt;instrument&gt;/.</p></div></main>
+<p class="geo">That page is not here. Every anthem is listed in the <a href="/library/">library</a>; each has a page per instrument at anthem.adjiebrotots.com/&lt;country&gt;/&lt;instrument&gt;/.</p></div></main>
 '''
     h = head(title='Page not found | Anthem Madness', desc='Page not found.', url='/404.html',
              image='/assets/img/anthem-madness-square.png', jsonld={'@context': 'https://schema.org', '@type': 'WebPage'})
@@ -271,6 +325,7 @@ def llms(man: dict) -> str:
              'in copyright the melody belongs to its owner and the arrangement is CC BY 4.0. Credit: arranged for '
              'orchestra by adjiebrotot (anthem.adjiebrotots.com).', '',
              '## How the site is laid out', '',
+             f'- {SITE}{LIBRARY_URL} : every anthem and song on one page, by region.',
              f'- {SITE}/<country>/ : the anthem: the full orchestra score in concert pitch, drawn in the browser and played '
              'along with the orchestra MIDI in a SoundFont synth (the notes light up as they sound); full orchestra MIDI, chorus MIDI, '
              'melody MIDI, full-score PDF, facts (composer, lyricist, adoption, key, tempo, length).',
@@ -297,6 +352,8 @@ def llms(man: dict) -> str:
 def main():
     man = json.loads(MANIFEST.read_text())
     (DOCS / 'index.html').write_text(home(man))
+    (DOCS / LIBRARY_URL.strip('/')).mkdir(exist_ok=True)
+    (DOCS / LIBRARY_URL.strip('/') / 'index.html').write_text(library(man))
     (DOCS / '404.html').write_text(not_found())
     (DOCS / 'privacy').mkdir(exist_ok=True)
     (DOCS / 'privacy' / 'index.html').write_text(privacy())

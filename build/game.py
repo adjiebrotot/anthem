@@ -18,11 +18,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from pages import (DOCS, FLAGS, ICO_PAUSE, ICO_PLAY, MANIFEST, PERSON, SITE, SLOT_MULTI2, TODAY, ad, country_title, crumbs, crumbs_ld,  # noqa: E402
+from pages import (DOCS, FLAGS, GAME_URL as URL, ICO_PAUSE, ICO_PLAY, LIBRARY_URL, MANIFEST, PERSON, SITE, SLOT_MULTI2, TODAY, ad, country_title, crumbs, crumbs_ld,  # noqa: E402
                    footer, head, header, kind, v)
 from voices import seconds  # noqa: E402
 
-URL = '/national-anthem-guessing-game/'
 SLUG = URL.strip('/')
 IMAGE = f'{URL}img/{SLUG}.png'
 TITLE = 'National Anthem Guessing Game: Name the Country by Ear'
@@ -90,7 +89,7 @@ def setup(songs: list[dict]) -> str:
 
 def page() -> str:
     songs = anthems()
-    items = [('Anthems', '/'), ('Guessing game', URL)]
+    items = [('Anthems', LIBRARY_URL), ('Guessing game', URL)]
     desc = (f'Listen to a national anthem played by an orchestra and pick its country from four flags. Easy, medium or hard, {ROUNDS} anthems a game, '
             f'out of {len(songs)}, free in your browser.')
     ld = {'@context': 'https://schema.org', '@graph': [

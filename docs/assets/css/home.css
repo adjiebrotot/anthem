@@ -1,0 +1,73 @@
+/* The home page (hm-) and the library (lib-): the search field, the region chips, the compact list of songs and the
+   three cards. Pages: build/sitefiles.py; search: home.js. */
+[hidden] { display: none !important; }
+
+.an-search { position: relative; }
+.an-search svg { position: absolute; left: 18px; top: 50%; width: 22px; height: 22px; margin-top: -11px; fill: none; stroke: var(--muted);
+  stroke-width: 2.2; stroke-linecap: round; pointer-events: none; }
+.an-search input { width: 100%; height: 54px; padding: 0 16px 0 52px; font: inherit; font-size: 1.08rem; font-weight: 500; color: var(--text);
+  background: var(--panel); border: 1.5px solid var(--ink-line); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink-line); -webkit-appearance: none; appearance: none; }
+.an-search input::placeholder { color: var(--muted); opacity: 1; }
+.an-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: .88rem; font-weight: 600;
+  color: var(--text); background: var(--panel); border: 1.5px solid var(--border); }
+.chip span { color: var(--muted); }
+.chip:hover { border-color: var(--ink-line); text-decoration: none; }
+.chip[aria-current] { color: var(--text-inv); background: var(--brand); border-color: var(--ink-line); }
+.chip[aria-current] span { color: inherit; }
+
+/* a song: flag, country, title */
+.an-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(160px, 22%), 1fr)); gap: 2px 8px; }
+.an-row { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 3px 8px; border-radius: 8px; color: var(--text); line-height: 1.25; }
+.an-row .flag { flex: none; width: 24px; height: 18px; margin: 0; }
+.an-row > span { display: flex; flex-direction: column; }
+.an-row b { font-size: .94rem; font-weight: 700; }
+.an-row small { font-size: .82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-row:hover { background: var(--input-bg); text-decoration: none; }
+.an-row:hover b { color: var(--brand); }
+
+/* home */
+.hm-top { display: flex; flex-direction: column; gap: 20px; max-width: 760px; margin: 0 auto; padding: clamp(24px, 5vw, 60px) 0 40px; text-align: center; }
+.hm-top h1 { margin: 0; font-size: clamp(1.75rem, 4.2vw, 2.9rem); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+.hm-top p { margin: 0; text-wrap: pretty; }
+.hm-top .chips { justify-content: center; }
+.hm-top .an-search input { height: 64px; font-size: 1.18rem; }
+.hm-hits { padding: 8px; text-align: left; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+.hm-hits .an-rows { grid-template-columns: repeat(auto-fill, minmax(max(150px, 31%), 1fr)); }
+.hm-hits p { padding: 10px 8px; color: var(--muted); }
+.hm-all { display: flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0 8px; font-weight: 700; font-size: .94rem; border-top: 1px solid var(--border); }
+.hm-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 36px; }
+.hm-door { display: flex; flex-direction: column; gap: 14px; padding: 20px; color: var(--text); background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px; }
+.hm-door:hover { border-color: var(--ink-line); box-shadow: var(--sticker); text-decoration: none; transform: translate(-1px, -1px); }
+.hm-door h2 { margin: 0 0 4px; font-size: 1.18rem; }
+.hm-door-text > span { font-size: .94rem; color: var(--muted); }
+.hm-go { margin-top: auto; font-size: .94rem; font-weight: 700; color: var(--brand); }
+.hm-wall, .hm-four { display: grid; gap: 8px; height: 76px; align-content: center; }
+.hm-wall { grid-template-columns: repeat(7, 24px); }
+.hm-four { grid-template-columns: repeat(2, 78px); }
+.hm-door .flag { width: 24px; height: 18px; margin: 0; }
+.hm-four > span { display: flex; align-items: center; justify-content: center; height: 34px; border: 1.5px solid var(--border); border-radius: 8px; }
+.hm-four > .is-pick { border-color: var(--brand); background: var(--input-bg); }
+.hm-notes { display: block; max-width: 100%; height: 76px; margin-left: -4px; }
+.hm-notes rect { fill: var(--accent); }
+.hm-notes text { fill: var(--text); font: 600 13px 'DM Sans', sans-serif; text-anchor: middle; }
+.hm-faq { margin-top: 36px; }
+.hm-faq h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.hm-faq details { border-top: 1px solid var(--border); }
+.hm-faq summary { padding: 12px 0; cursor: pointer; }
+.hm-faq summary h3 { display: inline; font-size: 1rem; font-weight: 600; }
+.hm-faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hm-faq details p { margin: 0; padding: 0 0 16px; font-size: .94rem; color: var(--muted); }
+
+/* library */
+.page-title { margin-top: 18px; }
+.lib-find { display: grid; gap: 16px; margin: 20px 0 28px; }
+.lib-region { margin-top: 28px; }
+.lib-region h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; padding: 0 8px 8px; font-size: 1.25rem; border-bottom: 1px solid var(--border); }
+.lib-region h2 span { font-size: .88rem; font-weight: 600; color: var(--muted); }
+/* home.js shows one region alone, so an address with #asia opens at the top of the page, with the chips in view */
+.lib-js .lib-region { scroll-margin-top: 100vh; }
+.no-match { color: var(--muted); }
+.link-btn { min-height: 44px; }
