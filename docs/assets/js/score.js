@@ -265,11 +265,11 @@
     var hr = head.getBoundingClientRect(), pr = page.getBoundingClientRect();
     if (cursor.parentNode !== page) page.appendChild(cursor);
     cursor.style.display = 'block';
-    cursor.style.left = (hr.left - pr.left + hr.width / 2) + 'px';
-    cursor.style.width = resting ? Math.max(18, hr.width - 6) + 'px' : '';
-    cursor.style.marginLeft = resting ? (-Math.max(18, hr.width - 6) / 2) + 'px' : '';
-    cursor.style.top = (top - pr.top - 4) + 'px';
-    cursor.style.height = (bottom - top + 8) + 'px';
+    // on a layer of its own (site.css), moved by whole pixels: drawn into the score's layer, the band left a line behind
+    var w = resting ? Math.max(18, Math.round(hr.width - 6)) : 18, y = Math.round(top - pr.top - 4);
+    cursor.style.width = w + 'px';
+    cursor.style.height = Math.round(bottom - top + 8) + 'px';
+    cursor.style.transform = 'translate(' + Math.round(hr.left - pr.left + (hr.width - w) / 2) + 'px,' + y + 'px)';
     if (follow && (playing() || showCursor)) keepInLine(page.parentNode, hr.left + hr.width / 2);
     showCursor = false;
     // Follow scrolls the score's own line sideways only: the page's vertical scroll stays with the reader
