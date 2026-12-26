@@ -13,11 +13,59 @@
 var PRE = 0.4;          // a phrase's plan starts this long (s) before its first beat: room for its first consonants
 var AHEAD = 8;          // phrases are sent this far (s) ahead of the music
 var VOICE_DB = -10;     // CHIMERA sings at about -12 LUFS: this puts it at about -22, under the orchestra's -16
-var VIBRATO = 30;       // cents on held vowels
+var VIBRATO = 21;       // cents on held vowels
 
 /* ------------------------------------------------------------------ the singer */
 
 var engines = new Map();
+var STEADY = 1.05;    // compensate gently for the cut in the vowel band
+
+function connectSinger(ctx, node, gain) {
+  // Ease the strong vowel resonance without dulling consonants. Keep the direct path
+  // delay-free so the singer still follows the orchestra on jumps and tempo changes.
+  var tone = ctx.createBiquadFilter(), expression = ctx.createGain();
+  tone.type = 'peaking';
+  tone.frequency.value = 950;
+  tone.Q.value = 0.85;
+  tone.gain.value = -3;
+  node.connect(tone).connect(expression).connect(gain);
+
+  // Quiet stereo reflections, with a short pre-delay to leave the diction clear.
+  var room = ctx.createConvolver(), wet = ctx.createGain();
+  var ir = ctx.createBuffer(2, Math.ceil(ctx.sampleRate * 0.64), ctx.sampleRate);
+  var seed = 37;
+  for (var channel = 0; channel < 2; channel++) {
+    var samples = ir.getChannelData(channel);
+    for (var j = Math.ceil(ctx.sampleRate * 0.022); j < samples.length; j++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      samples[j] = (seed / 2147483648 - 1) * Math.exp(-11 * j / ctx.sampleRate);
+    }
+  }
+  room.buffer = ir;
+  wet.gain.value = 0.16;
+  expression.connect(room).connect(wet).connect(gain);
+  return expression.gain;
+}
+
+// The planner runs at 60 bpm, so a beat here is one second at the chosen playback
+// speed. Give a held vowel one swell even when it spans several notes (a melisma).
+function shapeVowels(envelope, notes, start) {
+  for (var i = 0; i < notes.length; i++) {
+    var duration = notes[i].beats;
+    while (i + 1 < notes.length && notes[i + 1].syl.melisma) duration += notes[++i].beats;
+    if (duration >= 0.45) {
+      envelope.setValueAtTime(STEADY, start);
+      envelope.linearRampToValueAtTime(1.26, start + duration * 0.42);
+      envelope.linearRampToValueAtTime(STEADY, start + duration * 0.86);
+      if (i === notes.length - 1) {
+        // Taper into the breath, then recover in time for the next onset.
+        envelope.linearRampToValueAtTime(0.72, start + duration);
+        envelope.setTargetAtTime(STEADY, start + duration, 0.045);
+      }
+    }
+    start += duration;
+  }
+}
 
 export async function createVoice(o) {
   // o: { ctx, out (AudioNode), wasm, worklet, data (URL of the -vocal.json), secToBeat, beatToSec }
@@ -59,7 +107,7 @@ export async function createVoice(o) {
   // the reader's voice volume v (0 to 1, the slider; 0.5 is VOICE_DB): (2v)^2 times, so +12 dB at the top, silent at 0
   function level(v) { return Math.pow(10, VOICE_DB / 20) * Math.pow(2 * Math.max(0, Math.min(1, v)), 2); }
   gain.gain.value = level(o.volume === undefined ? 0.5 : o.volume);
-  node.connect(gain);
+  var expression = connectSinger(ctx, node, gain);
   gain.connect(o.out);
   var notes = data.notes || [];
   node.port.postMessage({ type: 'body', female: data.body.female, child: data.body.child });
@@ -95,6 +143,12 @@ export async function createVoice(o) {
 
   var run = null;     // {a0, t0, rate, p: phrase index, k: note index, sent}
   var timer = 0;      // sends ahead once a second too: a background tab runs no animation frames
+  function resetVoice() {
+    if (expression.cancelAndHoldAtTime) expression.cancelAndHoldAtTime(ctx.currentTime);
+    else expression.cancelScheduledValues(ctx.currentTime);
+    expression.setTargetAtTime(STEADY, ctx.currentTime, 0.015);
+    node.port.postMessage({ type: 'stop' });
+  }
   function audioAt(sec) { return run.a0 + (sec - run.t0) / run.rate; }
   function sendUntil(limit) {
     var first = run.sent === 0;
@@ -115,6 +169,7 @@ export async function createVoice(o) {
         var plan = call('planSong', { notes: notesIn, options: { body: data.body, bpm: 60, t0: PRE, vibrato: VIBRATO } });
         node.port.postMessage({ type: 'phrase', t: o.beatToSec(ph[k][0]) - PRE * run.rate, gestures: plan.gestures,
           end: plan.end, replace: first });
+        shapeVowels(expression, notesIn, at);
         first = false;
         run.sent++;
       } catch (e) { if (window.console) console.warn(e); }
@@ -125,7 +180,7 @@ export async function createVoice(o) {
     data: data,
     /** sing from the music's time `sec` (MIDI seconds) at speed `rate`: the music is at `sec` now */
     play: function (sec, rate) {
-      node.port.postMessage({ type: 'stop' });
+      resetVoice();
       node.port.postMessage({ type: 'anchor', sec: sec, rate: rate || 1 });
       if (!notes.length) return;
       if (ctx.state !== 'running') ctx.resume();
@@ -148,13 +203,13 @@ export async function createVoice(o) {
     stop: function () {
       run = null;
       clearInterval(timer); timer = 0;
-      node.port.postMessage({ type: 'stop' });
+      resetVoice();
     },
     /** done with this voice (the words in another language were picked): silent and unplugged */
     close: function () {
       run = null;
       clearInterval(timer); timer = 0;
-      node.port.postMessage({ type: 'stop' });
+      resetVoice();
       node.disconnect(); gain.disconnect();
     },
     /** the voice volume, 0 to 1 (0.5: the default level) */
