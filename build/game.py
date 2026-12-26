@@ -1,5 +1,5 @@
-"""/national-anthem-guessing-game/: hear a national anthem, pick its country from four flags, ten anthems a game
-(docs/assets/js/game.js, docs/assets/css/game.css).
+"""/national-anthem-guessing-game/: hear a national anthem, pick its country from four flags, ten anthems a game, at three
+levels (EASY, BIG) and with three options (docs/assets/js/game.js, docs/assets/css/game.css).
 
     $PY build/game.py                  # the page and its share image, from docs/ and the manifest (no anthem-orchestra)
     $PY build/game.py --no-render      # keep the share image
@@ -27,12 +27,22 @@ SLUG = URL.strip('/')
 IMAGE = f'{URL}img/{SLUG}.png'
 TITLE = 'National Anthem Guessing Game: Name the Country by Ear'
 ROUNDS = 10
+# The levels, by country page. Easy: the countries most people know. Medium: also the big ones people hear about less (25
+# million people or a million km2, and up). Hard: all, so an anthem named in neither list is in Hard alone.
+EASY = set('''argentina australia austria belgium brazil canada chile china cuba denmark egypt finland france germany greece india
+indonesia iran ireland israel italy japan malaysia mexico netherlands new-zealand north-korea norway pakistan philippines poland
+portugal russia saudi-arabia scotland singapore south-africa south-korea spain sweden switzerland taiwan thailand turkiye uae
+ukraine united-kingdom united-states vietnam wales'''.split())
+BIG = set('''afghanistan algeria angola bangladesh bolivia cameroon colombia dr-congo ethiopia ghana iraq ivory-coast kazakhstan
+kenya madagascar mali mongolia morocco mozambique myanmar nepal niger nigeria peru sudan tanzania uganda uzbekistan venezuela
+yemen'''.split())
 SAME = 0.7     # tunes this alike are one tune: South Africa, Tanzania and Zambia are 0.78 and up, the next pair 0.65
 
 
 def anthems() -> list[dict]:
     """What the game plays, by country: c country, s its page, f flag, t title, m MIDI, sf the MIDI's SoundFont files,
-    g gain (dB), at the second the singing starts, len the length, same a number shared by countries with one tune."""
+    ch the MIDI of its chorus, g gain (dB), at the second the singing starts, lv its level (1 easy, 2 medium, 3 hard),
+    same a number shared by countries with one tune."""
     out, tunes = [], []
     for k, m in sorted(json.loads(MANIFEST.read_text()).items(), key=lambda kv: country_title(kv[1]['country']).lower()):
         if kind(k) != 'National Anthem':
@@ -43,19 +53,45 @@ def anthems() -> list[dict]:
         notes = json.loads((DOCS / d['vocal'].lstrip('/')).read_text())['notes'] if d.get('vocal') else []
         steps = [b[2] - a[2] for a, b in zip(notes, notes[1:])][:40]
         out.append(dict(c=m['country'], s=slug, f=FLAGS[slug], t=m['title'], m=d['midi'], sf=d['sf'], g=d['gain'],
-                        at=round(seconds(d['tempo'], notes[0][0]), 2) if notes else 0, len=d['length']))
+                        at=round(seconds(d['tempo'], notes[0][0]), 2) if notes else 0, lv=1 if slug in EASY else 2 if slug in BIG else 3))
+        chorus = d['midi'].replace('-orchestra.mid', '-orchestra-chorus.mid')
+        if chorus != d['midi'] and (DOCS / chorus.lstrip('/')).exists():
+            out[-1]['ch'] = chorus
         for i, other in enumerate(tunes):     # never both in one question: the sound fits both
             if steps and other and SequenceMatcher(None, steps, other, autojunk=False).ratio() > SAME:
                 out[-1]['same'] = out[i].setdefault('same', i + 1)
                 break
         tunes.append(steps)
+    lost = (EASY | BIG) - {x['s'] for x in out}
+    assert not lost and not EASY & BIG, f'EASY and BIG in game.py: {lost or EASY & BIG}'
     return out
+
+
+def setup(songs: list[dict]) -> str:
+    """The form a game starts from: the level and the options, each with what it does."""
+    levels = ''.join(
+        f'<label class="ag-level"><input type="radio" name="level" value="{n}"{" checked" if n == 1 else ""}/>'
+        f'<span><b>{name}</b><small>{what}</small><small>{sum(x["lv"] <= n for x in songs)} anthems</small></span></label>'
+        for n, name, what in ((1, 'Easy', 'Well-known countries only'), (2, 'Medium', 'Adds big countries that are less known'),
+                              (3, 'Hard', 'Every country here, small ones too')))
+    options = ''.join(
+        f'<label class="ag-check"><input type="checkbox" name="{key}"{" checked" if on else ""}/><span><b>{name}</b><small>{what}</small></span></label>'
+        for key, on, name, what in (
+            ('chorus', False, 'Chorus only', 'Hear just the chorus, on repeat.'),
+            ('pause', False, 'Allow pause and rewind', 'Stop the music and go back as you like. Turns off Score by speed.'),
+            ('speed', True, 'Score by speed', 'A right answer is worth 100 points in the first 3 seconds and falls to 20 at 30 seconds. '
+                                              'The length of the anthem makes no difference.')))
+    return f'''<form class="ag-setup" autocomplete="off" hidden>
+    <fieldset><legend>Difficulty</legend><div class="ag-levels">{levels}</div></fieldset>
+    <fieldset><legend>Options</legend>{options}</fieldset>
+    <button type="submit" class="btn btn-primary">Start game</button>
+  </form>'''
 
 
 def page() -> str:
     songs = anthems()
     items = [('Anthems', '/'), ('Guessing game', URL)]
-    desc = (f'Listen to a national anthem played by an orchestra and pick its country from four flags. {ROUNDS} anthems a game, '
+    desc = (f'Listen to a national anthem played by an orchestra and pick its country from four flags. Easy, medium or hard, {ROUNDS} anthems a game, '
             f'out of {len(songs)}, free in your browser.')
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebPage', '@id': SITE + URL, 'url': SITE + URL, 'name': TITLE, 'description': desc, 'inLanguage': 'en',
@@ -71,12 +107,14 @@ def page() -> str:
   <h1>National anthem guessing game</h1>
   <p class="geo">Listen to the orchestra and pick the country whose national anthem it is playing. {ROUNDS} anthems a game, drawn from the {len(songs)} on this site.</p>
 </div>
-<section class="card ag-card" id="agGame" aria-labelledby="agTitle">
+<section class="card ag-card" id="agGame" aria-label="The game">
   <noscript><p>The game plays its music in your browser and needs JavaScript.</p></noscript>
+  {setup(songs)}
   <div class="ag-play" hidden>
-    <div class="ag-top"><span class="ag-count"></span><span class="ag-score"></span></div>
+    <div class="ag-top"><span class="ag-count"></span><button type="button" class="link-btn ag-quit">Quit</button><span class="ag-score"></span></div>
     <div class="ag-steps" aria-hidden="true">{'<i></i>' * ROUNDS}</div>
     <h2 id="agTitle" tabindex="-1">Which country’s national anthem is this?</h2>
+    <div class="ag-clock" aria-hidden="true"><span class="ag-left"><i></i></span><b></b></div>
     <div class="ag-player">
       <button type="button" class="pl-play" aria-label="Play">{ICO_PLAY}{ICO_PAUSE}</button>
       <input type="range" class="pl-seek" min="0" max="1000" value="0" step="1" aria-label="Position in the music"/>
@@ -87,8 +125,10 @@ def page() -> str:
   </div>
   <div class="ag-end" hidden>
     <h2 tabindex="-1"></h2>
+    <p class="ag-sum"></p>
     <ol class="ag-list"></ol>
     <button type="button" class="btn btn-primary ag-again">Play again</button>
+    <button type="button" class="btn btn-ghost ag-change">Change options</button>
   </div>
 </section>
 {ad(SLOT_MULTI2, fmt='autorelaxed', cls='ad-multi ag-ad')}
