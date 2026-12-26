@@ -1,4 +1,4 @@
-// Serve docs/ with python3 -m http.server -d docs 8765, then run node build/check-vocal.cjs [base URL].
+// Serve docs/ with python3 -m http.server -d docs 8765, then run node build/check-vocal.cjs [base URL [chiaki: the second singer alone]].
 // Uses Playwright like render.cjs. Set CHROMIUM_PATH to use a system Chromium.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
@@ -63,6 +63,79 @@ async function checkPlayer(browser, base) {
   assert.ok(Math.abs(r.pace - 1) < 0.1, 'the audio clock keeps its pace from the first note');
 }
 
+// CHiAKi, the second singer, with a Worker that sings nothing real (no download, no graphics card): the default voice stands
+// in while the models load, CHiAKi takes over between two lines and keeps the song, its sound starts where the line does, a line
+// sung once is there on the next visit with no Worker at all, a graphics card that fails is
+// followed by the processor, and when the Worker fails the default voice goes on.
+async function checkChiaki(page) {
+  const r = await page.evaluate(async () => {
+    const { createVoice, retire } = await import('/assets/js/chiaki.js'), { phrasesOf } = await import('/assets/js/vocal.js');
+    const ctx = new AudioContext(), wait = ms => new Promise(done => setTimeout(done, ms));
+    const src = `let slow = 0, bad; onmessage = async e => { const m = e.data, wait = ms => new Promise(done => setTimeout(done, ms));
+      if (m.type === 'load') { const part = new URLSearchParams(location.hash.slice(1)); slow = +part.get('slow'); bad = part.get('card') && m.gpu !== false;
+        postMessage({ type: 'load', done: 50e6, total: 112e6 }); await wait(+part.get('load'));
+        if (part.get('fail')) { postMessage({ type: 'error', message: 'a test' }); return; }
+        postMessage({ type: 'load', done: 112e6, total: 112e6 }); await wait(100); postMessage({ type: 'ready', gpu: !!bad }); }
+      else if (bad) postMessage({ type: 'failed', id: m.id, message: 'no sound came out' });
+      else { let s = 0; m.notes.forEach(n => { s += n[0]; }); await wait(slow * s * 1000);
+        const pcm = new Int16Array(Math.round((s + 0.7) * m.rate)).fill(8000);
+        postMessage({ type: 'sung', id: m.id, pcm, lead: 0.2, took: slow * s, seconds: s }, [pcm.buffer]); } };`;
+    const file = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    const la = { text: 'la', onset: [{ ipa: 'l' }], nucleus: { ipa: 'a' }, coda: [], wordEnd: true };
+    // six lines of 1.5 s, one every 2 s
+    const notes = [0, 1, 2, 3, 4, 5].flatMap(i => [[1 + 2 * i, 0.7, 60 + i, la], [1.7 + 2 * i, 0.8, 62, { ...la, phraseEnd: true }]]);
+    const data = URL.createObjectURL(new Blob([JSON.stringify({ body: { female: 1, child: 0 }, lang: 'es', notes })]));
+    let hired = 0;
+    const Hired = window.Worker, post = MessagePort.prototype.postMessage;
+    window.Worker = class extends Hired { constructor(...a) { super(...a); hired++; } };
+    let blocks = [], anchor = 0;
+    MessagePort.prototype.postMessage = function (m, ...a) {
+      if (m && m.type === 'anchor') anchor = ctx.currentTime;
+      if (m && m.type === 'pcm') blocks.push([m.part, m.frame / ctx.sampleRate]);
+      return post.call(this, m, ...a);
+    };
+    async function visit(how, seconds, rate = 1) {
+      blocks = []; hired = 0;
+      const told = [], stand = [], who = [];
+      const voice = await createVoice({ ctx, out: ctx.destination, volume: 0.5, worklet: '/assets/js/voice-worklet.js', worker: file + how,
+        words: '/assets/js/chiaki-words.js', manifest: '/assets/chiaki/manifest.json', data, beatToSec: b => b, phrasesOf,
+        standIn: async () => ({ play: () => stand.push('play'), stop: () => stand.push('stop'), close: () => stand.push('close'), tick() {}, setVolume() {} }),
+        at: () => 0, rate: () => rate, tell: t => t && told.push(t) });
+      const t0 = ctx.currentTime;
+      voice.play(0, rate);
+      while (ctx.currentTime - t0 < seconds) { voice.tick(); who.push(voice.who); await wait(20); }
+      const end = { told, stand: [...stand], who: who.filter((x, i) => x !== who[i - 1]), hired, blocks: blocks.map(b => b[1]) };
+      voice.close(); retire();
+      return end;
+    }
+    await caches.delete('chiaki-sung');
+    localStorage.removeItem('am-chiaki-pace');
+    const out = { first: await visit('#load=1500&slow=0.3', 13) };
+    await wait(300);
+    out.again = await visit('#load=1500&slow=0.3', 3);
+    out.faster = await visit('#load=300&slow=0.1', 4, 1.25);
+    await caches.delete('chiaki-sung');
+    out.failed = await visit('#load=1200&fail=1', 4);
+    out.card = await visit('#load=100&slow=0.1&card=1', 6);
+    out.card.kept = localStorage.getItem('am-chiaki-nogpu');
+    await caches.delete('chiaki-sung');
+    ['am-chiaki', 'am-chiaki-nogpu', 'am-chiaki-pace', 'am-chiaki-try'].forEach(k => localStorage.removeItem(k));
+    window.Worker = Hired; MessagePort.prototype.postMessage = post;
+    await ctx.close();
+    return out;
+  });
+  console.log('CHiAKi', JSON.stringify(r));
+  const { first, again, faster, failed, card } = r, near = (x, y) => Math.abs(x - y) < 0.02;
+  assert.deepEqual(first.who, ['CHIMERA', 'CHiAKi'], 'the default voice stands in, and CHiAKi takes over once');
+  assert.deepEqual(first.stand.slice(0, 2), ['play', 'stop'], 'the default voice rests once CHiAKi has the song');
+  assert.ok(first.told[0].includes('on the way') && first.hired === 1, 'say that it is downloading');
+  assert.ok(first.blocks.length >= 3 && first.blocks.every((b, i) => near(b, 0.8 + 2 * (i + 6 - first.blocks.length))), 'each line starts on its beat, less its lead');
+  assert.ok(again.hired === 0 && !again.told.length && !again.stand.length && again.who[0] === 'CHiAKi' && near(again.blocks[0], 0.8), 'a song sung before needs no models');
+  assert.ok(faster.blocks.length && faster.blocks.every(b => near(((b + 0.2) * 1.25 - 1) / 2 % 1, 0) || near(((b + 0.2) * 1.25 - 1) / 2 % 1, 1)), 'another speed, still on the beat');
+  assert.ok(failed.who.length === 1 && failed.who[0] === 'CHIMERA' && !failed.blocks.length && failed.told.some(t => t.includes('could not sing here')), 'the default voice sings on when CHiAKi fails');
+  assert.ok(card.hired === 2 && card.kept && card.who.at(-1) === 'CHiAKi' && !card.told.some(t => t.includes('could not')), 'a graphics card that fails is followed by the processor');
+}
+
 // Compare the real planner's messages for identical syllables with and without
 // English diction. Keep this independent of audio hardware and worker timing.
 async function checkDiction(page) {
@@ -120,7 +193,9 @@ async function check() {
     // Only load the singer, with no sequencer, score renderer or third-party scripts.
     const base = process.argv[2] || 'http://localhost:8765';
     await page.goto(new URL('/assets/js/vocal.js', base).href);
+    if (process.argv[3] === 'chiaki') { await checkChiaki(page); return; }
     await checkDiction(page);
+    await checkChiaki(page);
     await checkPlayer(browser, base);
     for (const female of [0, 1]) {
       const result = await page.evaluate(async female => {
