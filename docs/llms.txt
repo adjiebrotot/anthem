@@ -14,6 +14,7 @@ Access: free, no account. Licence: CC BY-SA 4.0 where the melody is in the publi
 - https://anthem.adjiebrotots.com/<country>/melody/ : the melody as a lead sheet (with lyrics where sung), PDF and MIDI.
 - https://anthem.adjiebrotots.com/<country>/<instrument>/ : that instrument's parts as sheet music, a PDF and a MIDI per part. Instruments: violin, viola, cello, double-bass, piccolo, flute, oboe, clarinet (in B flat), bassoon, horn (French horn in F), trumpet (in B flat), trombone, tuba, timpani, percussion, glockenspiel, harp, piano, choir.
 - https://anthem.adjiebrotots.com/chiaki-chimera-vocal-generator/ : how the two singers of the Vocal button (CHIMERA, a physical model of the mouth, and CHiAKi, a neural network) make a voice, their pros and cons, and the same lines of four anthems sung by both.
+- https://anthem.adjiebrotots.com/national-anthem-guessing-game/ : a game: listen to a national anthem and pick its country from four flags.
 - The melodies are the official tunes, note for note; only the orchestration is new.
 
 ## Anthems

@@ -1,5 +1,5 @@
 """Site-wide files for anthem.adjiebrotots.com, from build/manifest.json and the pages in docs/:
-home (/), 404.html, privacy/, the page about the two singers (voices.py), sitemap.xml (with each anthem's share image), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll.
+home (/), 404.html, privacy/, the page about the two singers (voices.py), the guessing game (game.py), sitemap.xml (with each anthem's share image), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll.
 
     ~/.anthem-venv/bin/python build/sitefiles.py      (build.py runs it at the end)
 """
@@ -19,6 +19,7 @@ from pages import (kind, kind_of, BRAND, DOCS, MANIFEST, PERSON, PUB, REGION_NAM
 
 from rights import CR, RIGHTS  # noqa: E402
 from songs import SONGS, TYPES, is_song, song_type  # noqa: E402
+import game  # noqa: E402
 import voices  # noqa: E402
 
 REGION_ORDER = ['asia', 'europe', 'americas', 'middle-east', 'africa', 'oceania', 'songs']   # songs: the non-anthem pieces, last
@@ -279,6 +280,7 @@ def llms(man: dict) -> str:
              'horn (French horn in F), trumpet (in B flat), trombone, tuba, timpani, percussion, glockenspiel, harp, piano, choir.',
              f'- {SITE}{voices.URL} : how the two singers of the Vocal button (CHIMERA, a physical model of the mouth, and '
              'CHiAKi, a neural network) make a voice, their pros and cons, and the same lines of four anthems sung by both.',
+             f'- {SITE}{game.URL} : a game: listen to a national anthem and pick its country from four flags.',
              '- The melodies are the official tunes, note for note; only the orchestration is new.', '',
              '## Anthems', '']
     for k, v in [kv for kv in items_k if not is_song(kv[0])] + ([('', None)] if any(is_song(k) for k, _ in items_k) else []) + [kv for kv in items_k if is_song(kv[0])]:
@@ -299,6 +301,7 @@ def main():
     (DOCS / 'privacy').mkdir(exist_ok=True)
     (DOCS / 'privacy' / 'index.html').write_text(privacy())
     voices.write()
+    game.write()
     sm, n = sitemap()
     (DOCS / 'sitemap.xml').write_text(sm)
     (DOCS / 'robots.txt').write_text(ROBOTS)
