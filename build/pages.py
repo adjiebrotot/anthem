@@ -71,7 +71,8 @@ FLAGS = {
     'hungary': 'hu', 'kazakhstan': 'kz', 'kenya': 'ke', 'kuwait': 'kw', 'morocco': 'ma', 'nigeria': 'ng',
     'oman': 'om', 'pakistan': 'pk', 'sudan': 'sd', 'tanzania': 'tz', 'uganda': 'ug', 'uzbekistan': 'uz',
     'yemen': 'ye', 'friendly-father': 'kp', 'home-singapore': 'sg',
-    'the-road-ahead': 'sg', 'i-am-australian': 'au',   # songs: their country's flag
+    'the-road-ahead': 'sg', 'i-am-australian': 'au', 'we-are-singapore': 'sg',   # songs: their country's flag
+    'where-i-belong': 'sg',
     'argentina': 'ar', 'asean': 'asean', 'australia': 'au', 'bahrain': 'bh', 'belgium': 'be', 'brazil': 'br',
     'brunei': 'bn', 'cambodia': 'kh', 'canada': 'ca', 'china': 'cn', 'colombia': 'co', 'denmark': 'dk',
     'european-union': 'eu', 'finland': 'fi', 'france': 'fr', 'germany': 'de', 'greece': 'gr', 'india': 'in',
