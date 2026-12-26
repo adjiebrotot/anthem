@@ -163,6 +163,10 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-26: I Am Australian has its words (from the user) and so the Vocal button. Words added to a song that was "instrumental": a LANGS row in
+  g2p.mjs, `language` and the "without its words" sentence in songs.py, then add.py. `--show` found words the CMU dictionary lacks or splits unlike
+  the score (Australian as three syllables, bushie, waltzed, Namatjira): `EN_WORDS` in g2p.mjs gives their IPA, a dot between syllables, used only
+  where the score has as many pieces (tested in check-g2p.mjs). `ipaSyllables()` returns lists of segments: `shape()` them before use.
 - 2026-12-26: CHIMERA no longer sings while CHiAKi is not ready (user): the orchestra plays without a voice instead, also when CHiAKi fails. With no
   voice to hand over to, a line is decided as late as its start, not 1.6 s before it. Shipped without anthem-orchestra: the new `?v=` of
   chiaki.js and score.js and the FAQ sentence in every page, each page's answer compared with `pages.chiaki_answer()`.
