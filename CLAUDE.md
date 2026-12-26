@@ -168,6 +168,8 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-26: Paragraphs in a card run its full width, as on every other page (user): the `max-width: 76ch` in voices.css left the right third of
+  `/chiaki-chimera-vocal-generator/` blank. Do not cap a `p` in `ch`; `text-wrap: pretty` avoids a last line of one word.
 - 2026-12-26: Links to `/chiaki-chimera-vocal-generator/`: a sentence on the home page under "Showing N songs." (`VOICES_LINK` in pages.py; only "here ↗" is the link) and in the README, and a ? (`.pl-help`)
   after the singer menu, in `singers()`. Both open a new tab, so the music plays on. The ? hides with the menu by CSS alone
   (`.pl-singer[hidden] + .pl-help`): keep it right after the select. One more button in `.pl-tools` breaks the phone row: measure it at 360 px with Vocal on
