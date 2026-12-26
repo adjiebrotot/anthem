@@ -1,7 +1,11 @@
 // Run with node build/check-g2p.mjs. These fixtures exercise the score's spelling
 // and IPA paths without the orchestra checkout, a browser or a network connection.
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { readIpaLine, readPieces, twoOnANote } from './g2p.mjs';
+import { soundsOf } from '../docs/assets/js/chiaki-words.js';
+import { octaveOf, planLine } from '../docs/assets/js/chiaki.js';
+import { phrasesOf } from '../docs/assets/js/vocal.js';
 
 function ipa(lang, text, line) {
   const pieces = text.split(' ');
@@ -40,3 +44,28 @@ const [cheng] = readPieces('zh', ['cheng!'], () => [{
 }]);
 assert.deepEqual([cheng.voiceLag, cheng.closing, cheng.nasalLead, cheng.onsetShare], [0.09, 0.2, 0.6, undefined]);
 console.log('sung pronunciation ok');
+
+// CHiAKi, the second singer: each sound of every anthem's words has one in the voicebank, and a planned line holds every
+// note, with its vowel on the beat. A stray capital is not a sound of any language (Ghana's words have some): it is left out.
+const docs = new URL('../docs/', import.meta.url), man = JSON.parse(readFileSync(new URL('assets/chiaki/manifest.json', docs)));
+let sung = 0, lines = 0;
+for (const folder of readdirSync(docs, { withFileTypes: true }).filter((d) => d.isDirectory()))
+  for (const file of readdirSync(new URL(folder.name + '/', docs)).filter((f) => /-vocal[^/]*\.json$/.test(f))) {
+    const data = JSON.parse(readFileSync(new URL(`${folder.name}/${file}`, docs))), where = `${folder.name}/${file}`;
+    for (const [, , , syl] of data.notes) {
+      if (!syl.nucleus || syl.melisma) continue;
+      const s = soundsOf(syl, data.lang, man.pinyin);
+      assert.deepEqual(s.missed.filter((x) => !/^[A-Z]/.test(x)), [], `${where}: a sound of "${syl.text}" CHiAKi does not have (chiaki-words.js)`);
+      for (const p of [...s.onset, s.vowel, ...s.coda]) assert.ok(p in man.phonemes, `${where}: ${p} is not in the voicebank`);
+      sung++;
+    }
+    const up = octaveOf(data.notes, data.shift || 0);
+    for (const line of phrasesOf(data.notes, (b) => b * 0.6, data.lang === 'en')) {
+      const plan = planLine(line, data.lang, man, up, (i) => line[i][1] * 0.6, soundsOf), sum = (a) => a.reduce((t, x) => t + x[0], 0);
+      assert.equal(plan.notes.length, line.length, where);
+      assert.ok(Math.abs(sum(plan.words) - sum(plan.notes)) < 0.01, `${where}: a line's words and notes are not equally long`);
+      assert.ok(plan.words.every((w) => w[2].length && w[2].length === w[3].length), `${where}: a word with no sound`);
+      lines++;
+    }
+  }
+console.log(`CHiAKi has the sounds of all ${sung} syllables in ${lines} lines`);

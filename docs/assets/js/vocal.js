@@ -142,6 +142,59 @@ function openEnglishVowel(g) {
   }
 }
 
+/** The song's lines: runs of notes sung in one breath (chiaki.js cuts the song the same way). A note that ends early for
+ *  the breath after it is marked with a fifth value, 1. */
+export function phrasesOf(notes, beatToSec, english) {
+  // Treat short articulation gaps within a line as time for the next consonant.
+  // Extend only the preceding vowel so the next beat stays put. Cut a long
+  // run of notes at a line ending if possible, otherwise on a long note near
+  // its middle. The engine takes at most 4,000 gestures per phrase.
+  function markBreath(line) {
+    var last = line.length - 1;
+    line[last] = line[last].slice();
+    line[last][4] = 1;
+  }
+  var phrases = [], cur = null, prevEnd = -1;
+  notes.forEach(function (n) {
+    if (!cur) { cur = []; phrases.push(cur); }
+    else if (n[0] - prevEnd > 1e-3) {
+      var last = cur.length - 1;
+      if (!cur[last][3].phraseEnd && beatToSec(n[0]) - beatToSec(prevEnd) <= 0.16) {
+        cur[last] = cur[last].slice();
+        cur[last][1] = n[0] - cur[last][0];
+      } else { cur = []; phrases.push(cur); }
+    } else if (english && !n[3].melisma && cur[cur.length - 1][3].phraseEnd) {
+      // A long line can run straight into the next one with no written rest.
+      // Leave space after its final consonant, keeping the next attack on time.
+      var end = beatToSec(prevEnd);
+      if (end - beatToSec(cur[0][0]) >= 3 && end - beatToSec(cur[cur.length - 1][0]) >= 0.45) {
+        markBreath(cur);
+        cur = [];
+        phrases.push(cur);
+      }
+    }
+    cur.push(n);
+    prevEnd = n[0] + n[1];
+  });
+  var MAXN = 24;
+  for (var i = 0; i < phrases.length; i++) {
+    var ph = phrases[i];
+    if (ph.length <= MAXN) continue;
+    var best = -1, bestScore = -Infinity;
+    for (var k = 4; k < ph.length - 4; k++) {
+      var sc = (ph[k][3].phraseEnd ? 10 : 0) + Math.min(ph[k][1], 2) - Math.abs(k - ph.length / 2) / ph.length * 4;
+      if (ph[k + 1][3].melisma) continue;
+      if (sc > bestScore) { bestScore = sc; best = k; }
+    }
+    if (best < 0) continue;
+    var left = ph.slice(0, best + 1), right = ph.slice(best + 1);
+    markBreath(left);
+    phrases.splice(i, 1, left, right);
+    i--;
+  }
+  return phrases;
+}
+
 export async function createVoice(o) {
   // o: { ctx, out (AudioNode), wasm, worklet, data (URL of the -vocal.json), secToBeat, beatToSec }
   var ctx = o.ctx;
@@ -237,53 +290,7 @@ export async function createVoice(o) {
     pump(s);
   }
 
-  // Treat short articulation gaps within a line as time for the next consonant.
-  // Extend only the preceding vowel so the next beat stays put. Cut a long
-  // run of notes at a line ending if possible, otherwise on a long note near
-  // its middle. The engine takes at most 4,000 gestures per phrase.
-  function markBreath(line) {
-    var last = line.length - 1;
-    line[last] = line[last].slice();
-    line[last][4] = 1;
-  }
-  var phrases = [], cur = null, prevEnd = -1;
-  notes.forEach(function (n) {
-    if (!cur) { cur = []; phrases.push(cur); }
-    else if (n[0] - prevEnd > 1e-3) {
-      var last = cur.length - 1;
-      if (!cur[last][3].phraseEnd && o.beatToSec(n[0]) - o.beatToSec(prevEnd) <= 0.16) {
-        cur[last] = cur[last].slice();
-        cur[last][1] = n[0] - cur[last][0];
-      } else { cur = []; phrases.push(cur); }
-    } else if (english && !n[3].melisma && cur[cur.length - 1][3].phraseEnd) {
-      // A long line can run straight into the next one with no written rest.
-      // Leave space after its final consonant, keeping the next attack on time.
-      var end = o.beatToSec(prevEnd);
-      if (end - o.beatToSec(cur[0][0]) >= 3 && end - o.beatToSec(cur[cur.length - 1][0]) >= 0.45) {
-        markBreath(cur);
-        cur = [];
-        phrases.push(cur);
-      }
-    }
-    cur.push(n);
-    prevEnd = n[0] + n[1];
-  });
-  var MAXN = 24;
-  for (var i = 0; i < phrases.length; i++) {
-    var ph = phrases[i];
-    if (ph.length <= MAXN) continue;
-    var best = -1, bestScore = -Infinity;
-    for (var k = 4; k < ph.length - 4; k++) {
-      var sc = (ph[k][3].phraseEnd ? 10 : 0) + Math.min(ph[k][1], 2) - Math.abs(k - ph.length / 2) / ph.length * 4;
-      if (ph[k + 1][3].melisma) continue;
-      if (sc > bestScore) { bestScore = sc; best = k; }
-    }
-    if (best < 0) continue;
-    var left = ph.slice(0, best + 1), right = ph.slice(best + 1);
-    markBreath(left);
-    phrases.splice(i, 1, left, right);
-    i--;
-  }
+  var phrases = phrasesOf(notes, o.beatToSec, english);
 
   // run: {id, a0: the AudioContext's time at music time t0, rate, sent, solo}
   var timer = 0;      // sends ahead once a second too: a background tab runs no animation frames
