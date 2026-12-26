@@ -7,7 +7,7 @@ recording of the orchestra, the notes lighting up as they sound. Turn on Vocal a
 the words shown under a Voice staff. The menu beside it has a second singer, [CHiAKi](https://chiaki.ch/en/character/chiaki)
 (a neural voice, DiffSinger), which also runs entirely in the browser: 112 MB the first time, then kept there.
 Vocal: CHiAKi (DiffSinger), voicebank version 1.8.3, [terms of use](https://chiaki.ch/en/character/chiaki#chiaki-terms).
-Learn how vocals are generated using Chimera and Chiaki in [here ↗](https://anthem.adjiebrotots.com/chiaki-chimera-vocal-generator/)
+Learn how vocals are generated using CHIMERA and CHiAKi in [here ↗](https://anthem.adjiebrotots.com/chiaki-chimera-vocal-generator/)
 
 - `docs/` is the published site (GitHub Pages: branch `main`, folder `/docs`, custom domain anthem.adjiebrotots.com).
 - `build/` generates it from an [anthem-orchestra](https://github.com/adjiebrotot/anthem-orchestra) checkout.

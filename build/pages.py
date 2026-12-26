@@ -384,7 +384,7 @@ def chiaki_files() -> dict:
 
 
 VOICES_URL = '/chiaki-chimera-vocal-generator/'     # the page about the two singers (voices.py)
-VOICES_LINK = (f'Learn how vocals are generated using Chimera and Chiaki in <a href="{VOICES_URL}" target="_blank" '
+VOICES_LINK = (f'Learn how vocals are generated using CHIMERA and CHiAKi in <a href="{VOICES_URL}" target="_blank" '
                f'rel="noopener">here ↗</a>')
 
 
