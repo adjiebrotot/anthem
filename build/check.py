@@ -10,6 +10,7 @@ are one note; a roll is one note. Any mismatch is listed.
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import json
 import re
@@ -121,6 +122,16 @@ def check_site():
     # the score files each page draws (and each PDF button prints), the MIDI and SoundFont files the players play
     buttons, players = 0, 0
     vocal_seen: dict = {}
+    # CHiAKi's files (build/chiaki.py): every part whole, nothing left over from an older version
+    here = DOCS / 'assets' / 'chiaki'
+    chiaki = json.loads((here / 'manifest.json').read_text())
+    parts = [q for f in chiaki['files'].values() for q in f['parts']]
+    for name, size, sha in parts:
+        f = here / name
+        if not f.exists() or f.stat().st_size != size or hashlib.sha256(f.read_bytes()).hexdigest() != sha:
+            errs.append(f'assets/chiaki/{name}: missing or damaged (build/chiaki.py)')
+    for f in {x.name for x in here.glob('*.bin')} - {q[0] for q in parts}:
+        errs.append(f'assets/chiaki/{f}: not in the manifest')
     for p in pages:
         h = p.read_text()
         for src in set(re.findall(r'data-src="([^"]+)"', h)):
@@ -152,6 +163,16 @@ def check_site():
                 for f in (vf if any(vf) else []):
                     if not f or not (DOCS / f.split('?')[0].lstrip('/')).exists():
                         errs.append(f'{p.relative_to(DOCS)}: voice file missing: {f!r}')
+                # the second singer (chiaki.js): its scripts, the menu, and the credit, version and terms its licence asks for
+                ck = d.get('chiaki') or {}
+                if bool(ck) != any(vf) or bool(ck) != ('class="pl-singer"' in h):
+                    errs.append(f'{p.relative_to(DOCS)}: the singer menu and the player data do not agree')
+                for f in (ck.get(k, '') for k in (('js', 'words', 'worker', 'manifest') if ck else ())):
+                    if not f or not (DOCS / f.split('?')[0].lstrip('/')).exists():
+                        errs.append(f'{p.relative_to(DOCS)}: voice file missing: {f!r}')
+                if ck and not (f'Vocal: CHiAKi (DiffSinger), voicebank version {chiaki["version"]}' in h
+                               and 'chiaki.ch/en/character/chiaki#chiaki-terms' in h):
+                    errs.append(f'{p.relative_to(DOCS)}: no credit, version or terms for CHiAKi')
                 if vf[0] and (DOCS / vf[0].lstrip('/')).exists():
                     if vf[0] not in vocal_seen:
                         vocal_seen[vf[0]] = json.loads((DOCS / vf[0].lstrip('/')).read_text())

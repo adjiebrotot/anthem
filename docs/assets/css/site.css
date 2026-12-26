@@ -140,6 +140,7 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
 .pl-tools button:hover, .pl-tools select:hover { border-color: var(--ink-line); }
 .pl-follow[aria-pressed="true"], .pl-repeat[aria-pressed="true"], .pl-vocal[aria-pressed="true"] { border-color: var(--ink-line); background: var(--bg-subtle); }
 .pl-follow[aria-pressed="false"], .pl-repeat[aria-pressed="false"], .pl-vocal[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+.pl-singer { max-width: 170px; }
 .pl-zoom { min-width: 32px; }
 .pl-vvol { width: 76px; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 99px; cursor: pointer; margin: 0 4px;
            background: linear-gradient(to right, var(--brand) var(--p, 50%), var(--border) var(--p, 50%)); }
@@ -218,6 +219,7 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
   .pl-tools { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
   .pl-tools select, .pl-tools button { padding: 0 7px; }
   .pl-zoom { min-width: 28px; }
+  .pl-vvol { width: 56px; }
   .field { min-width: 0; width: 100%; }
   .facts div { grid-template-columns: 84px 1fr; }
 }

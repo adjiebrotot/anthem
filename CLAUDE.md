@@ -3,8 +3,8 @@
 **Anthem Madness by adjiebrotot**: anthem.adjiebrotots.com, a static GitHub Pages site (folder `docs/`) with free
 sheet music and MIDI of national anthems in full orchestral arrangements. The score is drawn in the reader's browser
 by Verovio and plays along with the orchestra MIDI in a SoundFont synth, the notes lighting up as they sound (like
-MuseScore). The Vocal button adds a synthesized voice (CHIMERA) singing the melody and its words, and a Voice staff
-with the words in the score.
+MuseScore). The Vocal button adds a synthesized voice singing the melody and its words (the default, CHIMERA, or CHiAKi,
+picked in the menu beside it; both run in the browser), and a Voice staff with the words in the score.
 `/<country>/` is the full orchestra score, `/<country>/melody/` the lead sheet, `/<country>/<instrument>/` the parts.
 Every page is generated from an **adjiebrotot/anthem-orchestra** checkout by `build/`; never edit `docs/` pages by
 hand (rebuild instead). **At the end of every run, append new lessons to the log below.**
@@ -18,6 +18,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/vocal.mjs` + `build/g2p.mjs` | the voice: per anthem `docs/<country>/<title>-vocal.json` (melody notes in beats, each with a CHIMERA syllable: onset, nucleus, coda in IPA; the voice, female or male an octave down, from the melody's range). g2p.mjs reads the lyrics: `LANGS` (slug -> language, per line where it changes), English and Russian through CHIMERA's dictionary / Cyrillic reader then shared over the score's syllables (`align()`), pinyin through CHIMERA with tone 1, the rest by spelling rules `L.<code>` ([regex, IPA], matched on the whole word, a match kept inside its syllable). build.py runs it once for all anthems (`build/.cache/vocal.json`); `--show <slug>|all` prints the readings |
 | `build/wiki_ipa.py` + `build/ipa/` | the sung words in IPA copied from Wikipedia: per anthem `build/ipa/<slug>.tsv` (score line, tab, IPA as written; source article and CC BY-SA in the first line). It matches each lyric line to the article's lyrics-table columns (parallel `<poem>` blocks: text, romanisation, IPA) by letters, else to the IPA read as Latin letters. g2p.mjs reads these lines before its rules: `ipaSyllables()` (the transcription's dots and liaisons are the syllable breaks) and `readIpaLine()` (a dynamic programme gives each note one IPA syllable, two for an elision, or none: that note is read by its spelling; consonants between notes split where they match the notes' letters). Not for China/Taiwan (pinyin) or India (the article is Bengali). 57 anthems |
 | `build/chimera.sh` + `build/chimera/` | builds CHIMERA (github.com/jamesondh/chimera-vocal-synth, MIT) at a pinned commit to `docs/assets/js/vendor/chimera/chimera.wasm` (rebuilt byte-identical with rustc 1.97; needs `rustup target add wasm32-unknown-unknown`); `build/chimera/cmudict.txt.gz` is its English dictionary (build only) |
+| `build/chiaki.py` | packs the second singer: the official CHiAKi voicebank (Chiaki.zip, 1.8.3, from huggingface.co/chiakic/chiaki-diffsinger; hash checked) into `docs/assets/chiaki/`: 12 ONNX models cut and rounded to 8 bits, gzipped in 20 parts of at most 8 MB (112 MB), `manifest.json` (parts with hashes, phonemes, languages, settings), its terms and the vocoder's licence. Only to update the voicebank (about 1 min; needs onnx, pyyaml) |
 | `build/data.py` | reads one arrangement from anthem-orchestra (`work/<slug>/song.json`, `analysis.json`, `guide.json`, `lyrics-map.json` (a syllable's `shown`: its own script, printed over the romanised text; `shown_end: false`: its word goes on; Russian words, sung from the Cyrillic, are romanised here), `output/orchestra/<slug>.mid`, `work/youtube/anthems.py`, `DESCRIPTIONS.md`); staff abbreviations |
 | `build/engrave.py` | song.json notes to MusicXML: quantising (32nd and triplet grids), voices, ties, triplets, beams, rolls, let-ring, keys, dynamics, tempo and rehearsal marks |
 | `build/instruments.py` | which instrument page a part goes on, its clef and transposition, the percussion key map |
@@ -32,7 +33,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, the PDF's fonts and outlines, no PDF or WebP |
 | `build/add.py` | one command to add or update anthems: preflight (anthem-orchestra files, RIGHTS, FLAGS + file, LANG_OF/WORDS), `check.py notes --only`, `build.py --only` (+ `synth.mjs` on a new MIDI), `check.py site` |
 | `build/manifest.json` | what is on the site (one row per anthem); partial builds merge into it |
-| `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, search, ads, the Saved dialog of a download), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, the PDF buttons), `pdf.js` (the worker that makes a PDF file, loaded on the first click), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (one file, two places: CHIMERA's Workers, and the AudioWorklet that plays their samples), `bmc.js` (the support button, the same file as the blog's `assets/js/bmc.js` and the tool site's: change all three together), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
+| `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, search, ads, the Saved dialog of a download), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, the PDF buttons), `pdf.js` (the worker that makes a PDF file, loaded on the first click), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (one file, two places: CHIMERA's Workers, and the AudioWorklet that plays their samples), `chiaki.js` + `chiaki-worker.js` + `chiaki-words.js` (the second singer: when it sings and what is kept; the models in a Worker; its sounds for the IPA), `chiaki/` (its files), `bmc.js` (the support button, the same file as the blog's `assets/js/bmc.js` and the tool site's: change all three together), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
 
 ## Commands
 
@@ -44,6 +45,7 @@ $PY build/check.py notes                         # every note of every arrangeme
 node build/synth.mjs --soundfont ../adjiebrotot/orchestra/assets/soundfont/Pawchestra.sf3   # new MIDI or SoundFont (about 3 s per new MIDI)
 bash build/chimera.sh                            # only to update the voice engine (Rust + wasm32 target, 30 s)
 node build/vocal.mjs build/.cache/vocal.json --show <slug>   # after a build: how the voice reads an anthem's words
+$PY build/chiaki.py Chiaki.zip                   # only to update the second singer's voicebank ($PY -m pip install onnx pyyaml)
 $PY build/build.py --orchestra ../anthem-orchestra            # all anthems (about 8 min); --only <slug> ... for some
 $PY build/sitefiles.py                           # home, sitemap ... again (build.py runs it)
 $PY build/check.py site                          # must say "site ok"
@@ -88,6 +90,24 @@ melody page's MEI (multi-measure rests written out, ids `v-`, its key changes ke
 page's as a Voice staff on top, so the words show and light up; the melody page is its own lead sheet. PDFs are
 made from the page's own MEI (no Voice staff). EU and Spain have no words: the voice sings their tune on "ah" and "lo".
 
+**CHiAKi, the second singer** (`.pl-singer`, the menu beside Vocal, kept as `am-singer`; the default is CHIMERA). A neural voice
+(DiffSinger) that also runs only in the browser: static files, no server. `chiaki.js` has the methods of vocal.js's voice (play, tick,
+stop, close, setVolume); `chiaki-worker.js` runs the models with onnxruntime-web 1.31.1 (jsDelivr), on the graphics card (WebGPU) or, without
+one, on the processor with up to 3 more Workers for the sound. It sings a line (`phrasesOf()` in vocal.js) at a time, about 0.17 s before its beat
+(`lead`) and with each vowel on its beat. What keeps it smooth:
+- Nothing waits for the 112 MB. They are fetched in parts when the reader picks CHiAKi (not before), kept in Cache Storage
+  (`chiaki-voice`, each part checked against its hash, a lost connection costs one part), with the progress over the seek bar.
+- Until CHiAKi can keep ahead to the end of the song (`onTime()`, from the pace measured on this device, `am-chiaki-pace`) the
+  orchestra plays with no vocal, and the player's line says why. CHIMERA never sings for it and is not loaded (the user's rule: a reader
+  who picked CHiAKi hears CHiAKi or nobody). It comes in between two lines. On a slow device that is the next time around (Repeat is on by default).
+- Every line sung is kept (`chiaki-sung`, the newest 150 MB): an anthem heard before starts at once and loads no model.
+  `REV` in chiaki.js is part of the key: raise it when the same line would sound different.
+- When it fails, the player says so and there is no vocal; a graphics card that fails is followed by the processor (`am-chiaki-nogpu`). A tab that
+  died while the models started (`am-chiaki-try`) opens with Vocal off, and says why. Vocal off or the other singer stops its download and its work.
+Its terms ask for the credit "Vocal: CHiAKi (DiffSinger)", the voicebank version and a link to the terms (the FAQ, `chiaki_answer()` in
+pages.py; `check.py site` looks), and forbid giving the voicebank away by itself or using its portrait here.
+A language needs a `BASE` row in chiaki-words.js only to sound native: without one its IPA is read with the common sounds (`ANY`).
+
 **PDFs are not stored, and a click downloads the file** (no print dialog). A PDF button (`data-pdf`, `data-src`,
 `data-full`, `data-print`, `data-footer`) sends its score to `pdf.js` in a worker, so the page and its music keep going:
 Verovio draws it at A4 (`print_options()` in build.py = `printOptions()` in pdf.js, plus the button's `data-print`
@@ -104,9 +124,10 @@ Close. Close, Esc and a click outside wait until the file is saved or has failed
 file never waits for it. A MIDI link (`a[download]`) gets the same dialog after its own download. The licence line under the
 download buttons is `.dl-licence`.
 
-`node build/check-g2p.mjs` checks the spelling, IPA and pronunciation timing rules offline.
-With the preview server running, `node build/check-vocal.cjs` checks both registers, the audio thread's mixer, playback after
-a seek, and on a real page that the voice is loaded before the first note and the audio clock keeps its pace.
+`node build/check-g2p.mjs` checks the spelling, IPA and pronunciation timing rules offline, and that CHiAKi has a sound for every
+syllable of every anthem. With the preview server running, `node build/check-vocal.cjs` checks both registers, the audio thread's mixer,
+playback after a seek, CHiAKi's scheduling with a stand-in Worker and a page where CHiAKi is not ready (`check-vocal.cjs <base URL> chiaki` for those alone), and on a real page
+that the voice is loaded before the first note and the audio clock keeps its pace. Run it on a quiet machine: a busy one makes the voice late.
 Set `CHROMIUM_PATH` for a system Chromium.
 
 Node with Playwright (pre-installed in cloud sessions) runs `build/render.cjs`. Local preview:
@@ -146,6 +167,25 @@ Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
   g2p.mjs, `language` and the "without its words" sentence in songs.py, then add.py. `--show` found words the CMU dictionary lacks or splits unlike
   the score (Australian as three syllables, bushie, waltzed, Namatjira): `EN_WORDS` in g2p.mjs gives their IPA, a dot between syllables, used only
   where the score has as many pieces (tested in check-g2p.mjs). `ipaSyllables()` returns lists of segments: `shape()` them before use.
+- 2026-12-26: CHIMERA no longer sings while CHiAKi is not ready (user): the orchestra plays without a voice instead, also when CHiAKi fails. With no
+  voice to hand over to, a line is decided as late as its start, not 1.6 s before it. Shipped without anthem-orchestra: the new `?v=` of
+  chiaki.js and score.js and the FAQ sentence in every page, each page's answer compared with `pages.chiaki_answer()`.
+- 2026-12-26: CHiAKi, a second singer (DiffSinger, 112 MB) that runs in the browser. What it took: cut the diffusion loops out of the ONNX graphs and
+  step them in JS (a jump stops it, a second-order solver needs a third of the steps); 8-bit weights with a scale per channel, unfolded again
+  for the heavy models (`session.disable_quant_qdq`), else WebGPU and wasm run them slowly; clear `graph.value_info` after cutting, or the browser
+  refuses the model where Python does not. ONNX Runtime gets one thread here (more need COOP and COEP, which the ads do not allow): on the processor, Workers that
+  each make a stretch of the sound gave the speed back. Measured on 4 cores with no graphics card: 3 to 4 s of work for 1 s of song, so CHIMERA sings the first
+  time through and CHiAKi from the next; on SwiftShader WebGPU gives the same numbers as wasm. A real graphics card was not at hand to time.
+- 2026-12-26: A big download is smooth when nothing waits for it: decide who sings per line from the measured pace, never from "loaded". Keep what was
+  sung, not only the models: a song heard before then needs neither. Speech recognition does not grade singing (it also misheard the voicebank's own reference render):
+  rank the true line's likelihood against the song's other lines instead, and check the sounds against the voicebank's rules.
+- 2026-12-26: CHiAKi sang some notes 1 to 4.5 semitones low. More solver steps change nothing (it is the pitch model's own expression), and its `expr` input below 0.5
+  takes the vibrato away. `inTune()` in chiaki-worker.js holds only the slow drift in the middle of a note: no note over 0.5 semitone off, the vibrato stays.
+- 2026-12-26: `check-vocal.cjs` fails ("check phrase timing") when another job uses every core: run it alone before looking for a bug.
+- 2026-12-26: Found, not fixed: `build/ipa/ghana-anthem.tsv` holds Wikipedia's Twi translation, not IPA, so parts of Ghana's English words are sung as Twi by
+  both singers (`check-g2p.mjs` lets the stray capitals through).
+- 2026-12-26: Pages changed without anthem-orchestra: a script that calls pages.py's own functions on the published HTML and writes nothing the second
+  time it runs is the proof that a rebuild would write the same.
 - 2026-12-26: The player "suddenly fast forwarded" (user, after the choir PR). An overloaded audio thread does not drop time: Chrome
   queues it, so the music dragged at 0.6 to 0.8 speed while CHIMERA sang on the orchestra's thread, then raced at 3x once it stopped.
   CHIMERA renders at only about 2x real time on a cloud core; the PR's effects and second singer took it over the edge. Now both

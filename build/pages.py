@@ -371,13 +371,32 @@ ICO_PAUSE = ('<svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><pat
              'd="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>')
 
 
+def chiaki_info() -> dict:
+    """The second singer's version and size (build/chiaki.py wrote them)."""
+    m = json.loads((DOCS / 'assets/chiaki/manifest.json').read_text())
+    return dict(v=m['version'], mb=round(m['bytes'] / 1e6))
+
+
+def chiaki_files() -> dict:
+    """CHiAKi, the second singer of Vocal: what score.js loads when the reader picks it."""
+    return dict(v=chiaki_info()['v'], js=v('/assets/js/chiaki.js'), words=v('/assets/js/chiaki-words.js'),
+                worker=v('/assets/js/chiaki-worker.js'), manifest=v('/assets/chiaki/manifest.json'))
+
+
+def singers() -> str:
+    """Who sings (shown while Vocal is on)."""
+    return (f'    <select class="pl-singer" aria-label="Who sings" title="Who sings. CHiAKi is downloaded once and kept in your '
+            f'browser" hidden><option value="" selected>Default (CHIMERA)</option><option value="chiaki">CHiAKi '
+            f'({chiaki_info()["mb"]} MB)</option></select>\n')
+
+
 def player(c: Ctx, what: str, part: bool = False) -> str:
     """The orchestra MIDI played by a SoundFont synth in the browser, synced to the score (score.js)."""
     b = c.b
     data = dict(b.player)
     if data.get('vocal'):     # the voice (Vocal): score.js loads these the first time it is turned on
         data.update(vocalJs=v('/assets/js/vocal.js'), vocalWorklet=v('/assets/js/voice-worklet.js'),
-                    vocalWasm=v('/assets/js/vendor/chimera/chimera.wasm'))
+                    vocalWasm=v('/assets/js/vendor/chimera/chimera.wasm'), chiaki=chiaki_files())
     js = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
     mix = ('<select class="pl-mix" aria-label="What the orchestra plays"><option value="all" selected>Full orchestra</option>'
            '<option value="solo">This part alone</option><option value="minus">Without this part</option></select>') if part else ''
@@ -385,7 +404,7 @@ def player(c: Ctx, what: str, part: bool = False) -> str:
                      for v in ('0.5', '0.75', '1', '1.25'))
     vocal = ('    <button type="button" class="pl-vocal" aria-pressed="false" title="A voice sings the melody and its words, '
              'shown under the notes">Vocal</button>\n    <input type="range" class="pl-vvol" min="0" max="100" value="50" '
-             'step="1" aria-label="Voice volume" title="Voice volume" hidden/>\n') if data.get('vocal') else ''
+             'step="1" aria-label="Voice volume" title="Voice volume" hidden/>\n' + singers()) if data.get('vocal') else ''
     return f'''<div class="player" id="player">
   <button type="button" class="pl-play" aria-label="Play">{ICO_PLAY}{ICO_PAUSE}</button>
   <div class="pl-main"><span class="pl-title">Full orchestra</span>
@@ -655,7 +674,17 @@ def vocal_answer(c: Ctx) -> str:
             f'rel="noopener">CHIMERA</a> by Jameson Hodge (MIT licence), a physical model of the human voice (lungs, '
             f'vocal folds, mouth and nose). Turn on Vocal in the player and it sings {sung}, in time with the orchestra '
             f'at any speed; the slider beside the button sets its volume.{src} It is a guide to the tune and the '
-            f'syllables, not a native singer.')
+            f'syllables, not a native singer.{chiaki_answer()}')
+
+
+def chiaki_answer() -> str:
+    """The second singer, with the credit, version and terms its licence asks for."""
+    i = chiaki_info()
+    return (f'</p><p>The menu next to Vocal has a second singer, <a href="https://chiaki.ch/en/character/chiaki" rel="noopener">CHiAKi</a> '
+            f'(DiffSinger), a neural singing voice by Chiaki.C. It also sings entirely in your browser. The first time, it '
+            f'downloads {i["mb"]} MB and keeps them in your browser; until it is ready, the orchestra plays '
+            f'without a voice. Vocal: CHiAKi (DiffSinger), voicebank version {i["v"]}, <a href="https://chiaki.ch/en/character/chiaki#chiaki-terms" '
+            f'rel="noopener">terms of use</a>.')
 
 
 def langs_answer(c: Ctx) -> str:
