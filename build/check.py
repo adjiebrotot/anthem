@@ -95,6 +95,7 @@ def check_notes(orch: Path, only: list[str] | None):
 
 
 def check_site():
+    import pages as pg
     errs = []
     pages = [p for p in sorted(DOCS.rglob('index.html')) if 'privacy' not in p.parts]
     for p in pages:
@@ -167,6 +168,8 @@ def check_site():
                 ck = d.get('chiaki') or {}
                 if bool(ck) != any(vf) or bool(ck) != ('class="pl-singer"' in h):
                     errs.append(f'{p.relative_to(DOCS)}: the singer menu and the player data do not agree')
+                if h.count(f'</select>\n    <a class="pl-help" href="{pg.VOICES_URL}"') != h.count('class="pl-singer"'):
+                    errs.append(f'{p.relative_to(DOCS)}: no ? button beside the singer menu')
                 for f in (ck.get(k, '') for k in (('js', 'words', 'worker', 'manifest') if ck else ())):
                     if not f or not (DOCS / f.split('?')[0].lstrip('/')).exists():
                         errs.append(f'{p.relative_to(DOCS)}: voice file missing: {f!r}')
@@ -191,7 +194,7 @@ def check_site():
                         n = len(json.loads(vj.read_text()).get('notes', []))
                         if n != len(vocal_seen[vf[0]].get('notes', [])):
                             errs.append(f'{p.relative_to(DOCS)}: the {x.get("name")} voice sings {n} notes, not the melody\'s')
-    import pages as pg  # every anthem's country has a flag file
+    # every anthem's country has a flag file
     for v in json.loads((HERE / 'manifest.json').read_text()).values():
         code = pg.FLAGS.get(v['country_slug'])
         if not code or not (DOCS / 'assets' / 'img' / 'flags' / f'{code}.svg').exists():

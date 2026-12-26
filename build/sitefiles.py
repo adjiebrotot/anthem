@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape as xesc
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from pages import (kind, kind_of, BRAND, DOCS, MANIFEST, PERSON, PUB, REGION_NAMES, SITE, SLOT_BETWEEN, SLOT_MULTI2, SLOT_TOP, TODAY,  # noqa: E402
+from pages import (kind, kind_of, BRAND, DOCS, MANIFEST, PERSON, PUB, REGION_NAMES, SITE, SLOT_BETWEEN, SLOT_MULTI2, SLOT_TOP, TODAY, VOICES_LINK,  # noqa: E402
                    ad, country_title, e, flag, faq_block, faq_ld, footer, head, header)
 
 from rights import CR, RIGHTS  # noqa: E402
@@ -137,6 +137,7 @@ def home(man: dict) -> str:
 <div class="page-title home-title">
   <h1>National anthem sheet music &amp; orchestra MIDI</h1>
   <p class="geo">Sheet music and MIDI of {n_anthems} national anthems arranged for full orchestra: the full score, a part for every instrument and the melody with its words. {total_parts} parts in all.{also}</p>
+  <p class="geo">{VOICES_LINK}</p>
 </div>
 {ad(SLOT_TOP, fmt='horizontal', cls='ad-top')}
 {filters(items_k)}
