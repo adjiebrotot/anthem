@@ -97,18 +97,20 @@ function connectSinger(ctx, node, gain) {
 
 // The planner runs at 60 bpm, so a beat here is one second at the chosen playback
 // speed. Give a held vowel one swell even when it spans several notes (a melisma).
-function shapeVowels(envelope, notes, start) {
+function shapeVowels(envelope, notes, start, english) {
   for (var i = 0; i < notes.length; i++) {
     var duration = notes[i].beats;
+    // Close vowels carry less energy than open vowels in the English voice.
+    var vowel = notes[i].syl.nucleus;
+    var level = english && vowel && /^(i|u|ɪ|ɝ|eɪ)$/.test(vowel.ipa) ? 1.18 : 1;
     while (i + 1 < notes.length && notes[i + 1].syl.melisma) duration += notes[++i].beats;
     // Brief notes lose most of their energy to consonant closures.
     if (duration < 0.24) {
-      envelope.setTargetAtTime(1.4, Math.max(0, start - 0.028), 0.015);
+      envelope.setTargetAtTime(1.4 * level, Math.max(0, start - 0.028), 0.015);
       envelope.setTargetAtTime(STEADY, start + duration * 0.60, 0.015);
-    }
-    if (duration >= 0.45) {
+    } else if (duration >= 0.45) {
       envelope.setValueAtTime(STEADY, start);
-      envelope.linearRampToValueAtTime(1.42, start + duration * 0.42);
+      envelope.linearRampToValueAtTime(1.42 * level, start + duration * 0.42);
       envelope.linearRampToValueAtTime(STEADY, start + duration * 0.74);
       if (i === notes.length - 1 || notes[i].syl.phraseEnd) {
         // Taper into the breath, then recover in time for the next onset.
@@ -117,6 +119,28 @@ function shapeVowels(envelope, notes, start) {
       }
     }
     start += duration;
+  }
+}
+
+// In CHIMERA, sustained English /eɪ/ and /oʊ/ can sound like /i/ and /u/.
+// Lower the jaw and tongue for the first vowel, preserving the closing glide.
+// Give /ɪ/ a little more room as well so it stays distinct from /i/.
+function openEnglishVowel(g) {
+  var t = g.targets;
+  if (g.label === 'e') {
+    t.jaw += 0.28;
+    t.tbY -= 0.56;
+    t.tbX -= 0.25;
+    t.lipAp += 0.18;
+  } else if (g.label === 'o') {
+    t.jaw += 0.18;
+    t.tbY -= 0.38;
+    t.lipAp += 0.24;
+    t.lipProt -= 0.45;
+  } else if (g.label === 'ɪ') {
+    t.jaw += 0.16;
+    t.tbY -= 0.24;
+    t.tbX -= 0.18;
   }
 }
 
@@ -136,6 +160,7 @@ export async function createVoice(o) {
     fetch(o.data).then(function (res) { if (!res.ok) throw new Error('words: ' + res.status); return res.json(); })
   ]);
   var mod = r[0][1], data = r[1];
+  var english = data.lang === 'en';
   var x = (await WebAssembly.instantiate(mod, {})).exports;
   var enc = new TextEncoder(), dec = new TextDecoder();
   function call(fn, args) {
@@ -221,6 +246,11 @@ export async function createVoice(o) {
   // Extend only the preceding vowel so the next beat stays put. Cut a long
   // run of notes at a line ending if possible, otherwise on a long note near
   // its middle. The engine takes at most 4,000 gestures per phrase.
+  function markBreath(line) {
+    var last = line.length - 1;
+    line[last] = line[last].slice();
+    line[last][4] = 1;
+  }
   var phrases = [], cur = null, prevEnd = -1;
   notes.forEach(function (n) {
     if (!cur) { cur = []; phrases.push(cur); }
@@ -230,6 +260,15 @@ export async function createVoice(o) {
         cur[last] = cur[last].slice();
         cur[last][1] = n[0] - cur[last][0];
       } else { cur = []; phrases.push(cur); }
+    } else if (english && !n[3].melisma && cur[cur.length - 1][3].phraseEnd) {
+      // A long line can run straight into the next one with no written rest.
+      // Leave space after its final consonant, keeping the next attack on time.
+      var end = o.beatToSec(prevEnd);
+      if (end - o.beatToSec(cur[0][0]) >= 3 && end - o.beatToSec(cur[cur.length - 1][0]) >= 0.45) {
+        markBreath(cur);
+        cur = [];
+        phrases.push(cur);
+      }
     }
     cur.push(n);
     prevEnd = n[0] + n[1];
@@ -246,8 +285,7 @@ export async function createVoice(o) {
     }
     if (best < 0) continue;
     var left = ph.slice(0, best + 1), right = ph.slice(best + 1);
-    left[best] = left[best].slice();
-    left[best][4] = 1;     // breathe after this note
+    markBreath(left);
     phrases.splice(i, 1, left, right);
     i--;
   }
@@ -267,6 +305,7 @@ export async function createVoice(o) {
   function planLine(line, body) {
     var plan = call('planSong', { notes: line, options: { body: body, bpm: 60, t0: PRE, vibrato: VIBRATO } });
     plan.gestures.forEach(function (g) {
+      if (english && g.t1 - g.t0 > 0.12) openEnglishVowel(g);
       // Give voiced fricatives more airflow. Ease into vibrato only on holds.
       if (g.label === 'voiced frication' && g.targets.abduction) g.targets.abduction *= 1.45;
       if (g.targets.vibrato) g.targets.vibrato *= Math.max(0, Math.min(1, (g.t1 - g.t0 - 0.17) * 1.84));
@@ -292,9 +331,23 @@ export async function createVoice(o) {
         if (notesIn.length && notesIn[notesIn.length - 1].beats < 0.22 && syl.onsetShare == null) {
           syl = Object.assign({}, syl, { onsetShare: 0.3 });
         }
+        // A sustained vowel leaves room to articulate the following sibilant.
+        if (english && notesIn.length && notesIn[notesIn.length - 1].beats >= 0.45 &&
+            syl.onset && syl.onset.length === 1) {
+          var c = syl.onset[0];
+          if (c.dur == null && (c.ipa === 's' || c.ipa === 'ʃ')) {
+            syl = Object.assign({}, syl, { onset: [Object.assign({}, c, { dur: 0.14 })] });
+          }
+        }
         if (len >= 0.35 && syl.coda && syl.coda.length) {
           syl = Object.assign({}, syl, { coda: syl.coda.map(function (c) {
-            if (c.dur == null && (c.ipa === 'v' || c.ipa === 'z')) return Object.assign({}, c, { dur: 0.105 });
+            if (c.dur != null) return c;
+            if (c.ipa === 'v' || c.ipa === 'z') return Object.assign({}, c, { dur: 0.105 });
+            // Let a single English final consonant carry through the release.
+            if (english && syl.wordEnd && syl.coda.length === 1) {
+              if (c.ipa === 'ŋ') return Object.assign({}, c, { dur: 0.13 });
+              if (c.ipa === 't' && c.aspirated == null) return Object.assign({}, c, { dur: 0.12, aspirated: true });
+            }
             return c;
           }) });
         }
@@ -311,7 +364,7 @@ export async function createVoice(o) {
         }
         node.port.postMessage({ type: 'phrase', t: o.beatToSec(ph[k][0]) - PRE * run.rate, gestures: plan.gestures,
           end: plan.end, replace: first });
-        shapeVowels(expression, notesIn, at);
+        shapeVowels(expression, notesIn, at, english);
         first = false;
         run.sent++;
         try { addSection(notesIn, at); } catch (e) { useLeadOnly(); }

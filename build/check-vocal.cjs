@@ -3,6 +3,50 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
+// Compare the real planner's messages for identical syllables with and without
+// English diction. Keep this independent of audio hardware and worker timing.
+async function checkDiction(page) {
+  const [plain, english] = await page.evaluate(async () => {
+    const { createVoice } = await import('/assets/js/vocal.js');
+    const ctx = new AudioContext();
+    const say = { text: 'say', onset: [{ ipa: 's' }], nucleus: { ipa: 'eɪ' }, coda: [], wordEnd: true };
+    const king = { ...say, text: 'king', onset: [{ ipa: 'k' }], nucleus: { ipa: 'ɪ' }, coda: [{ ipa: 'ŋ' }], phraseEnd: true };
+    const oh = { ...say, text: 'oh', onset: [], nucleus: { ipa: 'oʊ' } };
+    const notes = [[1, 1.5, 62, say], [2.5, 1.5, 64, king], [4, 1, 62, oh]];
+    const results = [];
+    for (const lang of ['none', 'en']) {
+      const data = URL.createObjectURL(new Blob([JSON.stringify({ body: { female: 1, child: 0 }, lang, notes })]));
+      const voice = await createVoice({ ctx, out: ctx.destination, data, beatToSec: b => b,
+        wasm: '/assets/js/vendor/chimera/chimera.wasm', worklet: '/assets/js/voice-worklet.js' });
+      URL.revokeObjectURL(data);
+      const plans = [];
+      const post = MessagePort.prototype.postMessage;
+      try {
+        MessagePort.prototype.postMessage = function (m, ...args) {
+          if (m.type === 'phrase') plans.push(m);
+          return post.call(this, m, ...args);
+        };
+        voice.play(0, 1);
+      } finally {
+        MessagePort.prototype.postMessage = post;
+        voice.close();
+      }
+      const gestures = plans.flatMap(p => p.gestures.map(g => ({ ...g, start: p.t + g.t0, end: p.t + g.t1 })));
+      const vowel = ipa => gestures.find(g => g.label === ipa);
+      results.push({
+        jaw: vowel('e').targets.jaw, glide: vowel('i').start,
+        gap: vowel('o').start - gestures.find(g => g.label === 'breath').end,
+        next: vowel('o').start
+      });
+    }
+    await ctx.close();
+    return results;
+  });
+  console.log('diction', { plain, english });
+  assert.ok(english.jaw > plain.jaw && english.glide === plain.glide, 'open the vowel and preserve its glide');
+  assert.ok(english.gap > plain.gap && english.next === plain.next, 'leave a breath without moving the next vowel');
+}
+
 async function check() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
@@ -13,6 +57,7 @@ async function check() {
     // Only load the singer, with no sequencer, score renderer or third-party scripts.
     const base = process.argv[2] || 'http://localhost:8765';
     await page.goto(new URL('/assets/js/vocal.js', base).href);
+    await checkDiction(page);
     for (const female of [0, 1]) {
       const result = await page.evaluate(async female => {
         const { createVoice } = await import('/assets/js/vocal.js');

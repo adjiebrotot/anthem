@@ -72,6 +72,9 @@ A dedicated Worker running the same file renders the opposite register an octave
 If the worker is unavailable or falls behind, only the lead continues until playback restarts. Both share the
 vowel envelopes, stereo delays and room in `vocal.js`. Within a line the singer connects short gaps up to 160 ms
 at score tempo. Runs over 24 notes split at a line ending or a long note, with up to 150 ms for a breath.
+English tracks also leave space to breathe at marked phrase ends after at least three seconds of singing
+if the last note lasts at least 450 ms at score tempo. Both registers open sustained English vowels and
+allow time for sibilants and final consonants. Written beat positions and the source syllables stay intact.
 The engine takes at most 4,000 gestures per call. For synchronization, score.js
 sends the voice an `anchor` (music time, speed) in the same task as the sequencer's play, jump or speed change, and
 the worklet takes its own `currentTime` for it, so both start on the same render quantum; phrases are sent 8 s
