@@ -142,6 +142,10 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-26: I Am Australian has its words (from the user) and so the Vocal button. Words added to a song that was "instrumental": a LANGS row in
+  g2p.mjs, `language` and the "without its words" sentence in songs.py, then add.py. `--show` found words the CMU dictionary lacks or splits unlike
+  the score (Australian as three syllables, bushie, waltzed, Namatjira): `EN_WORDS` in g2p.mjs gives their IPA, a dot between syllables, used only
+  where the score has as many pieces (tested in check-g2p.mjs). `ipaSyllables()` returns lists of segments: `shape()` them before use.
 - 2026-12-26: The player "suddenly fast forwarded" (user, after the choir PR). An overloaded audio thread does not drop time: Chrome
   queues it, so the music dragged at 0.6 to 0.8 speed while CHIMERA sang on the orchestra's thread, then raced at 3x once it stopped.
   CHIMERA renders at only about 2x real time on a cloud core; the PR's effects and second singer took it over the edge. Now both

@@ -39,4 +39,10 @@ const [cheng] = readPieces('zh', ['cheng!'], () => [{
   voiceLag: 0.09, closing: 0.2, nasalLead: 0.6, onsetShare: 0.55
 }]);
 assert.deepEqual([cheng.voiceLag, cheng.closing, cheng.nasalLead, cheng.onsetShare], [0.09, 0.2, 0.6, undefined]);
+
+// English words with a reading of their own, only where the score has as many syllables
+const en = (...pieces) => readPieces('en', pieces, () => []).map((p) => p && phones(p.onset) + p.nucleus.ipa + phones(p.coda));
+assert.deepEqual(en('Aus', 'tra', 'li', 'an"'), ['ɔ', 'stɹeɪ', 'li', 'ən']);
+assert.deepEqual(en('Aus', 'tra', 'lian'), [null, null, null]);
+assert.deepEqual(en('waltzed'), ['wɔltst']);
 console.log('sung pronunciation ok');
