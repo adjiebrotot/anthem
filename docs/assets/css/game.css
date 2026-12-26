@@ -17,6 +17,8 @@
 .ag-level:hover { border-color: var(--ink-line); }
 .ag-level:has(:checked) { border-color: var(--brand); box-shadow: var(--sticker); }
 .ag-check { padding: 11px 0; border-top: 1px solid var(--border); }
+.ag-check:has(:disabled) { opacity: .5; cursor: default; }
+.ag-check :disabled { cursor: default; }
 .ag-top { display: flex; justify-content: space-between; font-weight: 700; color: var(--muted); }
 .ag-steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; margin-top: 8px; }
 .ag-steps i { height: 6px; border-radius: 99px; background: var(--border); }
@@ -29,7 +31,6 @@
 .ag-left { flex: 1; height: 12px; overflow: hidden; border-radius: 99px; background: var(--border); }
 .ag-left i { display: block; height: 100%; border-radius: 99px; background: var(--gold); transform-origin: left; }
 .ag-clock b { flex: none; min-width: 6.2em; text-align: right; font-variant-numeric: tabular-nums; }
-.ag-clock + .ag-player { margin-top: 12px; }
 .ag-player { display: flex; align-items: center; gap: 14px; }
 .ag-player .pl-play { width: 56px; height: 56px; }
 .ag-player .pl-play:disabled { opacity: .6; cursor: progress; transform: none; }

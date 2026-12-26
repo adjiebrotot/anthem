@@ -16,7 +16,7 @@
   /* What a right answer is worth: FULL points up to SOON seconds after the music starts, then steadily less, LEAST from LATE
      seconds on. Seconds only: a share of the anthem, or the time it has left, would favour the long ones. */
   var FULL = 100, LEAST = 20, SOON = 3, LATE = 30;
-  var began = 0;            // when this question's music first sounded; a pause does not stop the clock
+  var began = 0;            // when this question's music first sounded
   function worth() {
     if (!opts.speed) return 1;
     var sec = began ? (performance.now() - began) / 1000 : 0;
@@ -289,6 +289,13 @@
     raf = requestAnimationFrame(tick);
   }
 
+  // no speed points with pause and rewind: a pause would be free thinking time. The choice comes back with the pause gone
+  var speed = setup.elements.speed, wanted = speed.checked;
+  setup.elements.pause.addEventListener('change', function () {
+    if (this.checked) wanted = speed.checked;
+    speed.disabled = this.checked;
+    speed.checked = !this.checked && wanted;
+  });
   setup.addEventListener('submit', function (e) { e.preventDefault(); begin(); });
   btn.addEventListener('click', function () { if (playing()) pause(); else if (cued) go(); });
   next.addEventListener('click', function () {

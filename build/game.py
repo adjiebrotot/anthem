@@ -78,10 +78,10 @@ def setup(songs: list[dict]) -> str:
         f'<label class="ag-check"><input type="checkbox" name="{key}"{" checked" if on else ""}/><span><b>{name}</b><small>{what}</small></span></label>'
         for key, on, name, what in (
             ('chorus', False, 'Chorus only', 'Hear just the chorus, on repeat.'),
-            ('pause', False, 'Allow pause and rewind', 'The clock for speed points keeps running while you do.'),
+            ('pause', False, 'Allow pause and rewind', 'Stop the music and go back as you like. Turns off Score by speed.'),
             ('speed', True, 'Score by speed', 'A right answer is worth 100 points in the first 3 seconds and falls to 20 at 30 seconds. '
                                               'The length of the anthem makes no difference.')))
-    return f'''<form class="ag-setup" hidden>
+    return f'''<form class="ag-setup" autocomplete="off" hidden>
     <fieldset><legend>Difficulty</legend><div class="ag-levels">{levels}</div></fieldset>
     <fieldset><legend>Options</legend>{options}</fieldset>
     <button type="submit" class="btn btn-primary">Start game</button>
