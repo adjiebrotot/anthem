@@ -102,6 +102,7 @@ Close. Close, Esc and a click outside wait until the file is saved or has failed
 file never waits for it. A MIDI link (`a[download]`) gets the same dialog after its own download. The licence line under the
 download buttons is `.dl-licence`.
 
+`node build/check-g2p.mjs` checks the spelling, IPA and pronunciation timing rules offline.
 With the preview server running, `node build/check-vocal.cjs` checks both registers, the worker and playback after a seek.
 Set `CHROMIUM_PATH` for a system Chromium.
 
