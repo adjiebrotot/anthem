@@ -6,7 +6,7 @@
    (in the page, #amPlayer) turns the player's time into beats. Click a note to play from there.
    Vocal: a voice sings the melody and its words with the orchestra, and the score gets a Voice staff with the words (the
    melody page has them already). Two singers to choose from: the default, CHIMERA (vocal.js), and CHiAKi (chiaki.js), a
-   much larger one, which the default stands in for while it loads.
+   much larger one: until it is ready, the orchestra plays with no vocal.
    PDF: the score again at A4, made into a file by pdf.js in a worker and saved as a download (the Saved dialog,
    site.js). Nothing is stored as PDF. */
 (function () {
@@ -71,9 +71,10 @@
     if (!vocalMod) vocalMod = import(data.vocalJs).catch(function (e) { vocalMod = null; throw e; });
     return vocalMod;
   }
-  // who sings: '' (CHIMERA) or 'chiaki'. A tab that died while CHiAKi was starting had no memory for it: back to the default
+  // who sings: '' (CHIMERA) or 'chiaki'. A tab that died while CHiAKi was starting had no memory for it: Vocal is off,
+  // so that the page does not die again by itself
   var singer = data && data.chiaki && store('am-singer') === 'chiaki' ? 'chiaki' : '', chiakiMod = null, gaveUp = false;
-  if (singer && store('am-chiaki-try') === '1') { singer = ''; gaveUp = true; store('am-singer', ''); store('am-chiaki-try', ''); }
+  if (singer && store('am-chiaki-try') === '1') { vocalOn = false; gaveUp = true; store('am-vocal', '0'); store('am-chiaki-try', ''); }
   function chiakiModule() {
     if (!chiakiMod) chiakiMod = import(data.chiaki.js).catch(function (e) { chiakiMod = null; throw e; });
     return chiakiMod;
@@ -325,7 +326,7 @@
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ': ' + r.status); return r.arrayBuffer(); });
   }
   // the line over the seek bar: what is loading, else how CHiAKi is coming along, else what plays (with CHiAKi's credit)
-  var msgNow = '', msgVoice = '', msgTimer = 0, chiakiOut = false;     // chiakiOut: it could not sing here, the default voice does
+  var msgNow = '', msgVoice = '', msgTimer = 0, chiakiOut = false;     // chiakiOut: it could not sing here, there is no vocal
   function sayAll() {
     if (title) title.textContent = msgNow || msgVoice || titleText + (singer && vocalOn && !chiakiOut ? ', vocal: CHiAKi (DiffSinger)' : '');
   }
@@ -488,24 +489,24 @@
     if (vocalOn && !voice) sing();
   }
   /* the voice: loaded with the orchestra when Vocal is on, or when the reader turns it on. CHiAKi is ready at once when this
-     song was sung here before, else as soon as the default voice can stand in for it (chiaki.js) */
+     song was sung here before; else the orchestra plays without a voice until it is (chiaki.js). CHIMERA never sings for it */
   function makeVoice() {
     var words = data.vocal, turn = voiceTurn;
     function tell(msg, brief) { if (turn === voiceTurn) sayVoice(msg, brief); }
-    function chimera(out) {
+    if (!singer) {
       return vocalModule().then(function (m) {
-        return m.createVoice({ ctx: ctx, out: out, volume: vvol, wasm: data.vocalWasm, worklet: data.vocalWorklet, data: words,
+        return m.createVoice({ ctx: ctx, out: master, volume: vvol, wasm: data.vocalWasm, worklet: data.vocalWorklet, data: words,
           secToBeat: secToBeat, beatToSec: beatToSec });
       });
     }
-    if (!singer) return chimera(master);
+    chiakiOut = false;
     return Promise.all([vocalModule(), chiakiModule()]).then(function (r) {
       return r[1].createVoice({ ctx: ctx, out: master, volume: vvol, worklet: data.vocalWorklet, worker: data.chiaki.worker, words: data.chiaki.words,
-        manifest: data.chiaki.manifest, data: words, beatToSec: beatToSec, phrasesOf: r[0].phrasesOf, standIn: chimera,
+        manifest: data.chiaki.manifest, data: words, beatToSec: beatToSec, phrasesOf: r[0].phrasesOf,
         at: function () { return playing() && vpos ? vNow() : pendingSec; }, rate: function () { return rate; }, tell: tell });
     }).catch(function (e) {
-      tell('CHiAKi could not sing here (' + e.message + '), so the default voice does', true);
-      return chimera(master);
+      tell('CHiAKi could not sing here (' + e.message + '), so there is no vocal', true);
+      throw e;
     });
   }
   function ensureVoice() {
@@ -523,8 +524,11 @@
     }, function (e) {
       if (voiceLoading !== mine) return vocalOn ? ensureVoice() : null;
       voiceLoading = null;
-      say('The voice could not sing here (' + e.message + ')');
-      setTimeout(function () { say(''); }, 4000);
+      if (singer) say('');       // makeVoice() has said why
+      else {
+        say('The voice could not sing here (' + e.message + ')');
+        setTimeout(function () { say(''); }, 4000);
+      }
       throw e;
     });
     return voiceLoading;
@@ -555,7 +559,7 @@
     bar.hidden = false;
     ui(0);
     sayAll();
-    if (gaveUp && data.vocal) sayVoice('CHiAKi did not get started last time, so the default voice is back', true);
+    if (gaveUp && data.vocal) sayVoice('CHiAKi did not get started last time, so Vocal is off', true);
     btn.addEventListener('click', toggle);
     seek.addEventListener('input', function () { jump(seek.value / 1000 * total); });
     var sp = bar.querySelector('.pl-speed');

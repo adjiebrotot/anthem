@@ -97,12 +97,13 @@ one, on the processor with up to 3 more Workers for the sound. It sings a line (
 (`lead`) and with each vowel on its beat. What keeps it smooth:
 - Nothing waits for the 112 MB. They are fetched in parts when the reader picks CHiAKi (not before), kept in Cache Storage
   (`chiaki-voice`, each part checked against its hash, a lost connection costs one part), with the progress over the seek bar.
-- CHIMERA sings (`standIn`) until CHiAKi can keep ahead to the end of the song (`onTime()`, from the pace measured on this device,
-  `am-chiaki-pace`); it takes over between two lines. On a slow device that is the next time around (Repeat is on by default).
+- Until CHiAKi can keep ahead to the end of the song (`onTime()`, from the pace measured on this device, `am-chiaki-pace`) the
+  orchestra plays with no vocal, and the player's line says why. CHIMERA never sings for it and is not loaded (the user's rule: a reader
+  who picked CHiAKi hears CHiAKi or nobody). It comes in between two lines. On a slow device that is the next time around (Repeat is on by default).
 - Every line sung is kept (`chiaki-sung`, the newest 150 MB): an anthem heard before starts at once and loads no model.
   `REV` in chiaki.js is part of the key: raise it when the same line would sound different.
-- When it fails, the player says so and CHIMERA sings; a graphics card that fails is followed by the processor (`am-chiaki-nogpu`). A tab that
-  died while the models started (`am-chiaki-try`) opens with CHIMERA, and says why. Vocal off or the other singer stops its download and its work.
+- When it fails, the player says so and there is no vocal; a graphics card that fails is followed by the processor (`am-chiaki-nogpu`). A tab that
+  died while the models started (`am-chiaki-try`) opens with Vocal off, and says why. Vocal off or the other singer stops its download and its work.
 Its terms ask for the credit "Vocal: CHiAKi (DiffSinger)", the voicebank version and a link to the terms (the FAQ, `chiaki_answer()` in
 pages.py; `check.py site` looks), and forbid giving the voicebank away by itself or using its portrait here.
 A language needs a `BASE` row in chiaki-words.js only to sound native: without one its IPA is read with the common sounds (`ANY`).
@@ -125,7 +126,7 @@ download buttons is `.dl-licence`.
 
 `node build/check-g2p.mjs` checks the spelling, IPA and pronunciation timing rules offline, and that CHiAKi has a sound for every
 syllable of every anthem. With the preview server running, `node build/check-vocal.cjs` checks both registers, the audio thread's mixer,
-playback after a seek, CHiAKi's scheduling with a stand-in Worker (`check-vocal.cjs <base URL> chiaki` for that alone), and on a real page
+playback after a seek, CHiAKi's scheduling with a stand-in Worker and a page where CHiAKi is not ready (`check-vocal.cjs <base URL> chiaki` for those alone), and on a real page
 that the voice is loaded before the first note and the audio clock keeps its pace. Run it on a quiet machine: a busy one makes the voice late.
 Set `CHROMIUM_PATH` for a system Chromium.
 
@@ -162,6 +163,9 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-26: CHIMERA no longer sings while CHiAKi is not ready (user): the orchestra plays without a voice instead, also when CHiAKi fails. With no
+  voice to hand over to, a line is decided as late as its start, not 1.6 s before it. Shipped without anthem-orchestra: the new `?v=` of
+  chiaki.js and score.js and the FAQ sentence in every page, each page's answer compared with `pages.chiaki_answer()`.
 - 2026-12-26: CHiAKi, a second singer (DiffSinger, 112 MB) that runs in the browser. What it took: cut the diffusion loops out of the ONNX graphs and
   step them in JS (a jump stops it, a second-order solver needs a third of the steps); 8-bit weights with a scale per channel, unfolded again
   for the heavy models (`session.disable_quant_qdq`), else WebGPU and wasm run them slowly; clear `graph.value_info` after cutting, or the browser
