@@ -1,5 +1,5 @@
 """/national-anthem-guessing-game/: hear a national anthem, pick its country from four flags, ten anthems a game, at three
-levels (EASY, BIG) and with three options (docs/assets/js/game.js, docs/assets/css/game.css).
+levels (EASY, BIG) and with four options (docs/assets/js/game.js, docs/assets/css/game.css).
 
     $PY build/game.py                  # the page and its share image, from docs/ and the manifest (no anthem-orchestra)
     $PY build/game.py --no-render      # keep the share image
@@ -29,12 +29,11 @@ TITLE = 'National Anthem Guessing Game: Name the Country by Ear'
 ROUNDS = 10
 # The levels, by country page. Easy: the countries most people know. Medium: also the big ones people hear about less (25
 # million people or a million km2, and up). Hard: all, so an anthem named in neither list is in Hard alone.
-EASY = set('''argentina australia austria belgium brazil canada chile china cuba denmark egypt finland france germany greece india
-indonesia iran ireland israel italy japan malaysia mexico netherlands new-zealand north-korea norway pakistan philippines poland
-portugal russia saudi-arabia scotland singapore south-africa south-korea spain sweden switzerland taiwan thailand turkiye uae
-ukraine united-kingdom united-states vietnam wales'''.split())
-BIG = set('''afghanistan algeria angola bangladesh bolivia cameroon colombia dr-congo ethiopia ghana iraq ivory-coast kazakhstan
-kenya madagascar mali mongolia morocco mozambique myanmar nepal niger nigeria peru sudan tanzania uganda uzbekistan venezuela
+EASY = set('''argentina australia belgium brazil canada china finland france germany greece india indonesia iran ireland israel
+italy japan malaysia mexico mongolia netherlands new-zealand north-korea norway philippines poland portugal russia saudi-arabia
+singapore south-africa south-korea spain sweden thailand turkiye uae ukraine united-kingdom united-states vietnam'''.split())
+BIG = set('''afghanistan algeria angola bangladesh bolivia cameroon colombia dr-congo egypt ethiopia ghana iraq ivory-coast kazakhstan
+kenya madagascar mali morocco mozambique myanmar nepal niger nigeria pakistan peru sudan tanzania uganda uzbekistan venezuela
 yemen'''.split())
 SAME = 0.7     # tunes this alike are one tune: South Africa, Tanzania and Zambia are 0.78 and up, the next pair 0.65
 
@@ -78,6 +77,7 @@ def setup(songs: list[dict]) -> str:
         f'<label class="ag-check"><input type="checkbox" name="{key}"{" checked" if on else ""}/><span><b>{name}</b><small>{what}</small></span></label>'
         for key, on, name, what in (
             ('chorus', False, 'Chorus only', 'Hear just the chorus, on repeat.'),
+            ('flags', False, 'Show flag only', 'The country names stay hidden until you answer.'),
             ('pause', False, 'Allow pause and rewind', 'Stop the music and go back as you like. Turns off Score by speed.'),
             ('speed', True, 'Score by speed', 'A right answer is worth 100 points in the first 3 seconds and falls to 20 at 30 seconds. '
                                               'The length of the anthem makes no difference.')))
