@@ -271,7 +271,8 @@ L.ga = [
   ['ph', 'f'], ['sh', 'h'], ['th', 'h'], ['s(?=[eéií])', 'ʃ'], ['(?<=[eéií])s', 'ʃ'], ['nn', 'n'], ['ll', 'l'],
   ['á', 'a'], ['é', 'e'], ['í', 'i'], ['ó', 'o'], ['ú', 'u'], ['e' + END, 'ə'], ['c', 'k'], ['r', 'ɾ'],
 ];
-L.id = L.ms;
+// These common Indonesian words use a full e where the open-syllable rule predicts a schwa.
+L.id = [['(?<=^indon)e(?=sia)', 'e'], ['(?<=^merd)e(?=ka)', 'e'], ...L.ms];
 // Hungarian: digraphs first; plain s is [ʃ], sz [s]; short a is the rounded [ɒ]
 L.hu = [
   ['ccs', 'tʃ'], ['cs', 'tʃ'], ['dzs', 'dʒ'], ['dz', 'd z'], ['ggy', 'ɟ'], ['gy', 'ɟ'], ['lly', 'j'], ['ly', 'j'],
@@ -513,6 +514,26 @@ function clean(s) {
   return o;
 }
 
+// CHIMERA supplies its own aspiration when a stop has no explicit setting. In
+// these readings plain stops lack the puff of air marked by ʰ. Set false after
+// shape() has cleaned the segments, or it gets dropped along with unused flags.
+const PLAIN_STOPS = new Set(['id', 'ms', 'fil', 'sw', 'ko-RR', 'ko-MR', 'th']);
+function sungShape(lang, segs) {
+  const syl = shape(segs);
+  if (PLAIN_STOPS.has(lang)) {
+    for (const c of [...syl.onset, ...syl.coda]) {
+      if (/^(p|t|k|ts|tɕ|tʃ|c)$/.test(c.ipa) && c.aspirated == null) c.aspirated = false;
+    }
+  }
+  // Start an aspirated Thai onset early enough for the vowel to land on
+  // the beat. Limit the time taken from the preceding note in quick runs.
+  if (lang === 'th' && syl.onset.some((c) => c.aspirated)) {
+    syl.voiceLag = 0.05;
+    syl.onsetShare = 0.45;
+  }
+  return syl;
+}
+
 /* ------------------------------------------------------------------ a word read by CHIMERA, shared over the pieces */
 
 /** CHIMERA read the word as `syls` (its own syllables); the score sings it as `pieces`. Share the phonemes out:
@@ -605,11 +626,14 @@ export function readPieces(lang, pieces, chimera) {
     return bare.map((p) => {
       const py = p.toLowerCase().replace(/ü/g, 'v').replace(/[^a-zv]/g, '');
       const s = py ? chimera('lyricsToSyllables', { text: py + '1' }) : [];
-      return s.length === 1 ? { onset: s[0].onset, nucleus: s[0].nucleus, coda: s[0].coda, ...(s[0].closing ? { closing: s[0].closing } : {}), ...(s[0].nasalLead ? { nasalLead: s[0].nasalLead } : {}) }
-        : shape(readWord('ms', [p])[0]);
+      if (s.length !== 1) return shape(readWord('ms', [p])[0]);
+      // Keep the pinyin reader's delay from consonant release to voicing.
+      // The player still budgets onset time according to playback speed.
+      const { onset, nucleus, coda, closing, nasalLead, voiceLag } = s[0];
+      return { onset, nucleus, coda, closing, nasalLead, voiceLag };
     });
   }
-  return readWord(lang, bare).map(shape);
+  return readWord(lang, bare).map((segs) => sungShape(lang, segs));
 }
 
 /** Two syllables the lyrics put on one note ("na u" for 나 + 우, "norae"): both of them per piece, else null. Only for
@@ -621,7 +645,7 @@ export function twoOnANote(lang, pieces) {
     const v = segs.flatMap((s, i) => (isVowel(s) ? [i] : []));
     if (v.length !== 2) return null;
     const cut = Math.max(v[0] + 1, v[1] - 1);     // the consonant before the second vowel goes with it
-    return [shape(segs.slice(0, cut)), shape(segs.slice(cut))];
+    return [sungShape(lang, segs.slice(0, cut)), sungShape(lang, segs.slice(cut))];
   });
 }
 
@@ -748,12 +772,15 @@ function sim(a, b) {         // 2 * longest common subsequence / total length
  *  the syllable spelled out; then a consonant goes to the piece whose letters start or end with it. null when the
  *  IPA cannot be this line (its syllables far from the notes: a wrong match). */
 export function readIpaLine(ipa, pieces, wordEnds, lang, fallback) {
+  // Swahili prenasalized consonants need a nasal target the planner knows.
+  // A standalone ⁿ before a syllable break already has its own score note.
+  if (lang === 'sw') ipa = ipa.replace(/ᵑ/g, 'ŋ').replace(/ⁿ(?=[dz])/g, 'n');
+  // Filipino -iw sustains the front vowel, then closes to w (not a rising /jʊ/).
+  if (lang === 'fil') ipa = ipa.replace(/ɪʊ/g, 'ɪw');
   // languages of one-syllable words, transcribed without dots (Vietnamese): a word's vowels are one nucleus
   const syls = ipaSyllables(ipa, ['vi', 'th', 'lo', 'km', 'my', 'zh'].includes(lang));
   const n = pieces.length, m = syls.length;
   if (m < n - 2 || m > n + Math.max(2, Math.ceil(0.25 * n))) return null;
-  // a plain p t k in IPA is unaspirated (the transcription writes ʰ where it is not)
-  for (const sy of syls) for (const u of [...sy.onset, ...sy.coda]) if (/^(p|t|k|ts|tɕ|tʃ|c)$/.test(u.ipa) && !u.aspirated) u.aspirated = false;
   const segs = syls.map((s) => [...s.onset, ...s.nucleus, ...s.coda]);
   const lat = segs.map(latinOf), pl = pieces.map(letters);
   const INF = 1e9, cost = [], from = [];
@@ -805,7 +832,7 @@ export function readIpaLine(ipa, pieces, wordEnds, lang, fallback) {
     flat[k] = [...a.slice(0, aEnd), ...cl.slice(0, best)];
     flat[k + 1] = [...cl.slice(best), ...b.slice(bOn)];
   }
-  const parts = flat.map((f, k) => (f ? shape(f) : fallback ? fallback(pieces[k]) : null));
+  const parts = flat.map((f, k) => (f ? sungShape(lang, f) : fallback ? fallback(pieces[k]) : null));
   return { parts, exact, n: m };
 }
 
