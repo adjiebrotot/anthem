@@ -2,9 +2,10 @@
    words that the score shows while it sings.
 
    The voice is CHIMERA (github.com/jamesondh/chimera-vocal-synth, MIT): a physical model of the human airway,
-   compiled to wasm (/assets/js/vendor/chimera/chimera.wasm). It runs twice: here, on the main thread, it plans each
+   compiled to wasm (/assets/js/vendor/chimera/chimera.wasm). Here, on the main thread, it plans each
    phrase (planSong: the syllables of build/vocal.mjs on their notes, timed by the orchestra MIDI's tempo map and the
-   player's speed); in the AudioWorklet (voice-worklet.js) it sings them, on the orchestra's AudioContext. play()
+   player's speed); in the AudioWorklet (voice-worklet.js) the lead sings on the orchestra's AudioContext. A
+   Worker renders the other register ahead of playback. Both follow the same score, an octave apart. play()
    anchors the music's clock in the worklet (call it in the same task as the sequencer's play, jump or speed change)
    and a phrase is sent with the music's time it starts at. Phrases are sent a few seconds ahead as the music plays;
    a jump, a pause or a new speed sends them again from there. score.js imports this module the first time the
@@ -12,39 +13,86 @@
 
 var PRE = 0.4;          // a phrase's plan starts this long (s) before its first beat: room for its first consonants
 var AHEAD = 8;          // phrases are sent this far (s) ahead of the music
-var VOICE_DB = -10;     // CHIMERA sings at about -12 LUFS: this puts it at about -22, under the orchestra's -16
-var VIBRATO = 21;       // cents on held vowels
+var VOICE_DB = -14;     // both sections together sit under the orchestra at the slider midpoint
+var VIBRATO = 31;       // maximum depth in cents, reserved for longer vowels
+var STEADY = 1.16;      // compensate for the cut in the vowel band
 
 /* ------------------------------------------------------------------ the singer */
 
 var engines = new Map();
-var STEADY = 1.05;    // compensate gently for the cut in the vowel band
 
 function connectSinger(ctx, node, gain) {
   // Ease the strong vowel resonance without dulling consonants. Keep the direct path
   // delay-free so the singer still follows the orchestra on jumps and tempo changes.
   var tone = ctx.createBiquadFilter(), expression = ctx.createGain();
   tone.type = 'peaking';
-  tone.frequency.value = 950;
+  tone.frequency.value = 820;
   tone.Q.value = 0.85;
-  tone.gain.value = -3;
-  node.connect(tone).connect(expression).connect(gain);
+  tone.gain.value = -3.0;
+  node.connect(tone).connect(expression);
+  var backing = ctx.createGain();
+  backing.connect(tone);
+
+  // Keep a clear, centered attack. Spread the sustained sound with short delays
+  // that drift independently in pitch, at breathing and vibrato rates.
+  var group = ctx.createGain(), lead = ctx.createGain();
+  lead.gain.value = 0.63;
+  var air = ctx.createBiquadFilter();
+  air.type = 'highshelf';
+  air.frequency.value = 4600;
+  air.gain.value = 5;
+  expression.connect(air).connect(lead).connect(group);
+  var delays = [], waves = [];
+  function modulate(param, rate, depth) {
+    var wave = ctx.createOscillator(), amount = ctx.createGain();
+    wave.frequency.value = rate;
+    amount.gain.value = depth;
+    wave.connect(amount).connect(param);
+    wave.onended = function () { amount.disconnect(); };
+    wave.start();
+    waves.push(wave);
+  }
+  function spread() {
+    delays.forEach(function (echo, i) {
+      modulate(echo.delayTime, 0.65 + (i * 5 % 8) * 0.145, (i % 2 ? -1 : 1) * 0.00195);
+      modulate(echo.delayTime, 4.65 + (i * 3 % 8) * 0.28, (i % 3 ? 1 : -1) * 0.00052);
+    });
+  }
+  function stop() {
+    waves.forEach(function (wave) { wave.stop(); });
+    waves = [];
+  }
+  for (var i = 0; i < 8; i++) {
+    var echo = ctx.createDelay(0.05), side = ctx.createStereoPanner(), mix = ctx.createGain();
+    echo.delayTime.value = 0.008 + i * 0.0038;
+    side.pan.value = (i % 2 ? 1 : -1) * (0.28 + i * 0.075);
+    mix.gain.value = 0.30;
+    expression.connect(echo).connect(side).connect(mix).connect(group);
+    delays.push(echo);
+  }
+  var warmth = ctx.createBiquadFilter();
+  warmth.type = 'highshelf';
+  warmth.frequency.value = 2150;
+  warmth.gain.value = -1.5;
+  group.connect(warmth).connect(gain);
 
   // Quiet stereo reflections, with a short pre-delay to leave the diction clear.
   var room = ctx.createConvolver(), wet = ctx.createGain();
-  var ir = ctx.createBuffer(2, Math.ceil(ctx.sampleRate * 0.64), ctx.sampleRate);
+  var ir = ctx.createBuffer(2, Math.ceil(ctx.sampleRate * 1.65), ctx.sampleRate);
   var seed = 37;
   for (var channel = 0; channel < 2; channel++) {
     var samples = ir.getChannelData(channel);
     for (var j = Math.ceil(ctx.sampleRate * 0.022); j < samples.length; j++) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      samples[j] = (seed / 2147483648 - 1) * Math.exp(-11 * j / ctx.sampleRate);
+      samples[j] = (seed / 2147483648 - 1) * Math.exp(-4.15 * j / ctx.sampleRate);
     }
   }
   room.buffer = ir;
-  wet.gain.value = 0.16;
-  expression.connect(room).connect(wet).connect(gain);
-  return expression.gain;
+  wet.gain.value = 0.96;
+  var shade = ctx.createBiquadFilter();
+  shade.frequency.value = 4200;
+  group.connect(shade).connect(room).connect(wet).connect(gain);
+  return { envelope: expression.gain, start: spread, stop: stop, backing: backing };
 }
 
 // The planner runs at 60 bpm, so a beat here is one second at the chosen playback
@@ -53,13 +101,18 @@ function shapeVowels(envelope, notes, start) {
   for (var i = 0; i < notes.length; i++) {
     var duration = notes[i].beats;
     while (i + 1 < notes.length && notes[i + 1].syl.melisma) duration += notes[++i].beats;
+    // Brief notes lose most of their energy to consonant closures.
+    if (duration < 0.24) {
+      envelope.setTargetAtTime(1.4, Math.max(0, start - 0.028), 0.015);
+      envelope.setTargetAtTime(STEADY, start + duration * 0.60, 0.015);
+    }
     if (duration >= 0.45) {
       envelope.setValueAtTime(STEADY, start);
-      envelope.linearRampToValueAtTime(1.26, start + duration * 0.42);
-      envelope.linearRampToValueAtTime(STEADY, start + duration * 0.86);
-      if (i === notes.length - 1) {
+      envelope.linearRampToValueAtTime(1.42, start + duration * 0.42);
+      envelope.linearRampToValueAtTime(STEADY, start + duration * 0.74);
+      if (i === notes.length - 1 || notes[i].syl.phraseEnd) {
         // Taper into the breath, then recover in time for the next onset.
-        envelope.linearRampToValueAtTime(0.72, start + duration);
+        envelope.linearRampToValueAtTime(0.69, start + duration);
         envelope.setTargetAtTime(STEADY, start + duration, 0.045);
       }
     }
@@ -107,19 +160,77 @@ export async function createVoice(o) {
   // the reader's voice volume v (0 to 1, the slider; 0.5 is VOICE_DB): (2v)^2 times, so +12 dB at the top, silent at 0
   function level(v) { return Math.pow(10, VOICE_DB / 20) * Math.pow(2 * Math.max(0, Math.min(1, v)), 2); }
   gain.gain.value = level(o.volume === undefined ? 0.5 : o.volume);
-  var expression = connectSinger(ctx, node, gain);
+  var gate = ctx.createGain();  // fade both dry sound and room tail on stop
+  var singer = connectSinger(ctx, node, gate), expression = singer.envelope;
+  gate.connect(gain);
   gain.connect(o.out);
   var notes = data.notes || [];
   node.port.postMessage({ type: 'body', female: data.body.female, child: data.body.child });
   if (notes.length) node.port.postMessage({ type: 'source', values: { f0: 440 * Math.pow(2, (notes[0][2] - 69) / 12),
-    voiced: true, pressure: 9, tension: 0.55 } });
+    voiced: true, pressure: 8.1, tension: 0.51, brightness: 0.22, breathiness: 0.23, roughness: 0.07, drift: 10, vibratoRate: 5.9 } });
 
-  // phrases: runs of notes with no rest between them, each planned on its own (as CHIMERA's own player does). A long
-  // run (an anthem sung on a vowel, a verse without a rest) is cut at a breath: a line's end, else a long note near
-  // its middle, which gives the breath a little of its time (the engine takes at most 4,000 gestures a phrase)
+  // Give the other register its own vocal tract and vibrato. Only the lead
+  // runs on the audio thread. The worker can fail without interrupting it.
+  var section = { female: data.body.female ? 0 : 1, child: 0 };
+  var octave = section.female ? 12 : -12;
+  var worker = null, sources = new Set();
+  function stopSection() {
+    singer.backing.gain.cancelScheduledValues(ctx.currentTime);
+    singer.backing.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
+    if (worker) worker.terminate();
+    worker = null;
+    sources.forEach(function (source) { source.stop(ctx.currentTime + 0.04); });
+    sources.clear();
+  }
+  function useLeadOnly() {
+    run.solo = true;
+    stopSection();
+  }
+  function addSection(notesIn, at) {
+    if (!window.Worker || run.solo) return;
+    if (!worker) {
+      var w = new Worker(o.worklet);
+      worker = w;
+      singer.backing.gain.setTargetAtTime(0.94, ctx.currentTime + 0.05, 0.01);
+      w.onmessage = function (e) {
+        if (worker !== w) return;
+        var m = e.data, late = Math.max(0, ctx.currentTime - m.at);
+        // The first block includes PRE seconds of lead-in. Never play
+        // late syllables out of sync if this device cannot keep up.
+        if (late > (m.first ? 0.2 : 0.015)) { useLeadOnly(); return; }
+        var buffer = ctx.createBuffer(1, m.pcm.length, ctx.sampleRate);
+        buffer.copyToChannel(m.pcm, 0);
+        var part = ctx.createBufferSource();
+        part.buffer = buffer;
+        part.connect(singer.backing);
+        sources.add(part);
+        part.onended = function () { sources.delete(part); };
+        part.start(m.at + late, late);
+      };
+      w.onerror = function () { if (worker === w) useLeadOnly(); };
+      w.postMessage({ type: 'init', module: mod, rate: ctx.sampleRate, body: section,
+        source: { f0: 440 * Math.pow(2, (notesIn[0].midi + octave - 69) / 12),
+          pressure: 8.1, tension: 0.49, brightness: 0.22, breathiness: 0.26, roughness: 0.08, drift: 8, vibratoRate: 5.4 } });
+    }
+    var other = notesIn.map(function (note) { return { midi: note.midi + octave, beats: note.beats, syl: note.syl }; });
+    var plan = planLine(other, section);
+    worker.postMessage({ at: at - PRE + 0.008, gestures: plan.gestures, end: plan.end });
+  }
+
+  // Treat short articulation gaps within a line as time for the next consonant.
+  // Extend only the preceding vowel so the next beat stays put. Cut a long
+  // run of notes at a line ending if possible, otherwise on a long note near
+  // its middle. The engine takes at most 4,000 gestures per phrase.
   var phrases = [], cur = null, prevEnd = -1;
   notes.forEach(function (n) {
-    if (!cur || n[0] - prevEnd > 1e-3) { cur = []; phrases.push(cur); }
+    if (!cur) { cur = []; phrases.push(cur); }
+    else if (n[0] - prevEnd > 1e-3) {
+      var last = cur.length - 1;
+      if (!cur[last][3].phraseEnd && o.beatToSec(n[0]) - o.beatToSec(prevEnd) <= 0.16) {
+        cur[last] = cur[last].slice();
+        cur[last][1] = n[0] - cur[last][0];
+      } else { cur = []; phrases.push(cur); }
+    }
     cur.push(n);
     prevEnd = n[0] + n[1];
   });
@@ -147,7 +258,20 @@ export async function createVoice(o) {
     if (expression.cancelAndHoldAtTime) expression.cancelAndHoldAtTime(ctx.currentTime);
     else expression.cancelScheduledValues(ctx.currentTime);
     expression.setTargetAtTime(STEADY, ctx.currentTime, 0.015);
+    stopSection();
+    singer.stop();
+    gate.gain.cancelScheduledValues(ctx.currentTime);
+    gate.gain.setTargetAtTime(0, ctx.currentTime, 0.018);
     node.port.postMessage({ type: 'stop' });
+  }
+  function planLine(line, body) {
+    var plan = call('planSong', { notes: line, options: { body: body, bpm: 60, t0: PRE, vibrato: VIBRATO } });
+    plan.gestures.forEach(function (g) {
+      // Give voiced fricatives more airflow. Ease into vibrato only on holds.
+      if (g.label === 'voiced frication' && g.targets.abduction) g.targets.abduction *= 1.45;
+      if (g.targets.vibrato) g.targets.vibrato *= Math.max(0, Math.min(1, (g.t1 - g.t0 - 0.17) * 1.84));
+    });
+    return plan;
   }
   function audioAt(sec) { return run.a0 + (sec - run.t0) / run.rate; }
   function sendUntil(limit) {
@@ -163,15 +287,34 @@ export async function createVoice(o) {
         if (i === k && syl.melisma) syl = Object.assign({}, syl, { melisma: undefined });
         var len = (o.beatToSec(b + d) - o.beatToSec(b)) / run.rate;
         if (ph[i][4]) len -= Math.min(0.15, 0.3 * len);      // the breath where a long run was cut
+        // CHIMERA fits this onset into the previous note. On fast runs
+        // reserve most of that note for its vowel, respecting explicit timing.
+        if (notesIn.length && notesIn[notesIn.length - 1].beats < 0.22 && syl.onsetShare == null) {
+          syl = Object.assign({}, syl, { onsetShare: 0.3 });
+        }
+        if (len >= 0.35 && syl.coda && syl.coda.length) {
+          syl = Object.assign({}, syl, { coda: syl.coda.map(function (c) {
+            if (c.dur == null && (c.ipa === 'v' || c.ipa === 'z')) return Object.assign({}, c, { dur: 0.105 });
+            return c;
+          }) });
+        }
         notesIn.push({ midi: ph[i][2], beats: len, syl: syl });
       }
       try {
-        var plan = call('planSong', { notes: notesIn, options: { body: data.body, bpm: 60, t0: PRE, vibrato: VIBRATO } });
+        var plan = planLine(notesIn, data.body);
+        if (first) {
+          // Keep the previous release muted during the silent lead-in after
+          // a seek. Open just before the first consonants, even at half speed.
+          var breath = plan.gestures.find(function (g) { return g.targets.breath > 0; });
+          var onset = breath ? Math.max(0, breath.t0 - breath.rampIn - 0.06) : 0;
+          gate.gain.setTargetAtTime(1, Math.max(ctx.currentTime, at - PRE + onset), 0.012);
+        }
         node.port.postMessage({ type: 'phrase', t: o.beatToSec(ph[k][0]) - PRE * run.rate, gestures: plan.gestures,
           end: plan.end, replace: first });
         shapeVowels(expression, notesIn, at);
         first = false;
         run.sent++;
+        try { addSection(notesIn, at); } catch (e) { useLeadOnly(); }
       } catch (e) { if (window.console) console.warn(e); }
       run.p++; run.k = 0;
     }
@@ -184,6 +327,7 @@ export async function createVoice(o) {
       node.port.postMessage({ type: 'anchor', sec: sec, rate: rate || 1 });
       if (!notes.length) return;
       if (ctx.state !== 'running') ctx.resume();
+      singer.start();
       run = { a0: ctx.currentTime, t0: sec, rate: rate || 1, p: 0, k: 0, sent: 0 };
       // the first note far enough ahead to sing its consonants on time (a held syllable's later notes are skipped)
       var soon = ctx.currentTime + PRE + 0.08;

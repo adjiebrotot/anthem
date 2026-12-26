@@ -65,17 +65,20 @@ offer the full orchestra, the part alone or the orchestra without it (channel mu
 channel, spessasynth's multi-port numbering).
 
 **Vocal** (the `Vocal` button, off by default, remembered as `am-vocal`). score.js imports `vocal.js`, which
-loads CHIMERA (1.2 MB wasm, 425 KB gzipped) twice: on the main thread it plans each phrase (`planSong`: the
-`-vocal.json` syllables on their notes, seconds from the tempo map and the speed; pronounced from Wikipedia's IPA where
-`build/ipa/` has the line, else from the spelling), in `voice-worklet.js` on the
-orchestra's AudioContext it sings them. A phrase is a run of notes without a rest (a run over 24 notes is cut at a
-line end or a long note, which gives up 0.15 s for a breath: the engine takes 4,000 gestures a call). Sync: score.js
+compiles CHIMERA (1.2 MB wasm, 425 KB gzipped) once per AudioContext. On the main thread, `planSong` fits the
+`-vocal.json` syllables to the notes at the current tempo and playback speed. Pronunciation comes from Wikipedia's
+IPA where `build/ipa/` has the line, otherwise from spelling. The AudioWorklet in `voice-worklet.js` sings the lead.
+A dedicated Worker running the same file renders the opposite register an octave away, in half-second blocks.
+If the worker is unavailable or falls behind, only the lead continues until playback restarts. Both share the
+vowel envelopes, stereo delays and room in `vocal.js`. Within a line the singer connects short gaps up to 160 ms
+at score tempo. Runs over 24 notes split at a line ending or a long note, with up to 150 ms for a breath.
+The engine takes at most 4,000 gestures per call. For synchronization, score.js
 sends the voice an `anchor` (music time, speed) in the same task as the sequencer's play, jump or speed change, and
 the worklet takes its own `currentTime` for it, so both start on the same render quantum; phrases are sent 8 s
 ahead with their music time. score.js keeps its own clock of the music for this (`vpos`): spessasynth's main-thread
-`currentTime` is stale right after a jump and only corrected when 50 ms off. Level: CHIMERA is about -12 LUFS raw,
-the voice gain -10 dB (about -22 LUFS, under the orchestra's -16); the slider beside Vocal (`.pl-vvol`, stored as
-`am-vocal-vol`, 0.5 = that level) scales it by (2v)^2: +12 dB at the top, silent at 0. With Vocal on, `withVoice()` merges the
+`currentTime` is stale right after a jump and only corrected when 50 ms off. The mixed vocal gain is -14 dB
+at the midpoint. The slider beside Vocal (`.pl-vvol`, stored as
+`am-vocal-vol`) scales it by (2v)^2, +12 dB at the top and silent at 0. With Vocal on, `withVoice()` merges the
 melody page's MEI (multi-measure rests written out, ids `v-`, its key changes kept for a transposing part) into the
 page's as a Voice staff on top, so the words show and light up; the melody page is its own lead sheet. PDFs are
 made from the page's own MEI (no Voice staff). EU and Spain have no words: the voice sings their tune on "ah" and "lo".
@@ -95,6 +98,9 @@ Close. Close, Esc and a click outside wait until the file is saved or has failed
 (Display 2) under Close, never beside or above a button, labelled, filled once per page view and only on the live domain; the
 file never waits for it. A MIDI link (`a[download]`) gets the same dialog after its own download. The licence line under the
 download buttons is `.dl-licence`.
+
+With the preview server running, `node build/check-vocal.cjs` checks both registers, the worker and playback after a seek.
+Set `CHROMIUM_PATH` for a system Chromium.
 
 Node with Playwright (pre-installed in cloud sessions) runs `build/render.cjs`. Local preview:
 `python3 -m http.server -d docs 8765`; off the live domain the ad slots show as labelled boxes. In headless tests route `cdn.jsdelivr.net` to local copies (`npm pack verovio@6.4.1 pdfmake@0.2.12`).
