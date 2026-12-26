@@ -40,6 +40,8 @@
 .ag-option img { flex: none; width: 96px; height: 72px; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px var(--border); }
 .ag-option:hover:enabled { border-color: var(--ink-line); box-shadow: var(--sticker); }
 .ag-option:disabled { cursor: default; }
+.ag-options.no-names:not(.is-over) .ag-option { justify-content: center; }     /* Show flag only: the names come with the answer */
+.ag-options.no-names:not(.is-over) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ag-options.is-over .ag-option { opacity: .5; }
 .ag-options.is-over .right, .ag-options.is-over .wrong { opacity: 1; }
 .ag-options .right { border-color: var(--accent2); background: var(--success-bg); color: var(--success-text); }
@@ -69,6 +71,7 @@ main .ad-slot.ag-ad.ad-multi { margin-top: 170px; }     /* well away from the bu
   .ag-options { gap: 10px; }
   .ag-option { flex-direction: column; justify-content: center; gap: 9px; padding: 12px 8px; font-size: 1rem; text-align: center; }
   .ag-option img { width: 80px; height: 60px; }
+  .ag-options.no-names .ag-option { min-height: 116px; }     /* the height it has with a name */
   .ag-mark { position: absolute; top: 5px; right: 8px; font-size: 1.3rem; }
   .ag-foot { flex-direction: column; align-items: stretch; min-height: 112px; justify-content: flex-start; }
 }

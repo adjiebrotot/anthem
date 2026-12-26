@@ -197,6 +197,7 @@
     });
     options.textContent = '';
     options.classList.remove('is-over');
+    options.classList.toggle('no-names', opts.flags);     // hidden to the eye only: a screen reader has nothing else to go by
     shuffle(shuffle(rest).slice(0, CHOICES - 1).concat(anthem)).forEach(function (a) {
       var b = el('button', 'ag-option');
       b.type = 'button'; b.disabled = true; b.anthem = a;     // to press once the music plays
@@ -248,7 +249,7 @@
     next.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function begin() {
-    ['chorus', 'pause', 'speed'].forEach(function (k) { opts[k] = setup.elements[k].checked; });
+    ['chorus', 'flags', 'pause', 'speed'].forEach(function (k) { opts[k] = setup.elements[k].checked; });
     opts.level = +setup.elements.level.value;
     pool = data.anthems.filter(function (a) { return a.lv <= opts.level; });
     deck = shuffle(pool).slice(0, data.rounds);
@@ -267,7 +268,7 @@
     var h = end.querySelector('h2'), list = end.querySelector('.ag-list');
     h.textContent = 'You got ' + sum('right') + ' out of ' + deck.length;
     end.querySelector('.ag-sum').textContent = (opts.speed ? sum('points') + ' of ' + FULL * deck.length + ' points. ' : '') +
-      'Difficulty: ' + ['Easy', 'Medium', 'Hard'][opts.level - 1] + (opts.chorus ? ', chorus only' : '') + (opts.pause ? ', with pause and rewind' : '') + '.';
+      'Difficulty: ' + ['Easy', 'Medium', 'Hard'][opts.level - 1] + (opts.chorus ? ', chorus only' : '') + (opts.flags ? ', flags only' : '') + (opts.pause ? ', with pause and rewind' : '') + '.';
     list.textContent = '';
     deck.forEach(function (a, i) {
       var r = results[i], li = el('li'), t = el('span', '', name(a)), s = el('small');
