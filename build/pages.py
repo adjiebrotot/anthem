@@ -682,8 +682,8 @@ def chiaki_answer() -> str:
     i = chiaki_info()
     return (f'</p><p>The menu next to Vocal has a second singer, <a href="https://chiaki.ch/en/character/chiaki" rel="noopener">CHiAKi</a> '
             f'(DiffSinger), a neural singing voice by Chiaki.C. It also sings entirely in your browser. The first time, it '
-            f'downloads {i["mb"]} MB and keeps them in your browser; until it is ready, the default voice sings. Vocal: CHiAKi '
-            f'(DiffSinger), voicebank version {i["v"]}, <a href="https://chiaki.ch/en/character/chiaki#chiaki-terms" '
+            f'downloads {i["mb"]} MB and keeps them in your browser; until it is ready, the orchestra plays '
+            f'without a voice. Vocal: CHiAKi (DiffSinger), voicebank version {i["v"]}, <a href="https://chiaki.ch/en/character/chiaki#chiaki-terms" '
             f'rel="noopener">terms of use</a>.')
 
 

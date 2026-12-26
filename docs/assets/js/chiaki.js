@@ -7,13 +7,14 @@
    The voice is a big download the first time (manifest.json lists it, about 112 MB), so nothing waits for it:
    - the models are kept in the browser (Cache Storage), and so is every line sung (SUNG, the newest 150 MB): an anthem
      heard before starts at once, without the models even being loaded;
-   - until CHiAKi can keep ahead of the music, the default voice sings (o.standIn), and CHiAKi takes over between two
-     lines, from the first line after which every other one will be ready in time (onTime);
+   - until CHiAKi can keep ahead of the music, the orchestra plays with no vocal (never another singer: the reader picked
+     this one), and CHiAKi comes in between two lines, from the first line after which every other one will be ready in
+     time (onTime);
    - while the music plays CHiAKi sings on through the whole song, so on a slow device the next time around is all there. */
 
 var SUNG = 'chiaki-sung', KEEP = 150e6, REV = 1;     // REV: change it when the same line would now sound different
 var VOICE_DB = -9.8;                                 // as loud as the default voice at the slider's middle (vocal.js; measured, LUFS)
-var DECIDE = 1.6;                                    // who sings a line is settled this long (s) before it starts
+var DECIDE = 1.6;                                    // a line goes to the audio thread this long (s) before it starts
 var PATIENCE = 8;                                    // a voice already in the browser is waited for this long (s)
 var TRY = 'am-chiaki-try', PACE = 'am-chiaki-pace', HAVE = 'am-chiaki', NOGPU = 'am-chiaki-nogpu';
 
@@ -206,7 +207,7 @@ function chain(ctx, node, out) {
 
 export async function createVoice(o) {
   // o: { ctx, out, volume, worklet, worker, words, manifest (URLs), data (URL of the -vocal.json), beatToSec, phrasesOf (vocal.js),
-  //      standIn(out) -> the default voice, at(), rate() (where Play would start), tell(text) (a line for the player) }
+  //      at(), rate() (where Play would start), tell(text) (a line for the player) }
   var ctx = o.ctx, base = o.manifest.split('?')[0].replace(/[^/]*$/, ''), born = performance.now();
   var r = await Promise.all([
     manifestOf(o.manifest),
@@ -241,7 +242,7 @@ export async function createVoice(o) {
     return all;
   }
   function got(it) { return made[it.key] && made[it.key].pcm ? made[it.key] : null; }
-  function settled(it) { return !!made[it.key]; }          // sung, or it could not be (then the default voice has it)
+  function settled(it) { return !!made[it.key]; }          // sung, or it could not be (then it stays without a voice)
   // the lines sung on an earlier visit
   function urlOf(key) { return base + 'sung/' + key; }
   async function look(all) {
@@ -317,7 +318,6 @@ export async function createVoice(o) {
     if (bytes) keep(HAVE, null);
     crewOf = hire(o, man, base);
     crewOf.heard.add(heard);
-    callStandIn();
     // ask the browser not to clear the voice when it needs room (Firefox would ask the reader)
     if (navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist().catch(function () {});
     heard();
@@ -334,36 +334,13 @@ export async function createVoice(o) {
     crewOf.w.postMessage({ type: 'sing', id: it.key, words: it.plan.words, notes: it.plan.notes, seed: it.seed, silence: man.phonemes.SP, rate: ctx.sampleRate });
   }
 
-  /* ------------------------------ the default voice, until then */
-  var stand = null, standing = null, side = null;
-  function callStandIn() {
-    if (standing || closed || !o.standIn) return standing;
-    side = ctx.createGain();
-    side.connect(o.out);
-    standing = o.standIn(side).then(function (v) {
-      if (closed) { v.close(); return; }
-      stand = v;
-      v.setVolume(volume);
-      if (run) { run.stand = true; v.play(here(), run.rate); }
-      heard();
-    }, function () { standing = null; });
-    return standing;
-  }
-  function turn(open, at) {
-    if (!side || run.side === open) return;
-    run.side = open;
-    side.gain.cancelScheduledValues(ctx.currentTime);
-    side.gain.setTargetAtTime(open ? 1 : 0, Math.max(ctx.currentTime, at), 0.05);
-  }
-
   /* ------------------------------ what the player says */
   var said = null;
   function heard() {
     if (closed) return;
     if (crewOf && crewOf.error && !failed) {
       failed = crewOf.error;
-      callStandIn();
-      if (o.tell) o.tell('CHiAKi could not sing here (' + failed + '), so the default voice does', true);
+      if (o.tell) o.tell('CHiAKi could not sing here (' + failed + '), so there is no vocal', true);
     }
     pump();
     var text = '', c = crewOf;
@@ -383,11 +360,11 @@ export async function createVoice(o) {
     node.port.postMessage({ type: 'pcm', run: run.id, part: 'chiaki', frame: frame, more: false, gain: 1, pcm: pcm }, [pcm.buffer]);
   }
 
-  // ready for Play: CHiAKi will be on time from the first line, or the default voice can start for it
+  // ready for Play: CHiAKi will be on time from the first line, or it is not worth the wait and the orchestra starts alone
   var settle = null, first = new Promise(function (resolve) {
     settle = function () {
       var soon = cached && !failed && crewOf && (!crewOf.known || crewOf.pace < 0.9) && performance.now() - born < PATIENCE * 1000;
-      if (closed || onTime(current()) || stand && !soon || failed && !standing) resolve();
+      if (closed || !soon || onTime(current())) resolve();
     };
   });
   await all.looked;
@@ -404,14 +381,12 @@ export async function createVoice(o) {
       hush();
       all = lines(rate || 1);
       if (!all.length) return;
-      run = { id: ++runs, a0: ctx.currentTime, t0: sec, rate: rate || 1, p: 0, mine: false, side: undefined, stand: false };
+      run = { id: ++runs, a0: ctx.currentTime, t0: sec, rate: rate || 1, p: 0, mine: false };
       node.port.postMessage({ type: 'anchor', run: run.id });
       if (ctx.state !== 'running') ctx.resume();
       gate.gain.cancelScheduledValues(ctx.currentTime);
       gate.gain.setTargetAtTime(1, ctx.currentTime, 0.01);
       run.p = current();
-      if (!onTime(run.p)) callStandIn();
-      if (stand && !(run.p < all.length && got(all[run.p]) && onTime(run.p))) { run.stand = true; stand.play(sec, run.rate); }
       this.tick();
       if (!timer) timer = setInterval(this.tick, 1000);
       // another speed: its lines may be here from before
@@ -420,44 +395,33 @@ export async function createVoice(o) {
     tick: function () {
       if (!run) return;
       while (run.p < all.length) {
-        var it = all[run.p], due = until(it), at = ctx.currentTime + due;
+        var it = all[run.p], due = until(it);
         if (due > DECIDE) break;
-        var here_ = got(it);
-        // nobody else to sing it: wait for CHiAKi, who joins in the middle of the line
-        if (!here_ && !(stand && run.stand) && !failed && due + it.len > -0.2) { callStandIn(); break; }
-        run.mine = !!here_ && (run.mine || !stand || onTime(run.p));
-        if (run.mine) send(it);
-        else if (stand && !run.stand) { run.stand = true; stand.play(here(), run.rate); }
-        turn(!run.mine, at);
+        // CHiAKi comes in once the rest of the song will be on time, and then stays; a line may still get ready until it starts
+        var mine = settled(it) && (run.mine || onTime(run.p));
+        if (!mine && due > 0.05) break;
+        run.mine = mine;
+        if (mine && got(it)) send(it);
         run.p++;
-        run.handed = at;
         heard();
       }
-      if (run.stand && stand) {
-        // from here on CHiAKi has the song: the default voice rests
-        if (run.mine && ctx.currentTime > run.handed + 0.4 && onTime(run.p)) { run.stand = false; stand.stop(); }
-        else stand.tick();
-      }
     },
-    stop: function () { clearInterval(timer); timer = 0; hush(); if (stand) stand.stop(); },
+    stop: function () { clearInterval(timer); timer = 0; hush(); },
     close: function () {
       closed = true;
       clearInterval(timer); clearInterval(clock); timer = 0;
       hush();
-      if (stand) stand.close();
       if (crewOf) crewOf.heard.delete(heard);
-      if (side) side.disconnect();
       node.disconnect(); gain.disconnect();
       if (settle) settle();
       if (o.tell) o.tell('');
     },
-    setVolume: function (v) { volume = v; gain.gain.setTargetAtTime(level(v), ctx.currentTime, 0.03); if (stand) stand.setVolume(v); },
-    /** who sings now (the tests look) */
-    get who() { return run && run.mine ? 'CHiAKi' : stand ? 'CHIMERA' : ''; },
+    setVolume: function (v) { volume = v; gain.gain.setTargetAtTime(level(v), ctx.currentTime, 0.03); },
+    /** who sings now: '' is nobody (the tests look) */
+    get who() { return run && run.mine ? 'CHiAKi' : ''; },
     get rate() { return run ? run.rate : 1; }
   };
   function hush() {
-    if (run && run.stand && stand) stand.stop();
     run = null;
     node.port.postMessage({ type: 'stop' });
     gate.gain.cancelScheduledValues(ctx.currentTime);
