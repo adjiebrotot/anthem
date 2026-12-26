@@ -70,6 +70,7 @@ def filters(items_k: list) -> str:
     <div class="field field-reset"><button class="filter-reset" id="anReset" type="reset">Reset</button></div>
   </form>
   <p class="results-summary" id="anCount" aria-live="polite">Showing {len(items_k)} songs.</p>
+  <p class="results-summary">{VOICES_LINK}</p>
 </section>'''
 
 
@@ -137,7 +138,6 @@ def home(man: dict) -> str:
 <div class="page-title home-title">
   <h1>National anthem sheet music &amp; orchestra MIDI</h1>
   <p class="geo">Sheet music and MIDI of {n_anthems} national anthems arranged for full orchestra: the full score, a part for every instrument and the melody with its words. {total_parts} parts in all.{also}</p>
-  <p class="geo">{VOICES_LINK}</p>
 </div>
 {ad(SLOT_TOP, fmt='horizontal', cls='ad-top')}
 {filters(items_k)}

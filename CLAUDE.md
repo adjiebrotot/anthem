@@ -168,7 +168,7 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
-- 2026-12-26: Links to `/chiaki-chimera-vocal-generator/`: a sentence on the home page (`VOICES_LINK` in pages.py) and in the README, and a ? (`.pl-help`)
+- 2026-12-26: Links to `/chiaki-chimera-vocal-generator/`: a sentence on the home page under "Showing N songs." (`VOICES_LINK` in pages.py; only "here ↗" is the link) and in the README, and a ? (`.pl-help`)
   after the singer menu, in `singers()`. Both open a new tab, so the music plays on. The ? hides with the menu by CSS alone
   (`.pl-singer[hidden] + .pl-help`): keep it right after the select. One more button in `.pl-tools` breaks the phone row: measure it at 360 px with Vocal on
   (a select's padding and arrow there go through `--sel-pad` and `--sel-chev`, dropdown.css outranks a plain `padding`).
