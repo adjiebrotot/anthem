@@ -201,12 +201,6 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
 .faq-item:target h3 { color: var(--brand); }
 .more-anthems { margin-top: 26px; }
 
-/* home */
-.an-nat { font-size: .85rem; color: var(--brand); }
-.an-meta { font-size: .78rem; color: var(--muted); margin-top: 4px; }
-.an-card[hidden], .region[hidden], .an-group[hidden] { display: none; }
-.no-match { margin-top: 20px; color: var(--muted); }
-
 /* footer */
 .page-footer { margin-top: 30px; margin-bottom: 30px; }
 .page-footer-info { padding: 14px 18px; }
@@ -239,14 +233,6 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
 .ad-preview .ad-multi ins { min-height: 280px; }
 .ad-preview .ad-between ins { min-height: 250px; }
 .ad-slot.ad-between:has(ins.adsbygoogle[data-ad-status="filled"]) { margin: 22px 0 4px; }
-/* home: the banner after a region, a cell of its grid (site.js spans it over the last row's empty cells) */
-.an-grid .ad-cell { display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
-.an-grid .ad-cell:has(ins.adsbygoogle[data-ad-status="filled"]) { margin: 0; }
-.an-grid .ad-cell:not(.is-inline):has(ins.adsbygoogle[data-ad-status="filled"]) { margin-top: 8px; }
-.an-grid .ad-cell ins { width: 100%; }
-.ad-preview .an-grid .ad-cell { margin: 0; }
-.ad-preview .an-grid .ad-cell ins { min-height: 90px; }
-
 /* Saved dialog (site.js, as on tool.adjiebrotots.com): what a download saved and what opens it, its buttons, then an
    ad. A PDF shows its work here first, over the room the file's own words will take, so nothing below moves when it is
    done. */
@@ -304,49 +290,14 @@ html[data-abt-theme="light"] .family-theme .ico-moon, html[data-abt-theme="dark"
 .page-title h1 .flag { width: 1.1em; height: .825em; margin-right: .25em; vertical-align: -.05em; }
 .nowrap { white-space: nowrap; }
 
-/* home: the filter row, as on tool.adjiebrotots.com (keyword first, then Type and Country, then a quiet Reset; the
-   labels stay for screen readers), then two groups: national anthems by region, other songs by type */
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-.filter-panel { margin: 18px 0 6px; }
-.ad-top + .filter-panel { margin-top: 6px; }
-.filter-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)) auto; gap: .6rem; align-items: center; }
-.filter-grid .field { display: grid; }
-.filter-grid .field label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-.filter-grid input, .filter-grid select { box-sizing: border-box; width: 100%; height: 42px; font: inherit; font-size: var(--fs-sm);
-  border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--input-bg); color: var(--text); }
-.filter-grid input { padding: 0 .85rem; font-size: 1rem; }
-.filter-grid select { padding: 0 .85rem; cursor: pointer; }
-.filter-grid input:focus-visible, .filter-grid select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--ink-line); }
-.filter-reset { height: 42px; padding: 0 .85rem; font: inherit; font-weight: 600; font-size: var(--fs-sm); color: var(--brand);
-  background: none; border: 1.5px solid transparent; border-radius: var(--radius-sm); cursor: pointer; opacity: .55; }
-.filter-grid.is-set .filter-reset { opacity: 1; }
-.filter-reset:hover, .filter-reset:focus-visible { border-color: var(--brand); outline: none; opacity: 1; }
-.filter-fold { box-sizing: border-box; height: 42px; padding: 0 .85rem; font: inherit; font-size: var(--fs-sm); font-weight: 700;
-  color: var(--text); background: var(--panel); cursor: pointer; border: 1.5px solid var(--ink-line); border-radius: var(--radius-sm); box-shadow: var(--sticker); }
-.filter-fold:active { transform: translate(1px, 1px); box-shadow: none; }
-.filter-fold, .filter-fold[hidden] { display: none; }
-.results-summary { margin: .55rem 0 0; color: var(--muted); font-size: var(--fs-sm); }
-.an-group { margin-top: 30px; }
-.group-head { display: flex; align-items: baseline; gap: 10px; border-bottom: 1.5px solid var(--border); padding-bottom: 8px; }
-.group-head h2 { margin: 0; font-size: clamp(1.35rem, 2.4vw, 1.7rem); letter-spacing: -.01em; }
-.group-count { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); background: var(--panel); border: 1px solid var(--border);
-  border-radius: 999px; padding: 1px 9px; }
-.group-lead { margin: 8px 0 0; color: var(--muted); font-size: var(--fs-sm); }
-.region { margin-top: 22px; }
-.region h3 { margin: 0 0 12px; font-size: 1.1rem; }
-.region .an-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.an-type { display: inline-block; align-self: flex-start; margin-top: 6px; padding: 0 7px; border-radius: 999px; font-weight: 700; font-size: .72rem;
-  color: var(--brand); border: 1px solid var(--brand); }
 .link-btn { font: inherit; color: var(--brand); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
-@media (max-width: 960px) {
-  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
-  .filter-grid .field-search { grid-column: 1 / -1; }
+
+/* on a phone the links take a line of their own, the theme button stays at the top right */
+@media (max-width: 720px) {
+  .family-inner { position: relative; flex-wrap: wrap; gap: .3rem 1rem; }
+  .family-nav { flex: 1 0 100%; flex-wrap: wrap; gap: 0; margin-left: -7px; }
+  .family-nav a { height: 40px; padding: 0 7px; white-space: nowrap; }
+  .family-theme { position: absolute; top: 0; right: 24px; }
 }
-@media (max-width: 640px) {
-  .filter-grid { grid-template-columns: minmax(0, 1fr) auto; }
-  .filter-grid .field-search { grid-column: auto; }
-  .filter-grid .field:not(.field-search) { grid-column: 1 / -1; }
-  .filter-grid .field-reset { justify-self: start; }
-  .filter-panel.can-fold .filter-fold:not([hidden]) { display: block; }
-  .filter-panel.can-fold:not(.is-open) .field:not(.field-search) { display: none; }
-}
+@media (max-width: 600px) { .family-theme { right: 16px; } }

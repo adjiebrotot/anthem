@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from pages import (BRAND, DOCS, ICO_PAUSE, ICO_PLAY, MANIFEST, PERSON, SITE, SLOT_MULTI2, SLOT_TOP, TODAY, VOICES_URL as URL, ad, chiaki_info,  # noqa: E402
+from pages import (BRAND, DOCS, ICO_PAUSE, ICO_PLAY, LIBRARY_URL, MANIFEST, PERSON, SITE, SLOT_MULTI2, SLOT_TOP, TODAY, VOICES_URL as URL, ad, chiaki_info,  # noqa: E402
                    country_title, crumbs, crumbs_ld, e, flag, footer, head, header, v)
 import voice_art as art  # noqa: E402
 from rights import CR, RIGHTS  # noqa: E402
@@ -242,7 +242,7 @@ in the menu beside it.</p></section>
 
 def page() -> str:
     samples, man = json.loads((HERE / 'samples.json').read_text()), json.loads(MANIFEST.read_text())
-    items = [('Anthems', '/'), ('CHIMERA and CHiAKi', URL)]
+    items = [('Anthems', LIBRARY_URL), ('CHIMERA and CHiAKi', URL)]
     audio = [{'@type': 'AudioObject', 'name': f'{next(x["title"] for x in man.values() if x["country_slug"] == s["slug"])}, sung by {n}',
               'contentUrl': f'{SITE}{URL}audio/{s["slug"]}-{w}.mp3', 'encodingFormat': 'audio/mpeg', 'inLanguage': SONGS[s['slug']]['lang'],
               'duration': f'PT{round(s["seconds"])}S'} for s in samples['samples'] for w, n in (('chimera', 'CHIMERA'), ('chiaki', 'CHiAKi (DiffSinger)'))]

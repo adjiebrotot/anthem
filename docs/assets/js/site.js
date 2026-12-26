@@ -1,5 +1,5 @@
-/* Anthem Madness pages: theme toggle, instrument menu, home filters, the Saved dialog, ad units (the score, player and
-   PDF: score.js). */
+/* Anthem Madness pages: theme toggle, instrument menu, the Saved dialog, ad units (the score, player and
+   PDF: score.js; the home page's and the library's search: home.js). */
 (function () {
   'use strict';
   var body = document.body;
@@ -16,84 +16,7 @@
   var sel = document.getElementById('instSel');
   if (sel) sel.addEventListener('change', function () { if (sel.value && sel.value !== location.pathname) location.href = sel.value; });
 
-  /* home: the filter row (keyword, Type, Country; as on tool.adjiebrotots.com). A card shows when it matches all
-     three; a region, then a group, with no card left hides whole. The choice is kept in the address (?type=&country=&q=)
-     so a filtered list can be shared. */
-  var form = document.getElementById('anFilters');
-  if (form) {
-    var q = document.getElementById('anSearch'), ty = document.getElementById('anType'), co = document.getElementById('anCountry');
-    var count = document.getElementById('anCount'), nm = document.getElementById('noMatch');
-    var apply = function (keep) {
-      var v = q.value.trim().toLowerCase(), t = ty.value, c = co.value, n = 0;
-      Array.prototype.forEach.call(document.querySelectorAll('.an-group'), function (g) {
-        var inGroup = 0;
-        Array.prototype.forEach.call(g.querySelectorAll('.region'), function (r) {
-          var shown = 0;
-          Array.prototype.forEach.call(r.querySelectorAll('.an-card'), function (a) {
-            var on = (t === 'all' || a.getAttribute('data-type') === t) && (c === 'all' || a.getAttribute('data-country') === c)
-              && (!v || a.getAttribute('data-search').indexOf(v) >= 0);
-            a.hidden = !on; if (on) shown++;
-          });
-          r.hidden = !shown; inGroup += shown;
-        });
-        g.hidden = !inGroup; n += inGroup;
-      });
-      count.textContent = 'Showing ' + n + (n === 1 ? ' song.' : ' songs.');
-      nm.hidden = n > 0;
-      form.classList.toggle('is-set', !!v || t !== 'all' || c !== 'all');
-      if (keep !== false && history.replaceState) {
-        var p = new URLSearchParams();
-        if (t !== 'all') p.set('type', t);
-        if (c !== 'all') p.set('country', c);
-        if (v) p.set('q', q.value.trim());
-        var s = p.toString();
-        history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
-      }
-      fitRegionAds();
-    };
-    var pick = function (sel, val) {
-      if (val && Array.prototype.some.call(sel.options, function (o) { return o.value === val; })) sel.value = val;
-    };
-    var start = new URLSearchParams(location.search);
-    pick(ty, start.get('type')); pick(co, start.get('country'));
-    if (start.get('q')) q.value = start.get('q');
-    q.addEventListener('input', apply);
-    ty.addEventListener('change', apply);
-    co.addEventListener('change', apply);
-    form.addEventListener('submit', function (ev) { ev.preventDefault(); apply(); });
-    form.addEventListener('reset', function () { requestAnimationFrame(apply); });
-    var clear = document.getElementById('anClear');
-    if (clear) clear.addEventListener('click', function () { form.reset(); });
-    // on a phone the two selects and Reset fold behind "More filters" (CSS folds them below 640px)
-    var panel = form.closest('.filter-panel'), fold = document.getElementById('filterFold');
-    if (panel && fold) {
-      panel.classList.add('can-fold');
-      fold.hidden = false;
-      if (ty.value !== 'all' || co.value !== 'all') { panel.classList.add('is-open'); fold.setAttribute('aria-expanded', 'true'); fold.textContent = 'Fewer filters'; }
-      fold.addEventListener('click', function () {
-        var open = panel.classList.toggle('is-open');
-        fold.setAttribute('aria-expanded', String(open));
-        fold.textContent = open ? 'Fewer filters' : 'More filters';
-      });
-    }
-    if (location.search) apply(false);
-  }
-
-  /* home: the banner after each region sits in the empty cells of the grid's last row when there are two or more,
-     else on a row of its own under the cards (must run before the ads are filled: they take the width they get) */
   function cols(g) { return getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length || 1; }
-  function fitRegionAds() {
-    document.querySelectorAll('.region .an-grid').forEach(function (g) {
-      var cell = g.querySelector('.ad-cell');
-      if (!cell) return;
-      var n = g.querySelectorAll('.an-card:not([hidden])').length, c = cols(g), gap = n % c ? c - n % c : 0;
-      cell.style.gridColumn = gap >= 2 ? 'span ' + gap : '1 / -1';
-      cell.classList.toggle('is-inline', gap >= 2);
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fitRegionAds); else fitRegionAds();
-  window.addEventListener('resize', fitRegionAds);
-
   /* "More national anthems": whole rows only, about eight cards (7 columns: one row; 3 columns: 3 x 3). */
   function fitMore() {
     document.querySelectorAll('.more-anthems .an-grid').forEach(function (g) {

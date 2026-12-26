@@ -28,11 +28,14 @@ PUB = 'ca-pub-8730116101825381'
 GA = 'G-VYTV157ST0'
 GTM = 'GTM-KGM2M2GV'   # Google Tag Manager container
 TODAY = dt.date.today()
+LIBRARY_URL = '/library/'     # every piece on one page (sitefiles.py); no country may take this folder
+GAME_URL = '/national-anthem-guessing-game/'        # game.py
+VOICES_URL = '/chiaki-chimera-vocal-generator/'     # the page about the two singers (voices.py)
 PERSON = 'https://www.adjiebrotots.com/#person'
 
 SLOT_TOP = '4716600974'        # Display 1: banner under the title
-SLOT_BETWEEN = '4447514374'    # Display 2: under the score; on the home page, the banner after each region
-SLOT_MULTI1 = '9720022354'     # Multiplex 1 (not placed: the home page has banners between its regions)
+SLOT_BETWEEN = '4447514374'    # Display 2: under the score
+SLOT_MULTI1 = '9720022354'     # Multiplex 1 (not placed)
 SLOT_MULTI2 = '4659267360'     # Multiplex 2
 SLOT_ARTICLE = '1433722275'    # In-article (not placed: no ads between the about sections and the FAQ)
 SLOT_SIDE = '3134432708'       # Display 4: sticky sidebar
@@ -193,7 +196,7 @@ def head(*, title: str, desc: str, url: str, image: str, jsonld: dict, keywords:
 
 
 def header() -> str:
-    return '''<body class="light">
+    return f'''<body class="light">
 <script src="/assets/js/theme.js"></script>
 <header class="family-bar">
   <div class="container family-inner">
@@ -202,7 +205,9 @@ def header() -> str:
       <span class="brand-words"><span>Anthem <b>Madness</b></span><small>by adjiebrotot</small></span>
     </a>
     <nav class="family-nav" aria-label="Site">
-      <a href="/">Home</a>
+      <a href="{LIBRARY_URL}">Library</a>
+      <a href="{GAME_URL}">Game</a>
+      <a href="{VOICES_URL}">Vocal synthesiser</a>
       <a href="https://www.adjiebrotots.com/">About</a>
       <button class="family-theme" id="themeToggle" type="button" aria-label="Switch theme"></button>
     </nav>
@@ -297,6 +302,7 @@ class Ctx:
         self.song = is_song(b.arr.slug)
         self.kw_of = 'song from' if self.song else 'national anthem of'   # search keywords
         self.home = 'Home' if self.song else 'Anthems'   # the first breadcrumb
+        self.home_url = '/' if self.song else LIBRARY_URL
         self.crumb = self.title if self.song else self.ct   # the second breadcrumb: the piece's own page
         if self.crumb == self.home:                      # the song "Home"
             self.crumb = f'{self.title} ({self.ct})'
@@ -381,11 +387,6 @@ def chiaki_files() -> dict:
     """CHiAKi, the second singer of Vocal: what score.js loads when the reader picks it."""
     return dict(v=chiaki_info()['v'], js=v('/assets/js/chiaki.js'), words=v('/assets/js/chiaki-words.js'),
                 worker=v('/assets/js/chiaki-worker.js'), manifest=v('/assets/chiaki/manifest.json'))
-
-
-VOICES_URL = '/chiaki-chimera-vocal-generator/'     # the page about the two singers (voices.py)
-VOICES_LINK = (f'Learn how vocals are generated using CHIMERA and CHiAKi in <a href="{VOICES_URL}" target="_blank" '
-               f'rel="noopener">here ↗</a>')
 
 
 def singers() -> str:
@@ -756,7 +757,7 @@ def inst_page(c: Ctx, g) -> str:
     if nat:
         lead_bits.append(e(nat))
     lead = ' · '.join(lead_bits)
-    items = [(c.home, '/'), (c.crumb, c.base), (name, url)]
+    items = [(c.home, c.home_url), (c.crumb, c.base), (name, url)]
     faq = [(f'Which {name.lower()} parts are in this arrangement?',
             f'{len(parts)} part{"s" if many else ""}: ' + ', '.join(e(p.label) for p in parts)
             + (f'. Parts are written for the {e(inst.name.lower())} {e(inst.transpose_name)}, so they read a transposition above the sounding pitch; the full score is in concert pitch.' if inst.transpose_name else '.'))]
@@ -793,7 +794,7 @@ def country_page(c: Ctx) -> str:
     lead = ' · '.join(bits)
     lead_sentence = (f'<p class="geo">{e(c.title)} is {c.kindof} {e(c.country)}, with music by '
                      f'{e(c.m["music"])}. Full score for {len(c.arr.parts)}-part orchestra, in concert pitch.</p>')
-    items = [(c.home, '/'), (c.crumb, url)]
+    items = [(c.home, c.home_url), (c.crumb, url)]
     faq = common_faq(c, 'sheet music')
     ld = page_ld(c, url, title, desc, items, faq,
                  [doc_ld(f'{c.title} full orchestra (MIDI)', c.b.orchestra_mid, 'audio/midi', lic=c.lic_url)])
@@ -818,7 +819,7 @@ def melody_page(c: Ctx) -> str:
     lead = f'{c.KindOf} {c.flag}{e(c.ct)} · lead sheet{words}' + (f' · {e(nat)}' if nat else '')
     lead_sentence = (f'<p class="geo">The melody of {e(c.title)}, {c.kindof} {e(c.country)}, on one staff'
                      + (' with the words under the notes' if c.arr.lyrics else '') + '.</p>')
-    items = [(c.home, '/'), (c.crumb, c.base), ('Melody', url)]
+    items = [(c.home, c.home_url), (c.crumb, c.base), ('Melody', url)]
     faq = common_faq(c, 'melody sheet music')
     ld = page_ld(c, url, title, desc, items, faq,
                  [doc_ld(f'{c.title} melody (MIDI)', mel.mid, 'audio/midi', lic=c.lic_url)] if mel.mid else [])
