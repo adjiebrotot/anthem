@@ -3,7 +3,7 @@
 body.light .vg { --vg-air: #FFFFFF; }
 .vg-card { padding: 18px 20px; margin-top: 18px; }
 .vg-card h2 { margin: 0 0 8px; font-size: 1.35rem; }
-.vg-card > p { margin: 0 0 14px; max-width: 76ch; }
+.vg-card > p { margin: 0 0 14px; text-wrap: pretty; }
 .vg-songs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .vg-song { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font: inherit; text-align: left; cursor: pointer; color: var(--text);
   background: var(--panel); border: 1.5px solid var(--border); border-radius: var(--radius-sm); }
@@ -43,9 +43,9 @@ body.light .vg { --vg-air: #FFFFFF; }
 .vg-line [data-t].on { color: var(--text-inv); background: var(--chimera); box-shadow: 0 0 0 2px var(--chimera); }
 .vg-card[data-who="chiaki"] .vg-line [data-t].sung { color: var(--chiaki); }
 .vg-card[data-who="chiaki"] .vg-line [data-t].on { color: var(--text-inv); background: var(--chiaki); box-shadow: 0 0 0 2px var(--chiaki); }
-.vg-note { margin: 12px 0 0; max-width: 76ch; }
-.vg-card > .vg-credit { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--border); max-width: none; font-size: .8rem; color: var(--muted); }
-.vg .prose > p { max-width: 76ch; }
+.vg-note { margin: 12px 0 0; text-wrap: pretty; }
+.vg-card > .vg-credit { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: .8rem; color: var(--muted); }
+.vg .prose > p { text-wrap: pretty; }
 .vg .prose h2 { font-size: 1.35rem; }
 .vg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 36px; margin-top: 16px; }
 .vg-two > div { --c: var(--chimera); scroll-margin-top: 16px; padding-top: 12px; border-top: 4px solid var(--chimera); }
