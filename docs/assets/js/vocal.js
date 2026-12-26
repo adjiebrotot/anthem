@@ -4,15 +4,15 @@
    The voice is CHIMERA (github.com/jamesondh/chimera-vocal-synth, MIT): a physical model of the human airway,
    compiled to wasm (/assets/js/vendor/chimera/chimera.wasm). Here, on the main thread, it plans each
    phrase (planSong: the syllables of build/vocal.mjs on their notes, timed by the orchestra MIDI's tempo map and the
-   player's speed); in the AudioWorklet (voice-worklet.js) the lead sings on the orchestra's AudioContext. A
-   Worker renders the other register ahead of playback. Both follow the same score, an octave apart. play()
-   anchors the music's clock in the worklet (call it in the same task as the sequencer's play, jump or speed change)
-   and a phrase is sent with the music's time it starts at. Phrases are sent a few seconds ahead as the music plays;
-   a jump, a pause or a new speed sends them again from there. score.js imports this module the first time the
-   reader turns Vocal on. */
+   player's speed). Two Workers (voice-worklet.js) sing the plans ahead of the music, the lead and the other register
+   an octave apart, and the AudioWorklet of the same file only plays their samples on the orchestra's AudioContext: the
+   orchestra needs the audio thread for itself. createVoice() is done when both singers are warm, so the player waits
+   for it as it does for the orchestra's samples. play() anchors the music's clock (call it in the same task as the
+   sequencer's play, jump or speed change); a jump or a new speed sings again from there. score.js imports this
+   module the first time the reader turns Vocal on. */
 
 var PRE = 0.4;          // a phrase's plan starts this long (s) before its first beat: room for its first consonants
-var AHEAD = 8;          // phrases are sent this far (s) ahead of the music
+var AHEAD = 20;         // phrases are sung this far (s) ahead of the music
 var VOICE_DB = -14;     // both sections together sit under the orchestra at the slider midpoint
 var VIBRATO = 31;       // maximum depth in cents, reserved for longer vowels
 var STEADY = 1.16;      // compensate for the cut in the vowel band
@@ -30,8 +30,6 @@ function connectSinger(ctx, node, gain) {
   tone.Q.value = 0.85;
   tone.gain.value = -3.0;
   node.connect(tone).connect(expression);
-  var backing = ctx.createGain();
-  backing.connect(tone);
 
   // Keep a clear, centered attack. Spread the sustained sound with short delays
   // that drift independently in pitch, at breathing and vibrato rates.
@@ -92,7 +90,7 @@ function connectSinger(ctx, node, gain) {
   var shade = ctx.createBiquadFilter();
   shade.frequency.value = 4200;
   group.connect(shade).connect(room).connect(wet).connect(gain);
-  return { envelope: expression.gain, start: spread, stop: stop, backing: backing };
+  return { envelope: expression.gain, start: spread, stop: stop };
 }
 
 // The planner runs at 60 bpm, so a beat here is one second at the chosen playback
@@ -173,14 +171,7 @@ export async function createVoice(o) {
     if (st) throw new Error('voice ' + fn + ': ' + v.error);
     return v;
   }
-  var node = new AudioWorkletNode(ctx, 'am-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1],
-    processorOptions: { module: mod } });
-  await new Promise(function (resolve, reject) {
-    node.port.onmessage = function (e) {
-      if (e.data.type === 'ready') resolve();
-      else if (e.data.type === 'error') { reject(new Error(e.data.message)); if (window.console) console.warn('voice:', e.data.message); }
-    };
-  });
+  var node = new AudioWorkletNode(ctx, 'am-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1] });
   var gain = ctx.createGain();
   // the reader's voice volume v (0 to 1, the slider; 0.5 is VOICE_DB): (2v)^2 times, so +12 dB at the top, silent at 0
   function level(v) { return Math.pow(10, VOICE_DB / 20) * Math.pow(2 * Math.max(0, Math.min(1, v)), 2); }
@@ -189,57 +180,61 @@ export async function createVoice(o) {
   var singer = connectSinger(ctx, node, gate), expression = singer.envelope;
   gate.connect(gain);
   gain.connect(o.out);
-  var notes = data.notes || [];
-  node.port.postMessage({ type: 'body', female: data.body.female, child: data.body.child });
-  if (notes.length) node.port.postMessage({ type: 'source', values: { f0: 440 * Math.pow(2, (notes[0][2] - 69) / 12),
-    voiced: true, pressure: 8.1, tension: 0.51, brightness: 0.22, breathiness: 0.23, roughness: 0.07, drift: 10, vibratoRate: 5.9 } });
 
-  // Give the other register its own vocal tract and vibrato. Only the lead
-  // runs on the audio thread. The worker can fail without interrupting it.
-  var section = { female: data.body.female ? 0 : 1, child: 0 };
-  var octave = section.female ? 12 : -12;
-  var worker = null, sources = new Set();
-  function stopSection() {
-    singer.backing.gain.cancelScheduledValues(ctx.currentTime);
-    singer.backing.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
-    if (worker) worker.terminate();
-    worker = null;
-    sources.forEach(function (source) { source.stop(ctx.currentTime + 0.04); });
-    sources.clear();
+  // Two singers, each in a Worker of its own. The other register gets its own vocal tract and vibrato. It is
+  // dropped until the next play when this device cannot sing both in time, and the lead goes on alone.
+  function hire(part, body, octave, source) {
+    var s = { part: part, body: body, octave: octave, worker: null, busy: false, id: 0, p: 0, k: 0, joins: -1 };
+    s.ready = new Promise(function (resolve, reject) {
+      var w = s.worker = new Worker(o.worklet);
+      w.onmessage = function (e) {
+        if (e.data.type === 'ready') { s.block = e.data.block; resolve(s); }
+        else sung(s, e.data);
+      };
+      w.onerror = function (e) {
+        if (window.console) console.warn('voice:', e.message);
+        w.terminate(); s.worker = null;
+        reject(new Error(e.message || 'its worker did not start'));
+        if (run && s === second) useLeadOnly();
+      };
+      var first = notes.slice(0, 3).map(function (n) {
+        return { midi: n[2] + octave, beats: 0.3, syl: Object.assign({}, n[3], { melisma: undefined }) };
+      });
+      var opening = null;
+      try { if (first.length) opening = planLine(first, body).gestures; } catch (e) {}
+      w.postMessage({ type: 'init', module: mod, rate: ctx.sampleRate, body: body, gestures: opening,
+        source: Object.assign({ f0: 440 * Math.pow(2, ((notes.length ? notes[0][2] : 60) + octave - 69) / 12) }, source) });
+    });
+    return s;
   }
+  var notes = data.notes || [], run = null, runs = 0;
+  var section = { female: data.body.female ? 0 : 1, child: 0 };
+  var lead = hire('lead', { female: data.body.female, child: data.body.child }, 0,
+    { voiced: true, pressure: 8.1, tension: 0.51, brightness: 0.22, breathiness: 0.23, roughness: 0.07, drift: 10, vibratoRate: 5.9 });
+  var second = hire('second', section, section.female ? 12 : -12,
+    { pressure: 8.1, tension: 0.49, brightness: 0.22, breathiness: 0.26, roughness: 0.08, drift: 8, vibratoRate: 5.4 });
   function useLeadOnly() {
     run.solo = true;
-    stopSection();
+    if (second.worker) second.worker.postMessage({ type: 'stop' });
+    node.port.postMessage({ type: 'solo' });
   }
-  function addSection(notesIn, at) {
-    if (!window.Worker || run.solo) return;
-    if (!worker) {
-      var w = new Worker(o.worklet);
-      worker = w;
-      singer.backing.gain.setTargetAtTime(0.94, ctx.currentTime + 0.05, 0.01);
-      w.onmessage = function (e) {
-        if (worker !== w) return;
-        var m = e.data, late = Math.max(0, ctx.currentTime - m.at);
-        // The first block includes PRE seconds of lead-in. Never play
-        // late syllables out of sync if this device cannot keep up.
-        if (late > (m.first ? 0.2 : 0.015)) { useLeadOnly(); return; }
-        var buffer = ctx.createBuffer(1, m.pcm.length, ctx.sampleRate);
-        buffer.copyToChannel(m.pcm, 0);
-        var part = ctx.createBufferSource();
-        part.buffer = buffer;
-        part.connect(singer.backing);
-        sources.add(part);
-        part.onended = function () { sources.delete(part); };
-        part.start(m.at + late, late);
-      };
-      w.onerror = function () { if (worker === w) useLeadOnly(); };
-      w.postMessage({ type: 'init', module: mod, rate: ctx.sampleRate, body: section,
-        source: { f0: 440 * Math.pow(2, (notesIn[0].midi + octave - 69) / 12),
-          pressure: 8.1, tension: 0.49, brightness: 0.22, breathiness: 0.26, roughness: 0.08, drift: 8, vibratoRate: 5.4 } });
+  // a block of a singer's samples: on to the audio thread, with its place in the music
+  function sung(s, m) {
+    if (!run || m.id !== s.id) return;       // of a phrase dropped since
+    var late = ctx.currentTime - run.a0 - m.frame / ctx.sampleRate;
+    // the first block is mostly the silence before the first consonants
+    if (!run.solo && late > (m.first ? 0.2 : s === lead ? 0.05 : 0.015)) useLeadOnly();
+    if (s === second && run.solo) return;
+    if (late < m.pcm.length / ctx.sampleRate) {
+      node.port.postMessage({ type: 'pcm', run: run.id, part: s.part, frame: m.frame, more: m.more,
+        gain: s === lead ? 1 : 0.94, pcm: m.pcm }, [m.pcm.buffer]);
     }
-    var other = notesIn.map(function (note) { return { midi: note.midi + octave, beats: note.beats, syl: note.syl }; });
-    var plan = planLine(other, section);
-    worker.postMessage({ at: at - PRE + 0.008, gestures: plan.gestures, end: plan.end });
+    if (late > 1 && !m.last) {     // too slow even for one: leave this line, sing on from one still to come
+      s.worker.postMessage({ type: 'stop' });
+      s.id++; s.joins = -1;
+    } else if (!m.last) return;
+    s.busy = false;
+    pump(s);
   }
 
   // Treat short articulation gaps within a line as time for the next consonant.
@@ -290,16 +285,19 @@ export async function createVoice(o) {
     i--;
   }
 
-  var run = null;     // {a0, t0, rate, p: phrase index, k: note index, sent}
+  // run: {id, a0: the AudioContext's time at music time t0, rate, sent, solo}
   var timer = 0;      // sends ahead once a second too: a background tab runs no animation frames
   function resetVoice() {
     if (expression.cancelAndHoldAtTime) expression.cancelAndHoldAtTime(ctx.currentTime);
     else expression.cancelScheduledValues(ctx.currentTime);
     expression.setTargetAtTime(STEADY, ctx.currentTime, 0.015);
-    stopSection();
     singer.stop();
     gate.gain.cancelScheduledValues(ctx.currentTime);
     gate.gain.setTargetAtTime(0, ctx.currentTime, 0.018);
+    [lead, second].forEach(function (s) {
+      if (s.worker) s.worker.postMessage({ type: 'stop' });
+      s.busy = false; s.id++; s.joins = -1;
+    });
     node.port.postMessage({ type: 'stop' });
   }
   function planLine(line, body) {
@@ -313,90 +311,112 @@ export async function createVoice(o) {
     return plan;
   }
   function audioAt(sec) { return run.a0 + (sec - run.t0) / run.rate; }
-  function sendUntil(limit) {
-    var first = run.sent === 0;
-    while (run.p < phrases.length) {
-      var ph = phrases[run.p], k = run.k;
-      var at = audioAt(o.beatToSec(ph[k][0]));
-      if (at > limit) break;
-      var notesIn = [];
-      for (var i = k; i < ph.length; i++) {
-        var b = ph[i][0], d = ph[i][1];
-        var syl = ph[i][3];
-        if (i === k && syl.melisma) syl = Object.assign({}, syl, { melisma: undefined });
-        var len = (o.beatToSec(b + d) - o.beatToSec(b)) / run.rate;
-        if (ph[i][4]) len -= Math.min(0.15, 0.3 * len);      // the breath where a long run was cut
-        // CHIMERA fits this onset into the previous note. On fast runs
-        // reserve most of that note for its vowel, respecting explicit timing.
-        if (notesIn.length && notesIn[notesIn.length - 1].beats < 0.22 && syl.onsetShare == null) {
-          syl = Object.assign({}, syl, { onsetShare: 0.3 });
-        }
-        // A sustained vowel leaves room to articulate the following sibilant.
-        if (english && notesIn.length && notesIn[notesIn.length - 1].beats >= 0.45 &&
-            syl.onset && syl.onset.length === 1) {
-          var c = syl.onset[0];
-          if (c.dur == null && (c.ipa === 's' || c.ipa === 'ʃ')) {
-            syl = Object.assign({}, syl, { onset: [Object.assign({}, c, { dur: 0.14 })] });
-          }
-        }
-        if (len >= 0.35 && syl.coda && syl.coda.length) {
-          syl = Object.assign({}, syl, { coda: syl.coda.map(function (c) {
-            if (c.dur != null) return c;
-            if (c.ipa === 'v' || c.ipa === 'z') return Object.assign({}, c, { dur: 0.105 });
-            // Let a single English final consonant carry through the release.
-            if (english && syl.wordEnd && syl.coda.length === 1) {
-              if (c.ipa === 'ŋ') return Object.assign({}, c, { dur: 0.13 });
-              if (c.ipa === 't' && c.aspirated == null) return Object.assign({}, c, { dur: 0.12, aspirated: true });
-            }
-            return c;
-          }) });
-        }
-        notesIn.push({ midi: ph[i][2], beats: len, syl: syl });
-      }
-      try {
-        var plan = planLine(notesIn, data.body);
-        if (first) {
-          // Keep the previous release muted during the silent lead-in after
-          // a seek. Open just before the first consonants, even at half speed.
-          var breath = plan.gestures.find(function (g) { return g.targets.breath > 0; });
-          var onset = breath ? Math.max(0, breath.t0 - breath.rampIn - 0.06) : 0;
-          gate.gain.setTargetAtTime(1, Math.max(ctx.currentTime, at - PRE + onset), 0.012);
-        }
-        node.port.postMessage({ type: 'phrase', t: o.beatToSec(ph[k][0]) - PRE * run.rate, gestures: plan.gestures,
-          end: plan.end, replace: first });
-        shapeVowels(expression, notesIn, at, english);
-        first = false;
-        run.sent++;
-        try { addSection(notesIn, at); } catch (e) { useLeadOnly(); }
-      } catch (e) { if (window.console) console.warn(e); }
-      run.p++; run.k = 0;
+  function frameOf(at) { return Math.round((at - PRE - run.a0) * ctx.sampleRate); }
+  // give a singer the next phrase, one at a time, until it is AHEAD of the music
+  function pump(s) {
+    while (run && s.worker && !s.busy && s.p < phrases.length && !(s === second && run.solo)) {
+      var ph = phrases[s.p], k = s.k, at = audioAt(o.beatToSec(ph[k][0]));
+      if (at > ctx.currentTime + AHEAD) return;
+      s.p++; s.k = 0;
+      if (at - PRE < ctx.currentTime - 0.5) { s.joins = -1; continue; }
+      try { sing(s, ph, k, at); } catch (e) { if (window.console) console.warn(e); }
     }
   }
+  // the phrase's notes from note k on, as the planner takes them
+  function lineOf(ph, k) {
+    var notesIn = [];
+    for (var i = k; i < ph.length; i++) {
+      var b = ph[i][0], d = ph[i][1];
+      var syl = ph[i][3];
+      if (i === k && syl.melisma) syl = Object.assign({}, syl, { melisma: undefined });
+      var len = (o.beatToSec(b + d) - o.beatToSec(b)) / run.rate;
+      if (ph[i][4]) len -= Math.min(0.15, 0.3 * len);      // the breath where a long run was cut
+      // CHIMERA fits this onset into the previous note. On fast runs
+      // reserve most of that note for its vowel, respecting explicit timing.
+      if (notesIn.length && notesIn[notesIn.length - 1].beats < 0.22 && syl.onsetShare == null) {
+        syl = Object.assign({}, syl, { onsetShare: 0.3 });
+      }
+      // A sustained vowel leaves room to articulate the following sibilant.
+      if (english && notesIn.length && notesIn[notesIn.length - 1].beats >= 0.45 &&
+          syl.onset && syl.onset.length === 1) {
+        var c = syl.onset[0];
+        if (c.dur == null && (c.ipa === 's' || c.ipa === 'ʃ')) {
+          syl = Object.assign({}, syl, { onset: [Object.assign({}, c, { dur: 0.14 })] });
+        }
+      }
+      if (len >= 0.35 && syl.coda && syl.coda.length) {
+        syl = Object.assign({}, syl, { coda: syl.coda.map(function (c) {
+          if (c.dur != null) return c;
+          if (c.ipa === 'v' || c.ipa === 'z') return Object.assign({}, c, { dur: 0.105 });
+          // Let a single English final consonant carry through the release.
+          if (english && syl.wordEnd && syl.coda.length === 1) {
+            if (c.ipa === 'ŋ') return Object.assign({}, c, { dur: 0.13 });
+            if (c.ipa === 't' && c.aspirated == null) return Object.assign({}, c, { dur: 0.12, aspirated: true });
+          }
+          return c;
+        }) });
+      }
+      notesIn.push({ midi: ph[i][2], beats: len, syl: syl });
+    }
+    return notesIn;
+  }
+  function sing(s, ph, k, at) {
+    var line = lineOf(ph, k), sr = ctx.sampleRate;
+    var plan = planLine(line.map(function (n) { return { midi: n.midi + s.octave, beats: n.beats, syl: n.syl }; }), s.body);
+    var frame = frameOf(at), frames, cut = false;
+    if (s === lead) {
+      if (!run.sent++) {
+        // Keep the previous release muted during the silent lead-in after
+        // a seek. Open just before the first consonants, even at half speed.
+        var breath = plan.gestures.find(function (g) { return g.targets.breath > 0; });
+        var onset = breath ? Math.max(0, breath.t0 - breath.rampIn - 0.06) : 0;
+        gate.gain.setTargetAtTime(1, Math.max(ctx.currentTime, at - PRE + onset), 0.012);
+      }
+      shapeVowels(expression, line, at, english);
+      // the lead sings line into line: this one stops where the next begins, which goes on from it
+      frames = Math.ceil((plan.end + 0.6) * sr);
+      var next = s.p < phrases.length ? frameOf(audioAt(o.beatToSec(phrases[s.p][0][0]))) : Infinity;
+      if (next < frame + frames) { cut = true; frames = next - frame; }
+    } else {
+      frame += Math.round(0.008 * sr);
+      frames = Math.ceil((plan.end + 0.32) * sr);
+    }
+    s.worker.postMessage({ type: 'phrase', id: ++s.id, part: s.part, gestures: plan.gestures,
+      frame: frame, frames: frames, cut: cut, joined: s.joins === frame });
+    s.joins = cut ? next : -1;
+    s.busy = true;
+  }
+  // both singers warm (or the lead alone, where the other cannot start)
+  await Promise.all([lead.ready, second.ready.catch(function () {})]).catch(function (e) {
+    [lead, second].forEach(function (s) { if (s.worker) s.worker.terminate(); });
+    node.disconnect(); gain.disconnect();
+    throw e;
+  });
   return {
     data: data,
     /** sing from the music's time `sec` (MIDI seconds) at speed `rate`: the music is at `sec` now */
     play: function (sec, rate) {
       resetVoice();
-      node.port.postMessage({ type: 'anchor', sec: sec, rate: rate || 1 });
+      run = null;
       if (!notes.length) return;
+      run = { id: ++runs, a0: ctx.currentTime, t0: sec, rate: rate || 1, sent: 0, solo: !second.worker };
+      node.port.postMessage({ type: 'anchor', run: run.id });
       if (ctx.state !== 'running') ctx.resume();
       singer.start();
-      run = { a0: ctx.currentTime, t0: sec, rate: rate || 1, p: 0, k: 0, sent: 0 };
       // the first note far enough ahead to sing its consonants on time (a held syllable's later notes are skipped)
-      var soon = ctx.currentTime + PRE + 0.08;
-      while (run.p < phrases.length) {
-        var ph = phrases[run.p];
-        while (run.k < ph.length && (audioAt(o.beatToSec(ph[run.k][0])) < soon || ph[run.k][3].melisma)) run.k++;
-        if (run.k < ph.length) break;
-        run.p++; run.k = 0;
+      var soon = ctx.currentTime + PRE + 0.08 + Math.min(0.6, lead.block), p = 0, k = 0;
+      while (p < phrases.length) {
+        var ph = phrases[p];
+        while (k < ph.length && (audioAt(o.beatToSec(ph[k][0])) < soon || ph[k][3].melisma)) k++;
+        if (k < ph.length) break;
+        p++; k = 0;
       }
-      sendUntil(ctx.currentTime + AHEAD);
-      if (!timer) timer = setInterval(function () { if (run) sendUntil(ctx.currentTime + AHEAD); }, 1000);
+      lead.p = second.p = p; lead.k = second.k = k;
+      this.tick();
+      if (!timer) timer = setInterval(this.tick, 1000);
     },
-    /** while playing (every frame): send the phrases that come next */
-    tick: function () {
-      if (run) sendUntil(ctx.currentTime + AHEAD);
-    },
+    /** while playing (every frame): sing the phrases that come next */
+    tick: function () { pump(lead); pump(second); },
     stop: function () {
       run = null;
       clearInterval(timer); timer = 0;
@@ -407,6 +427,7 @@ export async function createVoice(o) {
       run = null;
       clearInterval(timer); timer = 0;
       resetVoice();
+      [lead, second].forEach(function (s) { if (s.worker) s.worker.terminate(); s.worker = null; });
       node.disconnect(); gain.disconnect();
     },
     /** the voice volume, 0 to 1 (0.5: the default level) */
