@@ -7,6 +7,7 @@ sixteenths, thirty-seconds and triplets. The arrangement notes sit on the beat g
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 from xml.sax.saxutils import escape
 
@@ -535,6 +536,58 @@ def dynamics_marks(qnotes_vel: list[tuple[int, int, int, int]]) -> dict[int, str
     return marks
 
 
+KEY_SIGNS = {1: 'sharp', -1: 'flat', 0: 'natural', 2: 'double-sharp', -2: 'flat-flat'}
+
+
+def written_accidentals(xml: str) -> str:
+    """The sharps, flats and naturals to print: a note that differs from the key signature, or from the last sign on its
+    line or space in the same bar and staff, gets its sign (Verovio prints only the signs the file names). A note tied over
+    from the bar before needs none, and its sign does not count for the rest of the bar."""
+    def part(p):
+        fifths = 0
+
+        def measure(m):
+            nonlocal fifths
+            t = last = 0
+            found = []                                      # (onset, order, span, staff, step, octave, alter, tied over)
+            for k in re.finditer(r'<fifths>(-?\d+)</fifths>|<backup><duration>(\d+)</duration></backup>|<note>.*?</note>', m[0], re.S):
+                if k[1]:
+                    fifths = int(k[1])
+                    continue
+                if k[2]:
+                    t -= int(k[2])
+                    continue
+                n = k[0]
+                d = re.search(r'<duration>(\d+)</duration>', n)
+                start = last if '<chord/>' in n else t
+                pit = re.search(r'<step>(.)</step>(?:<alter>(-?\d+)</alter>)?<octave>(-?\d+)</octave>', n)
+                if pit:
+                    staff = re.search(r'<staff>(\d+)</staff>', n)
+                    found.append((start, len(found), k.start(), k.end(), staff and staff[1], pit[1], pit[3], int(pit[2] or 0),
+                                  '<tie type="stop"/>' in n))
+                if '<chord/>' not in n:
+                    last, t = t, t + int(d[1])
+            key = {s: 0 for s in 'CDEFGAB'}
+            for s in SHARP_ORDER[:max(0, fifths)]:
+                key[s] = 1
+            for s in FLAT_ORDER[:max(0, -fifths)]:
+                key[s] = -1
+            seen, put = {}, []
+            for _, _, a, b, staff, step, octave, alter, tied in sorted(found):
+                if tied:
+                    continue
+                if alter != seen.get((staff, step, octave), key[step]):
+                    put.append((a, b, KEY_SIGNS[alter]))
+                seen[staff, step, octave] = alter
+            out = m[0]
+            for a, b, sign in sorted(put, reverse=True):
+                note = re.sub(r'(</type>(?:<dot/>)*)', rf'\1<accidental>{sign}</accidental>', out[a:b], count=1)
+                out = out[:a] + note + out[b:]
+            return out
+        return re.sub(r'<measure\b.*?</measure>', measure, p[0], flags=re.S)
+    return re.sub(r'<part id=.*?</part>', part, xml, flags=re.S)
+
+
 def build_score(*, title: str, subtitle: str, composer: str, lyricist: str, arranger: str, parts: list[PartSpec],
                 beats_per_bar: int, total_bars: int, concert_fifths: int, mode: str, tempo: list,
                 rehearsal: dict[int, str], dynamics: dict[str, dict[int, str]], multirest: bool,
@@ -683,4 +736,4 @@ def build_score(*, title: str, subtitle: str, composer: str, lyricist: str, arra
             out.append('</measure>')
         out.append('</part>')
     out.append('</score-partwise>')
-    return '\n'.join(out)
+    return written_accidentals('\n'.join(out))
