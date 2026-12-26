@@ -24,52 +24,28 @@ function utf8(s) {
   return out;
 }
 
-class VoiceProcessor extends AudioWorkletProcessor {
-  constructor(options) {
-    super();
-    this.x = new WebAssembly.Instance(options.processorOptions.module, {}).exports;
-    this.h = this.x.engine_new(sampleRate);
-    this.awake = false;
-    this.until = 0;          // the AudioContext time the last scheduled sound has faded by
-    this.gain = 1;
-    this.fading = false;
-    this.failed = false;
-    this.queue = [];         // phrases that came while the voice was fading out (a jump): sung once it is quiet
-    this.a0 = 0; this.t0 = 0; this.rate = 1;     // the music's time t0 was at AudioContext time a0, going at rate
-    var self = this;
-    this.port.onmessage = function (e) {
-      if (self.failed) return;
-      try { self.handle(e.data); } catch (err) { self.fail(err); }
-    };
-    this.port.postMessage({ type: 'ready' });
+// The real-time lead and the background singer use the same WASM interface.
+class Singer {
+  constructor(module, rate) {
+    this.x = new WebAssembly.Instance(module, {}).exports;
+    this.h = this.x.engine_new(rate);
   }
-  fail(err) {
-    this.failed = true;
-    this.port.postMessage({ type: 'error', message: String(err) });
+  source(values) {
+    var v = new Float64Array(this.x.memory.buffer, this.x.engine_values(this.h), 32).fill(NaN);
+    SOURCE.forEach(function (k, i) {
+      if (typeof values[k] === 'number' || typeof values[k] === 'boolean') v[i] = Number(values[k]);
+    });
+    this.x.engine_set_source(this.h);
   }
-  values() { return new Float64Array(this.x.memory.buffer, this.x.engine_values(this.h), 32).fill(NaN); }
-  handle(m) {
-    var x = this.x, h = this.h;
-    if (m.type === 'body') x.engine_set_body(h, m.female, m.child);
-    else if (m.type === 'source') {
-      var v = this.values();
-      SOURCE.forEach(function (k, i) { if (typeof m.values[k] === 'number') v[i] = m.values[k]; else if (typeof m.values[k] === 'boolean') v[i] = m.values[k] ? 1 : 0; });
-      x.engine_set_source(h);
-    } else if (m.type === 'anchor') {
-      this.a0 = currentTime; this.t0 = m.sec; this.rate = m.rate || 1;
-    } else if (m.type === 'phrase') {
-      if (this.fading) { this.queue.push(m); return; }
-      // the plan's time 0 is the music's time m.t; the engine's clock is "now" at this render quantum
-      if (!this.awake) { x.engine_stop_speech(h); this.gain = 1; }
-      this.awake = true;
-      var at = this.a0 + (m.t - this.t0) / this.rate;
-      var n = this.write(m.gestures);
-      x.engine_schedule(h, n, Math.max(0, at - currentTime), m.replace ? 1 : 0);
-      this.until = Math.max(this.until, at + m.end + 0.6);
-    } else if (m.type === 'stop') {
-      this.queue = [];
-      if (this.awake) this.fading = true;   // fade out, then cancel what is left and sleep
-    }
+  body(m) { this.x.engine_set_body(this.h, m.female, m.child); }
+  schedule(gestures, lead, replace) {
+    var count = this.write(gestures);
+    this.x.engine_schedule(this.h, count, lead, replace ? 1 : 0);
+  }
+  stop() { this.x.engine_stop_speech(this.h); }
+  render(len) {
+    var p = this.x.engine_render(this.h, len);
+    return new Float32Array(this.x.memory.buffer, p, len);
   }
   write(gs) {
     var x = this.x, n = Math.min(gs.length, MAX), at = x.engine_records(this.h);
@@ -91,27 +67,94 @@ class VoiceProcessor extends AudioWorkletProcessor {
     }
     return n;
   }
-  process(inputs, outputs) {
-    var out = outputs[0];
-    if (!out || !out.length) return true;
-    var ch = out[0], len = ch.length;
-    if (!this.awake || this.failed) { for (var c = 0; c < out.length; c++) out[c].fill(0); return true; }
-    try {
-      var p = this.x.engine_render(this.h, len);
-      ch.set(new Float32Array(this.x.memory.buffer, p, len));
-    } catch (err) { ch.fill(0); this.fail(err); return true; }
-    if (this.fading) {
-      var step = 1 / (FADE * sampleRate);
-      for (var i = 0; i < len; i++) { this.gain = Math.max(0, this.gain - step); ch[i] *= this.gain; }
-      if (this.gain <= 0) {
-        this.x.engine_stop_speech(this.h); this.fading = false; this.awake = false; this.until = 0;
-        var q = this.queue; this.queue = [];
-        for (var k = 0; k < q.length; k++) this.handle(q[k]);
+}
+
+// Run the second section in a dedicated Worker. Send half-second blocks as soon
+// as they are ready so even a long opening line can start on time.
+if (typeof registerProcessor === 'undefined') {
+  var singer, rate;
+  self.onmessage = function (e) {
+    var m = e.data;
+    if (m.type === 'init') {
+      rate = m.rate;
+      singer = new Singer(m.module, rate);
+      singer.body(m.body);
+      singer.source(m.source);
+      return;
+    }
+    singer.schedule(m.gestures, 0, true);
+    var total = Math.ceil((m.end + 0.32) * rate), block = Math.round(rate / 2);
+    for (var i = 0; i < total; i += block) {
+      var pcm = new Float32Array(Math.min(block, total - i));
+      for (var j = 0; j < pcm.length; j += 4096) {
+        pcm.set(singer.render(Math.min(4096, pcm.length - j)), j);
+      }
+      self.postMessage({ at: m.at + i / rate, first: i === 0, pcm: pcm }, [pcm.buffer]);
+    }
+  };
+} else {
+  class VoiceProcessor extends AudioWorkletProcessor {
+    constructor(options) {
+      super();
+      this.engine = new Singer(options.processorOptions.module, sampleRate);
+      this.awake = false;
+      this.until = 0;          // the AudioContext time the last scheduled sound has faded by
+      this.gain = 1;
+      this.fading = false;
+      this.failed = false;
+      this.queue = [];         // phrases that came while the voice was fading out (a jump): sung once it is quiet
+      this.a0 = 0; this.t0 = 0; this.rate = 1;     // the music's time t0 was at AudioContext time a0, going at rate
+      var self = this;
+      this.port.onmessage = function (e) {
+        if (self.failed) return;
+        try { self.handle(e.data); } catch (err) { self.fail(err); }
+      };
+      this.port.postMessage({ type: 'ready' });
+    }
+    fail(err) {
+      this.failed = true;
+      this.port.postMessage({ type: 'error', message: String(err) });
+    }
+    handle(m) {
+      if (m.type === 'body') this.engine.body(m);
+      else if (m.type === 'source') {
+        this.engine.source(m.values);
+      } else if (m.type === 'anchor') {
+        this.a0 = currentTime; this.t0 = m.sec; this.rate = m.rate || 1;
+      } else if (m.type === 'phrase') {
+        if (this.fading) { this.queue.push(m); return; }
+        // the plan's time 0 is the music's time m.t; the engine's clock is "now" at this render quantum
+        if (!this.awake) { this.engine.stop(); this.gain = 1; }
+        this.awake = true;
+        var at = this.a0 + (m.t - this.t0) / this.rate;
+        this.engine.schedule(m.gestures, Math.max(0, at - currentTime), m.replace);
+        this.until = Math.max(this.until, at + m.end + 0.6);
+      } else if (m.type === 'stop') {
+        this.queue = [];
+        if (this.awake) this.fading = true;   // fade out, then cancel what is left and sleep
       }
     }
-    for (var c2 = 1; c2 < out.length; c2++) out[c2].set(ch);
-    if (this.awake && !this.fading && currentTime > this.until) this.awake = false;   // all sung: sleep
-    return true;
+    process(inputs, outputs) {
+      var out = outputs[0];
+      if (!out || !out.length) return true;
+      var ch = out[0], len = ch.length;
+      if (!this.awake || this.failed) { for (var c = 0; c < out.length; c++) out[c].fill(0); return true; }
+      try {
+        ch.set(this.engine.render(len));
+      } catch (err) { ch.fill(0); this.fail(err); return true; }
+      if (this.fading) {
+        var step = 1 / (FADE * sampleRate);
+        for (var i = 0; i < len; i++) { this.gain = Math.max(0, this.gain - step); ch[i] *= this.gain; }
+        if (this.gain <= 0) {
+          this.engine.stop(); this.fading = false; this.awake = false; this.until = 0;
+          var q = this.queue; this.queue = [];
+          for (var k = 0; k < q.length; k++) this.handle(q[k]);
+        }
+      }
+      for (var c2 = 1; c2 < out.length; c2++) out[c2].set(ch);
+      if (this.awake && !this.fading && currentTime > this.until) this.awake = false;   // all sung: sleep
+      return true;
+    }
   }
+  registerProcessor('am-voice', VoiceProcessor);
 }
-registerProcessor('am-voice', VoiceProcessor);
