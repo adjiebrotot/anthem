@@ -1,7 +1,8 @@
 /* Anthem Madness: the guessing game (/national-anthem-guessing-game/, build/game.py). An anthem plays, four flags to choose from.
    The music is the anthem pages' own: the orchestra MIDI in spessasynth with the site's SoundFont files (see score.js), from
    where the singing starts, or the MIDI of its chorus. One synth plays every question; it is given only the instruments it does
-   not have yet, and the next anthem's files are fetched while this one plays. */
+   not have yet, and the next anthem's files are fetched while this one plays. With "Play with vocal", CHIMERA sings the words
+   (vocal.js, as on the anthem pages): a voice of its own for each question, warm before the first note. */
 (function () {
   'use strict';
   var box = document.getElementById('agGame'), data = document.getElementById('agData');
@@ -50,7 +51,7 @@
   }
 
   /* ------------------------------------------------------------------ the orchestra */
-  var ctx = null, bus = null, synth = null, seq = null, engine = null, files = {}, added = {}, turn = 0, queue = Promise.resolve();
+  var ctx = null, bus = null, loud = null, synth = null, seq = null, engine = null, files = {}, added = {}, turn = 0, queue = Promise.resolve();
   function get(url) {       // a file once, tried again after a failure
     if (!files[url]) files[url] = fetch(url).then(function (r) {
       if (!r.ok) throw new Error(url + ': ' + r.status);
@@ -59,9 +60,60 @@
     return files[url];
   }
   function midi(a) { return opts.chorus && a.ch || a.m; }
-  function from(a) { return opts.chorus && a.ch ? 0 : Math.max(0, a.at - 0.05); }     // the second it starts at
+  function sung(a) { return opts.vocal && !!a.v; }      // Spain has no words
+  // the second it starts at: a voice needs LEAD seconds before its first note, or it leaves that note out
+  var LEAD = 0.9;
+  function from(a) { return opts.chorus && a.ch ? 0 : Math.max(0, a.at - (sung(a) ? LEAD : 0.05)); }
   function lacking(a) { return a.sf.filter(function (f) { return !added[f]; }); }
   function fetchAll(a) { return Promise.all([midi(a)].concat(lacking(a)).map(get)); }
+  function prepare(a) {     // the next anthem's files; fetchAll() and sing() try again what fails here
+    fetchAll(a).catch(function () {});
+    if (sung(a)) get(a.v).catch(function () {});
+  }
+
+  /* ------------------------------------------------------------------ the voice */
+  // clockAt: the music was at second `sec` when the audio clock was at `at` (as vpos in score.js); held: where it waits to go on,
+  // moved: put there by a jump, not by a pause
+  var voice = null, clockAt = null, held = 0, moved = false;
+  function silent(a) { return opts.chorus && a.ch && sung(a) ? LEAD : 0; }      // the silence put before a chorus
+  /* The chorus often starts on its first word, which leaves a voice no time for the consonants. This gives its MIDI a silence
+     first: every track's first event comes LEAD seconds later, at the 120 bpm a MIDI file has before its first tempo. */
+  function delayed(buf) {
+    var d = new DataView(buf), b = new Uint8Array(buf), out = [], p = 8 + d.getUint32(4);
+    out.push(b.slice(0, p));
+    while (p + 8 <= b.length) {
+      var len = d.getUint32(p + 4), q = p + 8, end = q + len, wait = 0;
+      if (d.getUint32(p) === 0x4D54726B) {      // MTrk
+        do { wait = wait * 128 + (b[q] & 127); } while (b[q++] & 128);
+        wait += Math.round(LEAD * 2 * d.getUint16(12));
+        var first = [wait & 127];
+        while (wait = Math.floor(wait / 128)) first.unshift(wait & 127 | 128);
+        var head = new Uint8Array(8);
+        head.set(b.subarray(p, p + 4));
+        new DataView(head.buffer).setUint32(4, first.length + end - q);
+        out.push(head, new Uint8Array(first), b.slice(q, end));
+      } else out.push(b.slice(p, end));
+      p = end;
+    }
+    return new Blob(out).arrayBuffer();
+  }
+  function hush() { if (voice) voice.close(); voice = null; }
+  function sing(a) {        // the voice for this anthem, once its MIDI is in the sequencer; without one the orchestra plays alone
+    var song = seq.midiData, off = silent(a) ? a.cb[0] - LEAD * 2 : 0, words;
+    return Promise.all([import(data.vocal.js), get(a.v)]).then(function (r) {
+      var d = JSON.parse(new TextDecoder().decode(r[1]));
+      if (silent(a)) d.notes = d.notes.filter(function (n) { return n[0] > a.cb[0] - 0.05 && n[0] < a.cb[1] + 0.05; });
+      words = URL.createObjectURL(new Blob([JSON.stringify(d)]));
+      return r[0].createVoice({ ctx: ctx, out: loud, wasm: data.vocal.wasm, worklet: data.vocal.worklet, data: words,
+        beatToSec: function (b) { return song.midiTicksToSeconds((b - off) * song.timeDivision); } });
+    }).then(function (v) { hush(); voice = v; }, function (e) { if (window.console) console.warn(e); })
+      .then(function () { if (words) URL.revokeObjectURL(words); });
+  }
+  function at() { return clockAt ? clockAt.sec + ctx.currentTime - clockAt.at : held; }
+  function anchor(sec) {    // in the same task as the sequencer's play or jump, so both start together
+    clockAt = { sec: sec, at: ctx.currentTime };
+    if (voice) voice.play(sec, 1);
+  }
   function start() {        // once: the synth and its sequencer
     if (engine) return engine;
     engine = Promise.all([ctx.audioWorklet.addModule(VENDOR + 'spessasynth_processor.min.js'), import(VENDOR + 'spessasynth.js')]).then(function (r) {
@@ -79,7 +131,8 @@
         seq.loopCount = 0;
         seq.eventHandler.addEvent('songEnded', 'ag', function () {
           var mine = turn;
-          setTimeout(function () { if (cued && mine === turn) { jump(0); seq.play(); } }, 50);      // again, until the reader moves on
+          if (voice) voice.stop();
+          setTimeout(function () { if (cued && mine === turn) { seq.play(); jump(0); } }, 50);      // again, until the reader moves on
         });
       });
     }).catch(function (e) { engine = null; throw e; });
@@ -95,7 +148,8 @@
     // than others, and a player who hears nothing cannot guess. It leaves 9 dB of that.
     var up = ctx.createGain();
     up.gain.value = Math.pow(10, 2 / 20);
-    bus.connect(squeeze(-55, 20, 6, 0.02, 0.4)).connect(up).connect(squeeze(-2, 0, 20, 0.002, 0.15)).connect(ctx.destination);
+    loud = squeeze(-2, 0, 20, 0.002, 0.15);      // the voice joins here: its own level is even already
+    bus.connect(squeeze(-55, 20, 6, 0.02, 0.4)).connect(up).connect(loud).connect(ctx.destination);
     return ctx;
   }
   function squeeze(threshold, knee, ratio, attack, release) {
@@ -124,6 +178,7 @@
     function left() { if (mine !== turn) throw new Error('left'); }
     queue = queue.catch(function () {}).then(function () {
       left();
+      hush();
       var banks = lacking(a);
       return Promise.all([fetchAll(a), start()]).then(function (r) {
         return banks.reduce(function (p, f, i) {
@@ -131,18 +186,30 @@
             .then(function () { added[f] = true; delete files[f]; });
         }, Promise.resolve()).then(function () {
           left();
+          return silent(a) ? delayed(r[0][0]) : r[0][0];
+        }).then(function (song) {
           return new Promise(function (resolve) {
             seq.eventHandler.addEvent('songChange', 'ag', resolve);
-            seq.loadNewSongList([{ binary: r[0][0], fileName: 'anthem.mid' }]);
+            seq.loadNewSongList([{ binary: song, fileName: 'anthem.mid' }]);
           });
         });
-      }).then(function () { left(); jump(0); return settled(); });
+      }).then(function () { left(); return sung(a) ? sing(a) : null; }).then(function () {
+        if (mine !== turn) hush();
+        left();
+        jump(0);
+        return settled();
+      });
     });
     return queue;
   }
   function playing() { return !!seq && !seq.paused; }
   function total() { return cued ? seq.duration - from(anthem) : 0; }
-  function jump(sec) { seq.currentTime = from(anthem) + Math.max(0, sec); }
+  function jump(sec) {
+    held = from(anthem) + Math.max(0, sec);
+    moved = !playing();
+    seq.currentTime = held;
+    if (!moved) anchor(held);
+  }
   function fmt(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function clock(t) {
     var all = total(), p = all ? Math.max(0, Math.min(1, t / all)) : 0;
@@ -159,24 +226,34 @@
   function go() {
     volume(Math.pow(10, anthem.g / 20), 0.005);
     seq.play();
+    // a jump made while it was paused landed on the next MIDI event, up to 0.1 s too far: one made while it plays is exact
+    if (moved) jump(held - from(anthem)); else anchor(held);
     face();
   }
-  function pause() { if (playing()) { seq.pause(); volume(0, 0.06); } face(); }
+  function pause() {
+    if (playing()) {
+      held = at(); clockAt = null;
+      seq.pause();
+      if (voice) voice.stop();
+      volume(0, 0.06);
+    }
+    face();
+  }
   function load() {         // this question's music, which starts by itself; called inside a click, or the browser keeps it silent
     if (!audio()) { say.textContent = 'This browser cannot play the music.'; return; }
     if (ctx.state !== 'running') ctx.resume();
     var mine = ++turn;
     btn.disabled = true; next.hidden = true;
-    say.textContent = 'Loading the orchestra…';
+    say.textContent = opts.vocal ? 'Loading the orchestra and the voice…' : 'Loading the orchestra…';
     cue(anthem, mine).then(function () {
       if (mine !== turn) return;
       cued = true;
       btn.disabled = false;
-      say.textContent = 'Listen, then pick the country.';
+      say.textContent = (sung(anthem) && !voice ? 'The voice did not load. ' : '') + 'Listen, then pick the country.';
       go();
-      began = performance.now();
+      began = performance.now() + silent(anthem) * 1000;
       each(function (b) { b.disabled = false; });
-      if (deck[round + 1]) fetchAll(deck[round + 1]).catch(function () {});     // tried again when its turn comes
+      if (deck[round + 1]) prepare(deck[round + 1]);
     }).catch(function () {
       if (mine !== turn) return;
       say.textContent = 'The music did not load.';
@@ -249,11 +326,12 @@
     next.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function begin() {
-    ['chorus', 'flags', 'pause', 'speed'].forEach(function (k) { opts[k] = setup.elements[k].checked; });
+    ['chorus', 'flags', 'vocal', 'pause', 'speed'].forEach(function (k) { opts[k] = setup.elements[k].checked; });
     opts.level = +setup.elements.level.value;
     pool = data.anthems.filter(function (a) { return a.lv <= opts.level; });
     deck = shuffle(pool).slice(0, data.rounds);
     round = 0; results = [];
+    if (opts.vocal) { import(data.vocal.js).catch(function () {}); fetch(data.vocal.wasm).catch(function () {}); }     // meanwhile
     $('.ag-clock').hidden = !opts.speed;
     player.hidden = !opts.pause;
     show(game);
@@ -261,14 +339,14 @@
     tick();
     box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
-  function stop() { turn++; pause(); cued = false; }
+  function stop() { turn++; pause(); hush(); cued = false; }
   function finish() {
     stop();
     show(end);
     var h = end.querySelector('h2'), list = end.querySelector('.ag-list');
     h.textContent = 'You got ' + sum('right') + ' out of ' + deck.length;
     end.querySelector('.ag-sum').textContent = (opts.speed ? sum('points') + ' of ' + FULL * deck.length + ' points. ' : '') +
-      'Difficulty: ' + ['Easy', 'Medium', 'Hard'][opts.level - 1] + (opts.chorus ? ', chorus only' : '') + (opts.flags ? ', flags only' : '') + (opts.pause ? ', with pause and rewind' : '') + '.';
+      'Difficulty: ' + ['Easy', 'Medium', 'Hard'][opts.level - 1] + (opts.chorus ? ', chorus only' : '') + (opts.flags ? ', flags only' : '') + (opts.vocal ? ', with vocal' : '') + (opts.pause ? ', with pause and rewind' : '') + '.';
     list.textContent = '';
     deck.forEach(function (a, i) {
       var r = results[i], li = el('li'), t = el('span', '', name(a)), s = el('small');
@@ -287,6 +365,11 @@
     if (game.hidden) return;
     if (opts.speed && !answered) left(worth());
     if (opts.pause && cued && !dragging) clock(Math.max(0, seq.currentTime - from(anthem)));
+    if (voice && clockAt && playing()) {
+      // a sleeping tab can leave the two apart
+      if (Math.abs(at() - seq.currentTime) > 0.35 && ctx.currentTime - clockAt.at > 2) anchor(seq.currentTime);
+      voice.tick();
+    }
     raf = requestAnimationFrame(tick);
   }
 
