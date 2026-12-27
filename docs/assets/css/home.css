@@ -8,7 +8,8 @@
 .an-search input { width: 100%; height: 54px; padding: 0 16px 0 52px; font: inherit; font-size: 1.08rem; font-weight: 500; color: var(--text);
   background: var(--panel); border: 1.5px solid var(--ink-line); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink-line); -webkit-appearance: none; appearance: none; }
 .an-search input::placeholder { color: var(--muted); opacity: 1; }
-.an-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* no focus ring (the caret shows the focus); transparent, so Windows high contrast still draws one */
+.an-search input:focus-visible { outline: 2px solid transparent; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: .88rem; font-weight: 600;
