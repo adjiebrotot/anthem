@@ -170,6 +170,7 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-27: No accent ring around the search field of Home and the library when it has the focus (user): its dark border, shadow and the caret are enough. `outline` is transparent in home.css, not deleted, or the browser draws its own ring.
 - 2026-12-26: Home is "search first" (the user's pick of three mockups) and the list moved to `/library/`. All pieces are still links in the home page's HTML (`.an-row`, hidden until
   the search finds them), so the search fetches nothing and search engines keep the links. The words "national anthem" are left out of a search (`words()` in home.js): in every
   song's text they matched everything. Names and `ALIASES` come before the `|` in `data-search` and rank first ("us" is the United States, not Lebanon's "all of us"). Old home
