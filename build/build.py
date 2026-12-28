@@ -297,7 +297,7 @@ def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, voc
     from pages import kind
     subtitle = f"{kind(slug)} of {m['country']} · Music: {m['music']}"
     common = dict(title=m['title'], subtitle=subtitle, composer='', lyricist='', arranger=ARRANGER,
-                  beats_per_bar=arr.beats_per_bar, total_bars=arr.total_bars, concert_fifths=arr.fifths,
+                  bars=arr.bars, meters=arr.meters, concert_fifths=arr.fifths,
                   mode=arr.mode, tempo=arr.tempo, rehearsal=arr.rehearsal, keys=arr.keys)
 
     def score(key: str, label: str, head_left: str, xml: str, folder: Path, url: str, full: bool = False) -> ScoreFile:

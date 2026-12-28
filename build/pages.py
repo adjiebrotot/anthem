@@ -11,6 +11,7 @@ import html
 import json
 from pathlib import Path
 
+from engrave import COMPOUND, DIV, beat_unit
 from i18n import LANG_OF, native_phrase, words
 import random
 import re
@@ -75,7 +76,7 @@ FLAGS = {
     'oman': 'om', 'pakistan': 'pk', 'sudan': 'sd', 'tanzania': 'tz', 'uganda': 'ug', 'uzbekistan': 'uz',
     'yemen': 'ye', 'friendly-father': 'kp', 'home-singapore': 'sg',
     'the-road-ahead': 'sg', 'i-am-australian': 'au', 'we-are-singapore': 'sg',   # songs: their country's flag
-    'where-i-belong': 'sg', 'pla-march': 'cn',
+    'where-i-belong': 'sg', 'pla-march': 'cn', 'wo-he-wo-de-zuguo': 'cn',
     'argentina': 'ar', 'asean': 'asean', 'australia': 'au', 'bahrain': 'bh', 'belgium': 'be', 'brazil': 'br',
     'brunei': 'bn', 'cambodia': 'kh', 'canada': 'ca', 'china': 'cn', 'colombia': 'co', 'denmark': 'dk',
     'european-union': 'eu', 'finland': 'fi', 'france': 'fr', 'germany': 'de', 'greece': 'gr', 'india': 'in',
@@ -293,7 +294,9 @@ class Ctx:
         d = b.arr.desc
         self.key_meter = d.get('key_meter', '')
         self.length = d.get('length', '')
-        self.bpm = round(b.arr.tempo[0][1]) if b.arr.tempo else None
+        unit = beat_unit(*b.arr.meters[0])                     # 6/8 and 9/8 are counted in dotted quarters
+        self.bpm = round(b.arr.tempo[0][1] * DIV / unit) if b.arr.tempo else None
+        self.beats = 'beats (dotted quarters)' if unit == COMPOUND else 'beats'
         self.native = self.m['native']
         self.ntitle = self.native[0] if self.native else self.title
         self.Kind = kind(b.arr.slug)                     # National Anthem / Anthem
@@ -528,7 +531,7 @@ def facts_card(c: Ctx) -> str:
     if c.key_meter:
         rows.append(('Key, meter', c.key_meter))
     if c.bpm:
-        rows.append(('Tempo', f'starts at {c.bpm} BPM'))
+        rows.append(('Tempo', f'starts at {c.bpm} ' + ('BPM' if c.beats == 'beats' else 'dotted quarters a minute')))
     if c.length:
         rows.append(('Length', c.length))
     rows.append(('Orchestra', f'{len(c.arr.parts)} parts'))
@@ -726,7 +729,7 @@ def common_faq(c: Ctx, what: str) -> list[tuple[str, str]]:
     if c.arr.sung and c.arr.langs:
         qa.append((f'Can I see the words of {c.title} in another language?', langs_answer(c), 'lyrics'))
     qa.append(('What key and tempo is it in?',
-               f'This arrangement is in {e(c.key_meter)}' + (f' and starts at about {c.bpm} beats per minute' if c.bpm else '')
+               f'This arrangement is in {e(c.key_meter)}' + (f' and starts at about {c.bpm} {c.beats} per minute' if c.bpm else '')
                + (f'; it lasts {e(c.length)}.' if c.length else '.')))
     return qa
 

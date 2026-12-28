@@ -170,6 +170,13 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-28: Wo he wo de zuguo, the first piece whose meter changes (6/8 with single 9/8 bars). `data.py` now reads the bars from the exported MIDI's time signatures
+  (song.json has one meter only: this one is arranged on a grid of 3/8 bars), and `engrave.py` writes 6/8, 9/8 and 12/8 in dotted quarters: beams, rests and the tempo mark.
+  Before that a 6/8 piece came out as 6/4: Bangladesh, Kuwait and Nepal still show 6/4, with two bars of music in one, empty bars at the end and rehearsal letters in the
+  wrong places, until they are built again. The MusicXML of the other 126 pieces is the same as before, byte for byte (hash `build_score()` of every part with the old and the new code).
+- 2026-12-28: A roll in 6/8 ends on its eighth (`data.end_rolls`): its last stroke fell inside a sixteenth, was written as a triplet under a beam, and Verovio then
+  played the next notes early (`check.py notes` found it). Pinyin with tone marks: g2p.mjs takes the marks off before it asks the Mandarin reader (it read "zǔ" as "z").
+  DM Sans has no ǎ ǐ ǒ ǔ: a share picture drawn with Pillow needs the caron added by hand; a browser takes them from the next font.
 - 2026-12-28: PLA March, the first song with Chinese words that is not an anthem (`region='songs'`, own folder: `/china/` is the national anthem's). The voice sings only the first of two pinyin
   syllables on one note, so the arrangement strikes such a note again for the second one. Where the machine cannot reach cdn.jsdelivr.net, `build/letters.py` finds its font in `build/.cache/fonts/`:
   `npm pack @expo-google-fonts/noto-serif-sc@0.4.4` has the same file (`400Regular/NotoSerifSC_400Regular.ttf`, saved as `NotoSerifSC-0.4.4_400Regular.ttf`).

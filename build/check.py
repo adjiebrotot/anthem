@@ -65,9 +65,8 @@ def check_notes(orch: Path, only: list[str] | None):
         if slug in SKIP or (only and slug not in only) or not (orch / 'work' / slug / 'song.json').exists():
             continue
         arr = load(orch, slug, anthems, descs)
-        common = dict(title='t', subtitle='', composer='', lyricist='', arranger='', beats_per_bar=arr.beats_per_bar,
-                      total_bars=arr.total_bars, concert_fifths=arr.fifths, mode=arr.mode, tempo=[[0, 60]],
-                      rehearsal={}, keys=arr.keys)
+        common = dict(title='t', subtitle='', composer='', lyricist='', arranger='', bars=arr.bars, meters=arr.meters,
+                      concert_fifths=arr.fifths, mode=arr.mode, tempo=[[0, 60]], rehearsal={}, keys=arr.keys)
         specs = [('melody', guide_spec(arr), {})] + [(p.track['name'], part_spec(arr, p, 'P1', p.track['name']),
                                                      part_dynamics(p)) for p in arr.parts]
         miss = []
