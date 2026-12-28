@@ -78,6 +78,10 @@ FLAGS = {
     'the-road-ahead': 'sg', 'i-am-australian': 'au', 'we-are-singapore': 'sg',   # songs: their country's flag
     'where-i-belong': 'sg', 'pla-march': 'cn', 'wo-he-wo-de-zuguo': 'cn', 'wo-de-zuguo': 'cn', 'gechang-zuguo': 'cn',
     'without-the-communist-party': 'cn', 'learn-from-lei-feng': 'cn',
+    'halo-halo-bandung': 'id', 'hari-merdeka': 'id', 'berkibarlah-benderaku': 'id',
+    'maju-tak-gentar': 'id', 'ibu-kita-kartini': 'id', 'garuda-pancasila': 'id',
+    'bagimu-negeri': 'id', 'tanah-airku': 'id', 'dari-sabang-sampai-merauke': 'id',
+    'satu-nusa-satu-bangsa': 'id',
     'argentina': 'ar', 'asean': 'asean', 'australia': 'au', 'bahrain': 'bh', 'belgium': 'be', 'brazil': 'br',
     'brunei': 'bn', 'cambodia': 'kh', 'canada': 'ca', 'china': 'cn', 'colombia': 'co', 'denmark': 'dk',
     'european-union': 'eu', 'finland': 'fi', 'france': 'fr', 'germany': 'de', 'greece': 'gr', 'india': 'in',

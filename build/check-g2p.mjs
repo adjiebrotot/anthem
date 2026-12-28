@@ -18,6 +18,9 @@ function ipa(lang, text, line) {
 const vowels = (lang, word) => readPieces(lang, word.split('-')).map((s) => s.nucleus.ipa);
 assert.deepEqual(vowels('id', 'In-do-ne-sia,'), ['i', 'o', 'e', 'ia']);
 assert.deepEqual(vowels('id', 'Mer-de-ka!'), ['ə', 'e', 'a']);
+assert.deepEqual(vowels('id', 'de-ngan'), ['ə', 'a']);
+assert.deepEqual(vowels('id', 'me-rah'), ['e', 'a']);
+assert.deepEqual(vowels('id', 'Ben-de-ra-ku'), ['ə', 'e', 'a', 'u']);
 assert.deepEqual(vowels('ms', 'Ne-ga-ra-ku'), ['ə', 'a', 'a', 'u']);
 
 const phones = (cluster) => cluster.map((s) => s.ipa).join('');

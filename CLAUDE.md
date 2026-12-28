@@ -183,6 +183,11 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-28: Ten Indonesian songs in one go (Halo-Halo Bandung ... Satu Nusa Satu Bangsa; `/indonesia/` stays the anthem's). Copy the new MIDIs to `docs/<page>/<title>-orchestra(-chorus).mid` first, put
+  `docs/assets/sf/loudness.json` in `build/.cache/`, run synth.mjs once (55 s), then `build_one()` in a pool of 4: 67 s for all ten. `check.py notes --only` runs four at a time in 8 s. Only check-sync.cjs has to run alone.
+- 2026-12-28: The voice read Indonesian "dengan", "menjadi" and "gentar" with a full e: the schwa rule of `L.ms` looks for one consonant after the e. `L.id` now has the schwa before n and a consonant, and names
+  the words with a full e (merah, bela, bendera, beta, pendekar). List every word with an e from `vocal.mjs --show all` when a new Indonesian or Malay song comes. Indonesia Raya gets the new reading when it is built again.
+- 2026-12-28: After a title changes in songs.py, `import-anthems.ts` has to run in the orchestra app too: three Chinese songs kept their pinyin titles there until this run.
 - 2026-12-28: Chinese songs go by their English titles (user): My Motherland, My Motherland and I, Ode to the Motherland. Only the title changed: page folders and file names keep the
   pinyin (`TITLE_SLUG` in build.py), as they are published, and `desc` still names the row in DESCRIPTIONS.md. A new Chinese song needs a `zh` row in songs.py, or its page has no Chinese card.
   The search finds a song by characters (both kinds), pinyin with or without tone marks or spaces, and `also`.
