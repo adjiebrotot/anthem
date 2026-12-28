@@ -183,6 +183,17 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-28: Two branches that each add songs conflict in every generated file. Merge main in, join the rows of songs.py, pages.py, i18n.py and g2p.mjs, join manifest.json and
+  loudness.json by key (not by line), take main's docs/index.html, library, llms.txt and sitemap.xml, copy loudness.json to `build/.cache/`, then run add.py for the new songs: it writes the
+  rest and puts the present `?v=` hashes in their pages. Wo de zuguo and Gechang Zuguo missed that last step: their 40 pages still ask for `score.js?v=bfcf1563` (the present one is 5c67c8ae).
+- 2026-12-28: `check-sync.cjs` can fail on frames alone where the machine is slow (5 to 6 a second after a jump, clock and lit notes in step): run it on a page that is live too. PLA March
+  and Gechang Zuguo failed alike, and `--slow 2` passed for all, so it was the machine and not the new pages.
+- 2026-12-28: Without the Communist Party and Learn from Lei Feng (China, 1943 and 1963; type 'political' in songs.py). `TITLE_SLUG` takes a short file name where the title is long
+  or has an apostrophe: set it before the first build, as file names are never renamed. `add.py` still stops when a second new MIDI has no loudness: run synth.mjs and build.py again.
+- 2026-12-28: A quarter before a rest was drawn as an eighth tied to a tiny dotted note (it is played 0.85 to 0.95 beat long): `quantise()` in engrave.py now writes the whole length
+  when a rest follows and at most 0.16 beat is missing. The 32nd notes of these two scores fell from 346 to 45, the note check stays at 0 mismatches. The other pages get it when they are built again.
+- 2026-12-28: `cdn.jsdelivr.net` answers 403 on the cloud machine: in Playwright, `page.route` it to `npm pack verovio@6.4.1` or the score never draws and no page error says so.
+- 2026-12-28: Found, not fixed: a small black mark at the top left of every full score, where the pinned names end (a piece of a sign cut by the pinned copy's edge).
 - 2026-12-28: The cursor lagged behind the orchestra, most of all on the newest songs (user). Nothing was wrong with those songs: score, MIDI and tempo map agree in all 131 pieces
   (`check.py sync`). They are the biggest scores (PLA March 8,449 notes, the middle one 2,397), and lighting one note made Chromium lay out, paint and layer the whole SVG again
   (160,000 elements, half of them a full copy made for the pinned names): 2 frames a second with a processor 4 times slower. The page then read the synth's once-a-second

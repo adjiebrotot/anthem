@@ -116,6 +116,8 @@ TREATS = {
     'we-are-singapore': 'Liked We Are Singapore? A plate of char kway teow and a teh tarik, please!',
     'where-i-belong': 'Liked Where I Belong? A bowl of laksa and a teh tarik would fuel the next one!',
     'pla-march': 'Liked the PLA March? A bowl of Lanzhou noodles and a pot of green tea, please!',
+    'without-the-communist-party': 'Liked the score? A bowl of Beijing zhajiang noodles and a jasmine tea, please!',
+    'learn-from-lei-feng': 'Enjoyed the score? A steamed bun and a cup of hot soy milk would keep me going!',
     'wo-he-wo-de-zuguo': 'Liked this one? A plate of dumplings and a cup of chrysanthemum tea would help me arrange the next!',
     'wo-de-zuguo': 'Liked this one? A bowl of rice with river fish and a cup of jasmine tea would help me arrange the next!',
     'gechang-zuguo': 'Liked this one? A basket of steamed buns and a cup of oolong tea would help me arrange the next!',

@@ -595,6 +595,7 @@ export const LANGS = {
   'asean-anthem': 'en', 'australia-anthem': 'en', 'south-sudan-anthem': 'en', 'united-kingdom-anthem': 'en',
   'united-states-anthem': 'en', 'home': 'en', 'the-road-ahead': 'en', 'where-i-belong': 'en', 'we-are-singapore': 'en',
   'i-am-australian': 'en', 'pla-march': 'zh', 'wo-he-wo-de-zuguo': 'zh', 'wo-de-zuguo': 'zh', 'gechang-zuguo': 'zh',
+  'without-the-communist-party': 'zh', 'learn-from-lei-feng': 'zh',
   'algeria-anthem': 'ar', 'egypt-anthem': 'ar', 'kuwait-anthem': 'ar', 'morocco-anthem': 'ar', 'oman-anthem': 'ar',
   'sudan-anthem': 'ar', 'yemen-anthem': 'ar', 'austria-anthem': 'de', 'dr-congo-anthem': 'fr',
   'hungary-anthem': 'hu', 'kazakhstan-anthem': 'kk', 'ethiopia-anthem': 'am', 'bangladesh-anthem': 'bn',

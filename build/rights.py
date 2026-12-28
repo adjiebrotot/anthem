@@ -50,6 +50,9 @@ RIGHTS = {
     # Zheng Lücheng (d. 1976); the user has permission (24 Dec 2026), the holder is not documented. The score was issued with an order of China's
     # Central Military Commission (1988) and is an appendix of army regulations
     'pla-march': (CR, None, 1939),
+    # Cao Huoxing; Sheng Mao and Hong Yuan: the user has permission (24 Dec 2026), the holders are not documented
+    'without-the-communist-party': (CR, None, 1943),
+    'learn-from-lei-feng': (CR, None, 1963),
     'wo-he-wo-de-zuguo': (CR, None, 1985),   # Qin Yongcheng and Zhang Li; the user has permission (24 Dec 2026), the holder is not documented
     'wo-de-zuguo': (CR, None, 1956),         # Liu Chi and Qiao Yu; the user has permission (24 Dec 2026), the holder is not documented
     'gechang-zuguo': (CR, None, 1950),       # Wang Shen; the user has permission (24 Dec 2026), the holder is not documented

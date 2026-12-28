@@ -136,6 +136,35 @@ SONGS = {
              'and violins sing the first verse, cellos the second over waves of violas, and the choir takes the tune halfway through it. In the '
              'refrains two tunes sound at once, the voice\'s and a higher one in the violins, and the full orchestra ends the song slowly.',
         region='songs', ask_first=True),
+    'without-the-communist-party': dict(
+        country='China', page='without-the-communist-party', flag='china', desc='Without the Communist Party, There Would Be No New China',
+        title='Without the Communist Party, There Would Be No New China', english=None,
+        native=['没有共产党就没有新中国', 'Méiyǒu Gòngchǎndǎng jiù méiyǒu xīn Zhōngguó'],
+        music='Cao Huoxing', words='Cao Huoxing',
+        adopted='1943', release=('Written', 'It was written in 1943 in a village in the hills west of Beijing.'),
+        language='Chinese (Mandarin)',
+        about='"Without the Communist Party, There Would Be No New China" (没有共产党就没有新中国) is a political song from China, with music and words by '
+              'Cao Huoxing. He wrote it in 1943, during the war with Japan, as an answer to the book "China\'s Destiny" by Chiang Kai-shek. The word '
+              '"new" was added to its title later, and the song is part of the film "The East Is Red" of 1965. This arrangement sings the words twice, '
+              'as the tune comes twice in the score.',
+        orch='From one village to the whole country: the song was made for a dance with rattling sticks, and their rhythm runs from a tambourine and '
+             'violas at the start to all the strings and brass at the end. Horns and the men of the choir sing it softly first; the second time it is '
+             'a chorale, then a quiet verse over a harp, and one long climb to the full orchestra.',
+        region='songs', ask_first=True),
+    'learn-from-lei-feng': dict(
+        country='China', page='learn-from-lei-feng', flag='china', desc='Learn from Lei Feng\'s Good Example',
+        title='Learn from Lei Feng\'s Good Example', english=None,
+        native=['学习雷锋好榜样', 'Xuéxí Léi Fēng hǎo bǎngyàng'],
+        music='Sheng Mao', words='Hong Yuan',
+        adopted='1963', release=('Written', 'It was written in 1963, for the campaign that asked people in China to learn from the soldier Lei Feng.'),
+        language='Chinese (Mandarin)',
+        about='"Learn from Lei Feng\'s Good Example" (学习雷锋好榜样) is a political song from China, with music by Sheng Mao and words by Hong Yuan. It was '
+              'written in 1963 for the campaign "Learn from Comrade Lei Feng", named after a young soldier held up as a model of helping others. '
+              'This arrangement sings all four verses.',
+        orch='One soldier, then everybody: a bugle signal on a single note opens the piece, and the choir calls the first line alone. The men and '
+             'horns march through the first verse, bells, plucked strings and a cowbell turn the second into a small machine, cellos and harp warm the '
+             'third, and the whole orchestra and choir sing the fourth.',
+        region='songs', ask_first=True),
     'wo-de-zuguo': dict(                          # not wo-he-wo-de-zuguo, "My Motherland and I"
         country='China', page='wo-de-zuguo', flag='china', desc='Wo de zuguo',
         title='Wo de zuguo', english='My Motherland',
@@ -186,6 +215,7 @@ SONG_TYPE = {
     'friendly-father': 'patriotic', 'home': 'patriotic', 'the-road-ahead': 'patriotic',
     'i-am-australian': 'patriotic', 'we-are-singapore': 'patriotic',
     'where-i-belong': 'patriotic', 'pla-march': 'official', 'wo-he-wo-de-zuguo': 'patriotic', 'wo-de-zuguo': 'patriotic', 'gechang-zuguo': 'patriotic',
+    'without-the-communist-party': 'political', 'learn-from-lei-feng': 'political',
 }
 
 
