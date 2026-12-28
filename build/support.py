@@ -117,6 +117,7 @@ TREATS = {
     'where-i-belong': 'Liked Where I Belong? A bowl of laksa and a teh tarik would fuel the next one!',
     'pla-march': 'Liked the PLA March? A bowl of Lanzhou noodles and a pot of green tea, please!',
     'wo-he-wo-de-zuguo': 'Liked this one? A plate of dumplings and a cup of chrysanthemum tea would help me arrange the next!',
+    'wo-de-zuguo': 'Liked this one? A bowl of rice with river fish and a cup of jasmine tea would help me arrange the next!',
     'yemen': 'Liked the score? A cup of qishr and a slice of bint al-sahn, please!',
     'syria': 'Enjoyed Humat ad-Diyar? A cup of Arabic coffee and some Damascus booza, please!',
     'niger': 'Liked the score? A glass of sweet Tuareg tea would keep me arranging!',

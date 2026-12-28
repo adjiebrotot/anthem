@@ -76,7 +76,7 @@ FLAGS = {
     'oman': 'om', 'pakistan': 'pk', 'sudan': 'sd', 'tanzania': 'tz', 'uganda': 'ug', 'uzbekistan': 'uz',
     'yemen': 'ye', 'friendly-father': 'kp', 'home-singapore': 'sg',
     'the-road-ahead': 'sg', 'i-am-australian': 'au', 'we-are-singapore': 'sg',   # songs: their country's flag
-    'where-i-belong': 'sg', 'pla-march': 'cn', 'wo-he-wo-de-zuguo': 'cn',
+    'where-i-belong': 'sg', 'pla-march': 'cn', 'wo-he-wo-de-zuguo': 'cn', 'wo-de-zuguo': 'cn',
     'argentina': 'ar', 'asean': 'asean', 'australia': 'au', 'bahrain': 'bh', 'belgium': 'be', 'brazil': 'br',
     'brunei': 'bn', 'cambodia': 'kh', 'canada': 'ca', 'china': 'cn', 'colombia': 'co', 'denmark': 'dk',
     'european-union': 'eu', 'finland': 'fi', 'france': 'fr', 'germany': 'de', 'greece': 'gr', 'india': 'in',

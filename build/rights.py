@@ -51,6 +51,7 @@ RIGHTS = {
     # Central Military Commission (1988) and is an appendix of army regulations
     'pla-march': (CR, None, 1939),
     'wo-he-wo-de-zuguo': (CR, None, 1985),   # Qin Yongcheng and Zhang Li; the user has permission (24 Dec 2026), the holder is not documented
+    'wo-de-zuguo': (CR, None, 1956),         # Liu Chi and Qiao Yu; the user has permission (24 Dec 2026), the holder is not documented
     'algeria-anthem': (CR, None, 1956),
     'austria-anthem': (PD, None, 1791),
     'bangladesh-anthem': (PD, None, 1905),
