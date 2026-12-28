@@ -7,7 +7,8 @@
 <slug> is the anthem-orchestra slug (`indonesia-anthem`). The script stops at the first thing it cannot do by
 itself and says what to add (a RIGHTS row, a FLAGS row, a flag file ...). `--preflight` only checks.
 Steps: preflight -> check.py notes --only -> build.py --only (runs synth.mjs when a MIDI has no loudness yet, then
-builds again) -> check.py site. A full rebuild (all pages: home cards, FAQ wording) is `build.py` with no --only.
+builds again) -> check.py site -> check.py sync (score and MIDI agree) -> check-sync.cjs (the cursor keeps up with the
+music in a slow browser; not with --no-render). A full rebuild (all pages: home cards, FAQ wording) is `build.py` with no --only.
 """
 from __future__ import annotations
 
@@ -132,6 +133,21 @@ def main():
     print(r.stdout[-1500:], r.stderr[-800:])
     if r.returncode or 'site ok' not in r.stdout:
         sys.exit('site check failed')
+
+    # the lit notes and the cursor: the score against its MIDI, then the page itself in a browser four times slower
+    from build import country_slug
+    anthems = load_anthems(orch)
+    folders = [anthems[s].get('page') or country_slug(anthems[s]['country']) for s in a.slugs]
+    checks = [[PY, 'build/check.py', 'sync', '--only', *folders]]
+    if a.no_render:
+        print('note: no browser (--no-render): run node build/check-sync.cjs', *folders, 'where there is one, before publishing')
+    else:
+        checks.append(['node', 'build/check-sync.cjs', *folders])
+    for cmd in checks:
+        r = run(cmd)
+        print(r.stdout[-3000:], r.stderr[-800:])
+        if r.returncode:
+            sys.exit('the lit notes are not in step with the music: do not publish this')
     print('done: open the new pages in a browser (python3 -m http.server -d docs 8765), then commit docs/ and build/')
 
 
