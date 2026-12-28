@@ -106,6 +106,22 @@ SONGS = {
              'violins and horns take the verses in turn, and woodwinds answer with the song\'s own backing voice. The choir '
              'hums under the first refrain and opens the second one alone over harp chords, before the full orchestra joins it.',
         region='songs', ask_first=True),
+    'pla-march': dict(                             # /china/ is the national anthem's folder
+        country='China', page='pla-march', flag='china', desc='PLA March',
+        title='PLA March', english='Military Anthem of the People\'s Liberation Army',
+        native=['中国人民解放军军歌'],
+        music='Zheng Lücheng', words='Gong Mu',
+        adopted='25 July 1988', release=('Official army anthem', 'It was written in 1939 and became the official anthem of the People\'s Liberation '
+                                                                 'Army on 25 July 1988.'),
+        language='Chinese (Mandarin)',
+        about='"PLA March" (中国人民解放军军歌) is the official anthem of the People\'s Liberation Army, the armed forces of China, with music by '
+              'Zheng Lücheng and words by Gong Mu. It was written in 1939 as the "March of the Eighth Route Army", its words were revised in 1951, and '
+              'an order of the Central Military Commission made it the army\'s anthem on 25 July 1988. This arrangement sings the words twice, as '
+              'the score\'s repeat asks.',
+        orch='The column comes closer: a far field drum and plucked basses keep the step of the opening call while a distant horn plays the bugle. '
+             'Horns and violas start the verse, violins and trumpets join, and the strings turn into wind under the lines that say "listen". The choir '
+             'enters with the refrain, the men begin the second verse alone over the drum, and the full orchestra and choir end it.',
+        region='songs', ask_first=True),
 }
 
 
@@ -127,7 +143,7 @@ SONG_TYPE = {
     'internationale-anthem': 'political',
     'friendly-father': 'patriotic', 'home': 'patriotic', 'the-road-ahead': 'patriotic',
     'i-am-australian': 'patriotic', 'we-are-singapore': 'patriotic',
-    'where-i-belong': 'patriotic',
+    'where-i-belong': 'patriotic', 'pla-march': 'official',
 }
 
 

@@ -2771,6 +2771,40 @@
   "title": "Lupang Hinirang",
   "updated": "2026-12-01"
  },
+ "pla-march": {
+  "country": "China",
+  "country_slug": "pla-march",
+  "english": "Military Anthem of the People's Liberation Army",
+  "image": "/pla-march/img/pla-march-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major, 4/4",
+  "length": "2:34",
+  "native": [
+   "中国人民解放军军歌"
+  ],
+  "parts": 26,
+  "region": "songs",
+  "title": "PLA March",
+  "updated": "2026-12-28"
+ },
  "poland-anthem": {
   "country": "Poland",
   "country_slug": "poland",

@@ -47,6 +47,9 @@ RIGHTS = {
     # the National Arts Council as the owners; no official page read says so
     'we-are-singapore': (CR, None, 1987),
     'where-i-belong': (CR, None, 2001),   # Tanya Chua; the user has permission (24 Dec 2026), the holder is not documented
+    # Zheng Lücheng (d. 1976); the user has permission (24 Dec 2026), the holder is not documented. The score was issued with an order of China's
+    # Central Military Commission (1988) and is an appendix of army regulations
+    'pla-march': (CR, None, 1939),
     'algeria-anthem': (CR, None, 1956),
     'austria-anthem': (PD, None, 1791),
     'bangladesh-anthem': (PD, None, 1905),
