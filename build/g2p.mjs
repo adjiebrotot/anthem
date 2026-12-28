@@ -614,7 +614,11 @@ export function langOf(slug, line) {
 
 // English words the CMU dictionary lacks, or syllabifies unlike the score (Aus-tra-li-an is three syllables there): their IPA,
 // a dot between syllables. Used only where the score has as many pieces.
-const EN_WORDS = { 'australian': 'ɔ.ˈstɹeɪ.li.ən', 'bushie': 'ˈbʊʃ.i', 'namatjira': 'næ.mət.ˈdʒɪ.ɹə', 'waltzed': 'wɔltst' };
+const EN_WORDS = {
+  'australian': 'ɔ.ˈstɹeɪ.li.ən', 'bushie': 'ˈbʊʃ.i', 'namatjira': 'næ.mət.ˈdʒɪ.ɹə', 'waltzed': 'wɔltst',
+  // On two notes the unstressed schwa drops out. Hold the final /i/ instead of putting a /j/ after /ɚ/.
+  'every': 'ˈɛ.vɹi', 'history': 'ˈhɪs.tɹi', "history's": 'ˈhɪs.tɹiz'
+};
 
 /** One word's sung syllables: `pieces` are its score syllables (text as printed). `chimera(fn, args)` calls the
  *  engine's JSON interface. Returns one {onset, nucleus, coda} per piece (null: hold the vowel before). */

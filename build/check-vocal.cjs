@@ -58,6 +58,8 @@ async function checkPlayer(browser, base) {
   await page.click('.pl-play');
   await page.waitForFunction(() => window.t0 && performance.now() / 1000 - window.t0[0] > 2, null, { timeout: 30000 });
   const r = await page.evaluate(() => ({ log: window.log, pace: (window.ctx.currentTime - window.t0[1]) / (performance.now() / 1000 - window.t0[0]) }));
+  // Shut down the orchestra and both singer workers before testing a new performance.
+  await page.context().close();
   console.log('player', r);
   assert.deepEqual(r.log, ['ready', 'ready', 'play', 'anchor'], 'load both singers before the first note, and start them once');
   assert.ok(Math.abs(r.pace - 1) < 0.1, 'the audio clock keeps its pace from the first note');
@@ -204,9 +206,13 @@ async function checkDiction(page) {
       }
       const gestures = plans.flatMap(p => p.gestures.map(g => ({ ...g, start: p.frame / ctx.sampleRate + g.t0, end: p.frame / ctx.sampleRate + g.t1 })));
       const vowel = ipa => gestures.find(g => g.label === ipa);
+      const inhale = vowel('inhale'), breath = vowel('breath'), pitch = vowel('pitch');
       results.push({
         jaw: vowel('e').targets.jaw, glide: vowel('i').start,
-        gap: vowel('o').start - gestures.find(g => g.label === 'breath').end,
+        intake: inhale && inhale.targets.breath < 0 && inhale.end + inhale.rampOut <= breath.start - breath.rampIn,
+        approach: vowel('approach').targets.f0 < pitch.targets.f0,
+        swell: vowel('swell').targets.jaw > vowel('e').targets.jaw,
+        gap: vowel('o').start - breath.end,
         next: vowel('o').start
       });
     }
@@ -214,6 +220,7 @@ async function checkDiction(page) {
     return results;
   });
   console.log('diction', { plain, english });
+  assert.ok(english.intake && english.approach && english.swell, 'inhale before the onset, ease into pitch and open the vowel');
   assert.ok(english.jaw > plain.jaw && english.glide === plain.glide, 'open the vowel and preserve its glide');
   assert.ok(english.gap > plain.gap && Math.abs(english.next - plain.next) < 1e-4, 'leave a breath without moving the next vowel');
 }
