@@ -1228,7 +1228,7 @@
  "gechang-zuguo": {
   "country": "China",
   "country_slug": "gechang-zuguo",
-  "english": "Ode to the Motherland",
+  "english": null,
   "image": "/gechang-zuguo/img/gechang-zuguo-orchestra-score.png",
   "insts": [
    "piccolo",
@@ -1257,7 +1257,7 @@
   ],
   "parts": 28,
   "region": "songs",
-  "title": "Gechang Zuguo",
+  "title": "Ode to the Motherland",
   "updated": "2026-12-28"
  },
  "germany-anthem": {
@@ -4180,7 +4180,7 @@
  "wo-de-zuguo": {
   "country": "China",
   "country_slug": "wo-de-zuguo",
-  "english": "My Motherland",
+  "english": null,
   "image": "/wo-de-zuguo/img/wo-de-zuguo-orchestra-score.png",
   "insts": [
    "piccolo",
@@ -4209,13 +4209,13 @@
   ],
   "parts": 30,
   "region": "songs",
-  "title": "Wo de zuguo",
+  "title": "My Motherland",
   "updated": "2026-12-28"
  },
  "wo-he-wo-de-zuguo": {
   "country": "China",
   "country_slug": "wo-he-wo-de-zuguo",
-  "english": "My Motherland and I",
+  "english": null,
   "image": "/wo-he-wo-de-zuguo/img/wo-he-wo-de-zuguo-orchestra-score.png",
   "insts": [
    "flute",
@@ -4243,7 +4243,7 @@
   ],
   "parts": 25,
   "region": "songs",
-  "title": "Wo he wo de zuguo",
+  "title": "My Motherland and I",
   "updated": "2026-12-28"
  },
  "yemen-anthem": {

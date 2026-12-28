@@ -68,6 +68,11 @@
 .lib-region { margin-top: 28px; }
 .lib-region h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; padding: 0 8px 8px; font-size: 1.25rem; border-bottom: 1px solid var(--border); }
 .lib-region h2 span { font-size: .88rem; font-weight: 600; color: var(--muted); }
+/* Other songs: a heading per country */
+.lib-sub { margin-top: 14px; }
+.lib-sub h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; padding: 0 8px; font-size: 1rem; }
+.lib-sub h3 span { font-size: .82rem; font-weight: 600; color: var(--muted); }
+.lib-sub .an-row small { white-space: normal; }
 /* home.js shows one region alone, so an address with #asia opens at the top of the page, with the chips in view */
 .lib-js .lib-region { scroll-margin-top: 100vh; }
 .no-match { color: var(--muted); }

@@ -71,6 +71,7 @@
   // library: the words and one region (#asia) together; both stay in the address, so a list can be shared
   document.documentElement.classList.add('lib-js');
   var groups = Array.prototype.slice.call(document.querySelectorAll('.lib-region'));
+  var subs = Array.prototype.slice.call(document.querySelectorAll('.lib-sub'));      // the countries in Other songs
   var chips = Array.prototype.slice.call(document.querySelectorAll('#libRegions .chip'));
   var region = 'all';
   function apply() {
@@ -81,6 +82,11 @@
       g.hidden = !k || (region !== 'all' && g.id !== region);
       g.querySelector('h2 span').textContent = k;
       if (!g.hidden) n += k;
+    });
+    subs.forEach(function (g) {
+      var k = g.querySelectorAll('.an-row:not([hidden])').length;
+      g.hidden = !k;
+      g.querySelector('h3 span').textContent = k;
     });
     chips.forEach(function (c) {
       if (c.hash === '#' + region) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');

@@ -62,6 +62,10 @@ WORDS = {
     'si': _w('ස්වරචිහ්න', 'සම්පූර්ණ ස්වරචිහ්න', 'වාද්‍ය වෘන්දය', 'තනුව', '{title} {inst} ස්වරචිහ්න', 'වයලීනය,වියෝලා,සෙලෝ,ඩබල් බේස්,ඕවැන්ගුව,පිකලෝ,ඔබෝ,ක්ලැරිනට්,බැසූන්,හෝන්,ට්‍රම්පට්,ට්‍රොම්බෝන්,ටූබා,ටිම්පැනි,තාල වාද්‍ය,වීණාව,පියානෝ,ගායක කණ්ඩායම'),
 }
 
+# Chinese puts the title first ("我的祖国 五线谱"), and 五线谱 (staff notation) tells these scores from the more common 简谱 (numbers)
+WORDS['zh-Hans'].update(whole='{title} 五线谱 乐谱 总谱', full='{title}管弦乐总谱')
+WORDS['zh-Hans']['inst']['glockenspiel'] = '钟琴'
+
 LANG_OF = {'friendly-father': 'ko', 'pla-march': 'zh-Hans', 'wo-he-wo-de-zuguo': 'zh-Hans', 'without-the-communist-party': 'zh-Hans', 'learn-from-lei-feng': 'zh-Hans', 'wo-de-zuguo': 'zh-Hans', 'gechang-zuguo': 'zh-Hans', 'algeria-anthem': 'ar', 'egypt-anthem': 'ar', 'kuwait-anthem': 'ar', 'morocco-anthem': 'ar', 'oman-anthem': 'ar', 'sudan-anthem': 'ar', 'yemen-anthem': 'ar', 'austria-anthem': 'de', 'dr-congo-anthem': 'fr', 'hungary-anthem': 'hu', 'kazakhstan-anthem': 'kk', 'uzbekistan-anthem': 'uz', 'kenya-anthem': 'sw', 'tanzania-anthem': 'sw', 'ethiopia-anthem': 'am', 'bangladesh-anthem': 'bn', 'pakistan-anthem': 'ur', 'indonesia-anthem': 'id', 'russia-anthem': 'ru', 'israel-anthem': 'he', 'myanmar-anthem': 'my', 'iraq-anthem': 'ar', 'argentina-anthem': 'es', 'colombia-anthem': 'es', 'mexico-anthem': 'es', 'peru-anthem': 'es', 'venezuela-anthem': 'es', 'spain-anthem': 'es', 'brazil-anthem': 'pt', 'portugal-anthem': 'pt', 'france-anthem': 'fr', 'belgium-anthem': 'fr', 'canada-anthem': 'fr', 'germany-anthem': 'de', 'switzerland-anthem': 'de', 'european-union-anthem': 'de', 'netherlands-anthem': 'nl', 'italy-anthem': 'it', 'vatican-anthem': 'it', 'denmark-anthem': 'da', 'sweden-anthem': 'sv', 'norway-anthem': 'nb', 'finland-anthem': 'fi', 'poland-anthem': 'pl', 'romania-anthem': 'ro', 'turkiye-anthem': 'tr', 'greece-anthem': 'el', 'ukraine-anthem': 'uk', 'bahrain-anthem': 'ar', 'qatar-anthem': 'ar', 'saudi-arabia-anthem': 'ar', 'uae-anthem': 'ar', 'iran-anthem': 'fa', 'china-anthem': 'zh-Hans', 'taiwan-anthem': 'zh-Hant', 'japan-anthem': 'ja', 'south-korea-anthem': 'ko', 'north-korea-anthem': 'ko', 'thailand-anthem': 'th', 'vietnam-anthem': 'vi', 'malaysia-anthem': 'ms', 'brunei-anthem': 'ms', 'singapore-anthem': 'ms', 'philippines-anthem': 'fil', 'india-anthem': 'hi', 'ireland-anthem': 'ga', 'south-africa-anthem': 'af', 'angola-anthem': 'pt', 'cape-verde-anthem': 'pt', 'chile-anthem': 'es', 'croatia-anthem': 'hr', 'curacao-anthem': 'pap', 'ecuador-anthem': 'es', 'haiti-anthem': 'fr', 'ivory-coast-anthem': 'fr', 'jordan-anthem': 'ar', 'lebanon-anthem': 'ar', 'mozambique-anthem': 'pt', 'nepal-anthem': 'ne', 'palestine-anthem': 'ar', 'panama-anthem': 'es', 'paraguay-anthem': 'es', 'senegal-anthem': 'fr', 'sri-lanka-anthem': 'si', 'tunisia-anthem': 'ar', 'uruguay-anthem': 'es', 'wales-anthem': 'cy'}
 
 
@@ -75,9 +79,9 @@ def native_phrase(slug: str, inst_slug: str | None, title: str) -> str:
     if not w:
         return ''
     if inst_slug is None:
-        return f"{w['sheet']} {title}"
+        return w['whole'].format(title=title) if 'whole' in w else f"{w['sheet']} {title}"
     if inst_slug == 'full-score':
-        return f"{w['score']} {title} {w['orchestra']}"
+        return w['full'].format(title=title) if 'full' in w else f"{w['score']} {title} {w['orchestra']}"
     if inst_slug == 'melody':
         return w['pattern'].format(inst=w['melody'], title=title)
     return w['pattern'].format(inst=w['inst'].get(inst_slug, inst_slug), title=title)   # glockenspiel: no words yet

@@ -23,7 +23,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/engrave.py` | song.json notes to MusicXML: quantising (32nd and triplet grids), voices, ties, triplets, beams, rolls, let-ring, keys, dynamics, tempo and rehearsal marks |
 | `build/instruments.py` | which instrument page a part goes on, its clef and transposition, the percussion key map |
 | `build/support.py` | the note beside the support button (Buy Me a Coffee, or Trakteer for a reader in Indonesia) per page folder: a snack, dish or café drink of that country, in English; a new anthem needs a row (else `DEFAULT`) |
-| `build/songs.py` | pieces that are not anthems (`SONGS`: an anthems.py-style entry + `page` folder, `desc` name in DESCRIPTIONS.md, region `songs`): "Song from <country>" copy, the country's flag (`FLAGS` by page slug), the library's last section "Other songs", never in "More national anthems"; key changes from form.txt when the source MIDI has none |
+| `build/songs.py` | pieces that are not anthems (`SONGS`: an anthems.py-style entry + `page` folder, `desc` name in DESCRIPTIONS.md, region `songs`): "Song from <country>" copy, the country's flag (`FLAGS` by page slug), the library's last section "Other songs" (a heading per country, `group()`; ASEAN, the EU, the Olympic Hymn and the Internationale under International), never in "More national anthems"; key changes from form.txt when the source MIDI has none. A Chinese song has its English title and a `zh` row (traditional characters, other names, its writers in characters, two facts in Chinese): the title, headings, facts, FAQ, JSON-LD, search, llms.txt and share image then carry the characters and the pinyin, and the page a card in Chinese (`zh_card()` in pages.py) |
 | `build/i18n.py` | search words in each anthem's language (`LANG_OF`, `WORDS`) |
 | `build/pages.py` | HTML of the country (full score), melody and instrument pages, the player bar, the `/full-score/` redirect (SEO head, JSON-LD, ad slots) |
 | `build/letters.py` | the letters of the PDFs. The words are real text in an embedded font (`docs/assets/fonts/pdf/`, made by `--fonts`: Tinos, the widths Verovio lays the words out with; licences in its `OFL.txt`) where it holds them: Latin, Greek, Cyrillic, Hebrew. Every other script needs shaping, which the PDF library gets wrong (Khmer and Sinhala make it throw), so HarfBuzz shapes those words here with a Noto font and the score gets their outlines beside its MEI: `<score>.letters.json`, {"word": [width, "svg path"]}. build.py calls `write()` per score; without arguments the command does all of `docs/`. A new script needs a row in `SCRIPTS`; `TEXT` = `DRAWN` in pdf.js (`check.py site` compares them) |
@@ -183,6 +183,13 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-28: Chinese songs go by their English titles (user): My Motherland, My Motherland and I, Ode to the Motherland. Only the title changed: page folders and file names keep the
+  pinyin (`TITLE_SLUG` in build.py), as they are published, and `desc` still names the row in DESCRIPTIONS.md. A new Chinese song needs a `zh` row in songs.py, or its page has no Chinese card.
+  The search finds a song by characters (both kinds), pinyin with or without tone marks or spaces, and `also`.
+- 2026-12-28: `native_phrase()` puts the title first in Chinese ("我的祖国 五线谱"), the order people type; /china/ gets it when it is built again. Say 五线谱 (staff notation): most Chinese
+  searches are for 简谱 (numbers), which this site does not have, so the page says so.
+- 2026-12-28: Six songs in one minute, not three: `build_one()` per song in a `multiprocessing.Pool(4)`, its result pickled, then `finish_jobs`, `registry` and `write_all` once. With the pickles a change
+  to page text alone takes seconds.
 - 2026-12-28: Two branches that each add songs conflict in every generated file. Merge main in, join the rows of songs.py, pages.py, i18n.py and g2p.mjs, join manifest.json and
   loudness.json by key (not by line), take main's docs/index.html, library, llms.txt and sitemap.xml, copy loudness.json to `build/.cache/`, then run add.py for the new songs: it writes the
   rest and puts the present `?v=` hashes in their pages. Wo de zuguo and Gechang Zuguo missed that last step: their 40 pages still ask for `score.js?v=bfcf1563` (the present one is 5c67c8ae).
