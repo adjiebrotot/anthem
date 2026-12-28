@@ -6,6 +6,7 @@
   "devDependencies": {
     "esbuild": "0.25.11",
     "spessasynth_core": "4.4.7",
-    "spessasynth_lib": "4.4.5"
+    "spessasynth_lib": "4.4.5",
+    "verovio": "6.4.1"
   }
 }
