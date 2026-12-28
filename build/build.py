@@ -276,9 +276,10 @@ def vocal_job(arr: Arrangement, out: Path, tr: dict | None = None) -> dict:
     return job
 
 
-# file names where slugify() would drop letters (Kazakh ı: "Menıñ" -> "menn"); Turkey's published "istiklal-mars"
+# file names where slugify() would drop letters (Kazakh ı: "Menıñ" -> "menn") or the title is long; Turkey's published "istiklal-mars"
 # keeps its lossy name (URLs are never renamed)
-TITLE_SLUG = {'kazakhstan-anthem': 'menin-qazaqstanym'}
+TITLE_SLUG = {'kazakhstan-anthem': 'menin-qazaqstanym', 'without-the-communist-party': 'without-the-communist-party',
+              'learn-from-lei-feng': 'learn-from-lei-feng'}
 
 
 def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, vocal_jobs: list) -> Built:

@@ -1981,6 +1981,41 @@
   "title": "Pheng Xat Lao",
   "updated": "2026-12-24"
  },
+ "learn-from-lei-feng": {
+  "country": "China",
+  "country_slug": "learn-from-lei-feng",
+  "english": null,
+  "image": "/learn-from-lei-feng/img/learn-from-lei-feng-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major, 2/4",
+  "length": "1:57",
+  "native": [
+   "学习雷锋好榜样"
+  ],
+  "parts": 29,
+  "region": "songs",
+  "title": "Learn from Lei Feng's Good Example",
+  "updated": "2026-12-28"
+ },
  "lebanon-anthem": {
   "country": "Lebanon",
   "country_slug": "lebanon",
@@ -4071,6 +4106,41 @@
   "region": "songs",
   "title": "Where I Belong",
   "updated": "2026-12-25"
+ },
+ "without-the-communist-party": {
+  "country": "China",
+  "country_slug": "without-the-communist-party",
+  "english": null,
+  "image": "/without-the-communist-party/img/without-the-communist-party-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major, 2/4",
+  "length": "1:39",
+  "native": [
+   "没有共产党就没有新中国"
+  ],
+  "parts": 27,
+  "region": "songs",
+  "title": "Without the Communist Party, There Would Be No New China",
+  "updated": "2026-12-28"
  },
  "wo-he-wo-de-zuguo": {
   "country": "China",

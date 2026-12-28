@@ -170,6 +170,12 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-28: Without the Communist Party and Learn from Lei Feng (China, 1943 and 1963; type 'political' in songs.py). `TITLE_SLUG` takes a short file name where the title is long
+  or has an apostrophe: set it before the first build, as file names are never renamed. `add.py` still stops when a second new MIDI has no loudness: run synth.mjs and build.py again.
+- 2026-12-28: A quarter before a rest was drawn as an eighth tied to a tiny dotted note (it is played 0.85 to 0.95 beat long): `quantise()` in engrave.py now writes the whole length
+  when a rest follows and at most 0.16 beat is missing. The 32nd notes of these two scores fell from 346 to 45, the note check stays at 0 mismatches. The other pages get it when they are built again.
+- 2026-12-28: `cdn.jsdelivr.net` answers 403 on the cloud machine: in Playwright, `page.route` it to `npm pack verovio@6.4.1` or the score never draws and no page error says so.
+- 2026-12-28: Found, not fixed: a small black mark at the top left of every full score, where the pinned names end (a piece of a sign cut by the pinned copy's edge).
 - 2026-12-28: Wo he wo de zuguo, the first piece whose meter changes (6/8 with single 9/8 bars). `data.py` now reads the bars from the exported MIDI's time signatures
   (song.json has one meter only: this one is arranged on a grid of 3/8 bars), and `engrave.py` writes 6/8, 9/8 and 12/8 in dotted quarters: beams, rests and the tempo mark.
   Before that a 6/8 piece came out as 6/4: Bangladesh, Kuwait and Nepal still show 6/4, with two bars of music in one, empty bars at the end and rehearsal letters in the
