@@ -81,7 +81,7 @@ FLAGS = {
     'halo-halo-bandung': 'id', 'hari-merdeka': 'id', 'berkibarlah-benderaku': 'id',
     'maju-tak-gentar': 'id', 'ibu-kita-kartini': 'id', 'garuda-pancasila': 'id',
     'bagimu-negeri': 'id', 'tanah-airku': 'id', 'dari-sabang-sampai-merauke': 'id',
-    'satu-nusa-satu-bangsa': 'id',
+    'satu-nusa-satu-bangsa': 'id', 'keranamu-malaysia': 'my', 'malaysia-madani-rakyat-disantuni': 'my',
     'argentina': 'ar', 'asean': 'asean', 'australia': 'au', 'bahrain': 'bh', 'belgium': 'be', 'brazil': 'br',
     'brunei': 'bn', 'cambodia': 'kh', 'canada': 'ca', 'china': 'cn', 'colombia': 'co', 'denmark': 'dk',
     'european-union': 'eu', 'finland': 'fi', 'france': 'fr', 'germany': 'de', 'greece': 'gr', 'india': 'in',

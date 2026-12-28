@@ -15,6 +15,10 @@ BY_SA = ('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/')
 BY = ('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/')
 
 RIGHTS = {
+    # Music by Pak Ngah (Suhaimi Mohd Zain), who died in 2018, words by Siso Kopratasa (ms.wikipedia): in copyright.
+    'keranamu-malaysia': (CR, None, 2000),
+    # Music by Affan Mazlan, the National Day and Malaysia Day song of 2025: in copyright.
+    'malaysia-madani-rakyat-disantuni': (CR, None, 2025),
     # Ismail Marzuki (credited with music and words) died on 25 May 1958 (en.wikipedia.org/wiki/Ismail_Marzuki): 70 years after his death end with 2028. Authorship disputed (Lumban Tobing named by Remy Sylado, detik.com); no death date found for him.
     'halo-halo-bandung': (CR, None, 1946),
     # Music and words by Husein Mutahar, who died in Jakarta on 9 June 2004 (id.wikipedia, Husein Mutahar): in copyright to the end of 2074.

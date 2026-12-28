@@ -2182,6 +2182,39 @@
   "title": "Ee Mungu Nguvu Yetu",
   "updated": "2026-12-12"
  },
+ "keranamu-malaysia": {
+  "country": "Malaysia",
+  "country_slug": "keranamu-malaysia",
+  "english": "Because of You, Malaysia",
+  "image": "/keranamu-malaysia/img/keranamu-malaysia-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "piano",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C, then D major, 4/4",
+  "length": "3:32",
+  "native": [
+   "Keranamu Malaysia"
+  ],
+  "parts": 24,
+  "region": "songs",
+  "title": "Keranamu Malaysia",
+  "updated": "2026-12-28"
+ },
  "kuwait-anthem": {
   "country": "Kuwait",
   "country_slug": "kuwait",
@@ -2442,6 +2475,40 @@
   "region": "asia",
   "title": "Negaraku",
   "updated": "2026-12-01"
+ },
+ "malaysia-madani-rakyat-disantuni": {
+  "country": "Malaysia",
+  "country_slug": "malaysia-madani-rakyat-disantuni",
+  "english": "Malaysia Madani, the People Cared For",
+  "image": "/malaysia-madani-rakyat-disantuni/img/malaysia-madani-rakyat-disantuni-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F, then G major, 4/4",
+  "length": "3:20",
+  "native": [
+   "Malaysia Madani Rakyat Disantuni"
+  ],
+  "parts": 28,
+  "region": "songs",
+  "title": "Malaysia Madani Rakyat Disantuni",
+  "updated": "2026-12-28"
  },
  "mali-anthem": {
   "country": "Mali",

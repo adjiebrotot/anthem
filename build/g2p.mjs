@@ -258,7 +258,12 @@ L.fil = [
   ['j', 'dʒ'], ['c', 'k'], ['ñ', 'ɲ'],
 ];
 // Malay and Indonesian: an e in an open syllable that is not the last is the schwa (pepet)
+// Malay words with a full e where the open-syllable rule predicts a schwa, a schwa in men- before a consonant (mendakap), and the
+// letters of "IT".
 L.ms = [
+  ['(?<=merd)e(?=ka)', 'e'], ['(?<=^m)e(?=gah)', 'e'], ['(?<=^d)e(?=sa' + END + ')', 'e'], ['(?<=^sel)e(?=sa' + END + ')', 'e'],
+  ['(?<=^berker)e(?=ta)', 'e'], ['(?<=^memb)e(?=za)', 'e'], ['(?<=^g)e(?=nerasi)', 'e'], ['^e(?=konomi)', 'e'],
+  ['(?<=^m)e(?=n[cdjt])', 'ə'], ['^i(?=t' + END + ')', 'a ɪ'], ['(?<=^i)t' + END, 't i'],
   ['ng', 'ŋ'], ['ny', 'ɲ'], ['sy', 'ʃ'], ['kh', 'x'], ['c', 'tʃ'], ['j', 'dʒ'], ['y', 'j'], ['ai' + END, 'a ɪ'],
   ['au' + END, 'a ʊ'], ['oi' + END, 'ɔ ɪ'], ['k' + END, 'ʔ'], ['r', 'r'], ['é', 'e'],
   ['e(?=' + C + '?' + V + ')', 'ə'], ['e(?=[rm]' + C + ')', 'ə'],
@@ -604,7 +609,8 @@ export const LANGS = {
   'halo-halo-bandung': 'id', 'hari-merdeka': 'id', 'berkibarlah-benderaku': 'id',
   'maju-tak-gentar': 'id', 'ibu-kita-kartini': 'id', 'garuda-pancasila': 'id',
   'bagimu-negeri': 'id', 'tanah-airku': 'id', 'dari-sabang-sampai-merauke': 'id',
-  'satu-nusa-satu-bangsa': 'id',
+  'satu-nusa-satu-bangsa': 'id', 'keranamu-malaysia': 'ms',
+  'malaysia-madani-rakyat-disantuni': 'ms',
   'algeria-anthem': 'ar', 'egypt-anthem': 'ar', 'kuwait-anthem': 'ar', 'morocco-anthem': 'ar', 'oman-anthem': 'ar',
   'sudan-anthem': 'ar', 'yemen-anthem': 'ar', 'austria-anthem': 'de', 'dr-congo-anthem': 'fr',
   'hungary-anthem': 'hu', 'kazakhstan-anthem': 'kk', 'ethiopia-anthem': 'am', 'bangladesh-anthem': 'bn',

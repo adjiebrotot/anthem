@@ -183,6 +183,10 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-28: Two Malaysian songs (Keranamu Malaysia, Malaysia Madani Rakyat Disantuni; `/malaysia/` stays the anthem's). `L.ms` now names the Malay words with a full e (merdeka, megah, desa, selesa,
+  berkereta, membezakan, generasi, ekonomi), the schwa in men- before a consonant, and spells out "IT". `L.id` ends with `L.ms`, so Indonesian gets them too, after its own rules.
+- 2026-12-28: The bridge and the four calls of Malaysia Madani Rakyat Disantuni were transcribed from the recording, not from a score; its page says so. The uncertain notes are listed by bar in anthem-orchestra
+  `work/malaysia-madani-rakyat-disantuni/sources.md`. A complete angklung score is on sale at Ria Music Store: with it, correct `HEARD` in that folder's score.py, export, and run add.py again.
 - 2026-12-28: Ten Indonesian songs in one go (Halo-Halo Bandung ... Satu Nusa Satu Bangsa; `/indonesia/` stays the anthem's). Copy the new MIDIs to `docs/<page>/<title>-orchestra(-chorus).mid` first, put
   `docs/assets/sf/loudness.json` in `build/.cache/`, run synth.mjs once (55 s), then `build_one()` in a pool of 4: 67 s for all ten. `check.py notes --only` runs four at a time in 8 s. Only check-sync.cjs has to run alone.
 - 2026-12-28: The voice read Indonesian "dengan", "menjadi" and "gentar" with a full e: the schwa rule of `L.ms` looks for one consonant after the e. `L.id` now has the schwa before n and a consonant, and names

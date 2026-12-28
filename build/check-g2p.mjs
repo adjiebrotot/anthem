@@ -21,6 +21,9 @@ assert.deepEqual(vowels('id', 'Mer-de-ka!'), ['ə', 'e', 'a']);
 assert.deepEqual(vowels('id', 'de-ngan'), ['ə', 'a']);
 assert.deepEqual(vowels('id', 'me-rah'), ['e', 'a']);
 assert.deepEqual(vowels('id', 'Ben-de-ra-ku'), ['ə', 'e', 'a', 'u']);
+assert.deepEqual(vowels('ms', 'mer-de-ka'), ['ə', 'e', 'a']);
+assert.deepEqual(vowels('ms', 'se-le-sa'), ['ə', 'e', 'a']);
+assert.deepEqual(vowels('ms', 'ne-ga-ra'), ['ə', 'a', 'a']);
 assert.deepEqual(vowels('ms', 'Ne-ga-ra-ku'), ['ə', 'a', 'a', 'u']);
 
 const phones = (cluster) => cluster.map((s) => s.ipa).join('');
