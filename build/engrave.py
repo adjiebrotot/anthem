@@ -109,11 +109,14 @@ def quantise(notes: list[dict], drums: bool = False) -> list[tuple[int, int, int
             # a drum stroke's length means nothing: let it ring to the next stroke, at most a beat
             end = min(nxt, on + 1.0) if nxt is not None else on + 1.0
             end = max(end, on + 0.25)
-        elif nxt is not None:
-            gap = nxt - end
-            dur = end - on
-            if (0 <= gap <= max(0.2, 0.16 * dur)) or (-0.3 <= gap < 0):
+        else:
+            gap = nxt - end if nxt is not None else math.inf
+            if (0 <= gap <= max(0.2, 0.16 * (end - on))) or (-0.3 <= gap < 0):
                 end = nxt
+            else:                                              # a rest follows: a quarter played a little short is still a whole quarter
+                full = math.ceil(round(end * 2, 4)) / 2
+                if full - end <= min(0.16, gap):
+                    end = full
         s, e = _snap(on), _snap(end)
         if e - s < 3:
             e = s + 3
