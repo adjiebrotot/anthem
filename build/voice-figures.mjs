@@ -16,6 +16,7 @@ import { createRequire } from 'node:module';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync, crc32 } from 'node:zlib';
+import { LEAD_SOURCE, perform, VIBRATO } from '../docs/assets/js/vocal.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const HERE = dirname(fileURLToPath(import.meta.url)), DOCS = join(HERE, '..', 'docs'), CACHE = join(HERE, '.cache', 'voices');
@@ -53,7 +54,7 @@ const look = (s) => {
   const artic = Object.fromEntries(take(nA).map((v, i) => [NAMES[i], v]));
   return { artic, ph: take(nP), or: take(nO), pressure: take(nP + nO), flow: take(nP + nO), glottis: take(nS), phLen: h[0], orLen: h[1], f0: h[3], noise: h[7], noiseNode: h[8] };
 };
-const VOICE = { voiced: true, pressure: 8.1, tension: 0.51, brightness: 0.22, breathiness: 0.23, roughness: 0.07, drift: 10, vibratoRate: 5.9, f0: 440 };   // vocal.js's lead
+const VOICE = { ...LEAD_SOURCE, f0: 440 };
 const pts = (a) => a.map((p) => [r(p.x), r(p.y)]);
 const outlines = (f) => ({ tongue: pts(f.tongue), upperLip: pts(f.upperLip), lowerLip: pts(f.lowerLip), velum: pts(f.velum), upperTeeth: pts(f.upperTeeth), lowerTeeth: pts(f.lowerTeeth),
   jaw: pts(f.jawBone), epiglottis: pts(f.epiglottis), outer: pts(f.outer), inner: pts(f.inner), glottis: pts([f.glottis])[0], mid: f.grid.map((g) => [r(g.mid.x), r(g.mid.y), r(g.d)]) });
@@ -95,7 +96,8 @@ function chimera() {
     x = s.x;
     s.body(body);
     s.source(VOICE);
-    const plan = call('planSong', { notes, options: { body, bpm: 60, t0, vibrato: 31 } });
+    const plan = call('planSong', { notes, options: { body, bpm: 60, t0, vibrato: VIBRATO } });
+    perform(plan, words.lang, body.female);
     s.schedule(plan.gestures, 0, true);
     const n = Math.ceil((plan.end + 0.3) * RATE / STEP), pcm = new Float32Array(n * STEP), tele = [];
     for (let i = 0; i < n; i++) { pcm.set(s.render(STEP), i * STEP); tele.push({ t: (i + 1) * STEP / RATE, ...look(s) }); }
@@ -224,13 +226,17 @@ function png(file, w, h, alpha) {
 async function chiaki() {
   await new Promise((ok) => server.listen(0, ok));
   port = server.address().port;
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), tab = await browser.newPage();
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--autoplay-policy=no-user-gesture-required'] }), tab = await browser.newPage();
   tab.on('console', (m) => { if (m.type() === 'error') console.log('  page:', m.text()); });
   await tab.goto(`http://localhost:${port}/__voices`);
   const f = await tab.evaluate(inPage, { data: { ...words, notes: line }, tempo: player.tempo, rate: RATE });
   await mouths(browser);
   await browser.close(); server.close();
-  const man = JSON.parse(readFileSync(join(DOCS, 'assets/chiaki/manifest.json'), 'utf8')), name = Object.fromEntries(Object.entries(man.phonemes).map(([k, v]) => [v, k]));
+  // Several languages share each phone ID. Show the English names for this
+  // English line so "s" and "ey" do not appear as Korean "ss" and Chinese "ei".
+  const man = JSON.parse(readFileSync(join(DOCS, 'assets/chiaki/manifest.json'), 'utf8'));
+  const name = Object.fromEntries(Object.entries(man.phonemes)
+    .filter(([k]) => !k.includes('/') || k.startsWith(words.lang + '/')).map(([k, v]) => [v, k]));
   // the spectrum at each stage, all on one scale (that of the finished one), 64 bands high
   const last = f.mels.at(-1), sorted = [...last].sort((a, b) => a - b), lo = sorted[Math.floor(sorted.length * 0.02)], hi = sorted[Math.floor(sorted.length * 0.998)], H = 64;
   const W = Math.floor(f.frames / 2);

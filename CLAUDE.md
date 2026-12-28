@@ -80,12 +80,14 @@ IPA where `build/ipa/` has the line, otherwise from spelling. Two Workers runnin
 music (up to 20 s, in quarter-second blocks): the lead, and the opposite register an octave away. The AudioWorklet of the
 same file only mixes their samples: **never render CHIMERA on the audio thread**, the orchestra's synth needs it. If the
 second singer is unavailable or falls behind, only the lead continues until playback restarts; if the lead falls behind,
-it skips to a later line and the music goes on. Both share the vowel envelopes, stereo delays and room in `vocal.js`.
+it skips to a later line and the music goes on. Both share the vowel envelopes and stereo room in `vocal.js`.
+The lead takes a short breath in the available silence. The quieter octave leaves the lead's consonants clear.
+`perform()` shapes the air pressure, mouth opening, approach to pitch and vibrato in the gesture plan.
 With Vocal on, Play loads and warms up the voice together with the orchestra, and the music starts when both are there
 and the audio clock runs at its normal pace (`allReady()`, `settled()` in score.js). Within a line the singer connects short gaps up to 160 ms
 at score tempo. Runs over 24 notes split at a line ending or a long note, with up to 150 ms for a breath.
-English tracks also leave space to breathe at marked phrase ends after at least three seconds of singing
-if the last note lasts at least 450 ms at score tempo. Both registers open sustained English vowels and
+Both singers also leave space at marked phrase ends after 3.5 seconds of singing (3 seconds in English)
+if the last note lasts at least 450 ms at score tempo. Both registers open sustained English and Japanese vowels and
 allow time for sibilants and final consonants. Written beat positions and the source syllables stay intact.
 The engine takes at most 4,000 gestures per call. For synchronization, score.js
 sends the voice an `anchor` in the same task as the sequencer's play, jump or speed change, and the worklet counts from
@@ -113,7 +115,12 @@ one, on the processor with up to 3 more Workers for the sound. It sings a line (
   died while the models started (`am-chiaki-try`) opens with Vocal off, and says why. Vocal off or the other singer stops its download and its work.
 Its terms ask for the credit "Vocal: CHiAKi (DiffSinger)", the voicebank version and a link to the terms (the FAQ, `chiaki_answer()` in
 pages.py; `check.py site` looks), and forbid giving the voicebank away by itself or using its portrait here.
-A language needs a `BASE` row in chiaki-words.js only to sound native: without one its IPA is read with the common sounds (`ANY`).
+The voicebank takes both a phone ID and a language ID. Malay and Indonesian share phone IDs but use different
+language IDs. Languages without a `BASE` row in chiaki-words.js use the common sounds (`ANY`).
+On multilingual tracks a syllable's optional `lang` overrides the track language, including on held notes.
+The Worker reserves vowel time in fast clusters, shortens prolonged noisy consonants in English, Malay and Mandarin,
+limits deep pitch scoops, reduces excess air in vowels and interpolates pitch between frames.
+The player fades held open syllables at phrase ends.
 
 **PDFs are not stored, and a click downloads the file** (no print dialog). A PDF button (`data-pdf`, `data-src`,
 `data-full`, `data-print`, `data-footer`) sends its score to `pdf.js` in a worker, so the page and its music keep going:
@@ -239,8 +246,9 @@ Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 - 2026-12-26: CHiAKi sang some notes 1 to 4.5 semitones low. More solver steps change nothing (it is the pitch model's own expression), and its `expr` input below 0.5
   takes the vibrato away. `inTune()` in chiaki-worker.js holds only the slow drift in the middle of a note: no note over 0.5 semitone off, the vibrato stays.
 - 2026-12-26: `check-vocal.cjs` fails ("check phrase timing") when another job uses every core: run it alone before looking for a bug.
-- 2026-12-26: Found, not fixed: `build/ipa/ghana-anthem.tsv` holds Wikipedia's Twi translation, not IPA, so parts of Ghana's English words are sung as Twi by
-  both singers (`check-g2p.mjs` lets the stray capitals through).
+- 2026-12-27: Ghana uses the English dictionary. The second column on Wikipedia is a Twi translation. `wiki_ipa.py` skips that
+  page and keeps verified IPA lines for New Zealand and South Africa, where adjacent verses use different languages.
+  `check-g2p.mjs` checks every missed sound including capitals.
 - 2026-12-26: Pages changed without anthem-orchestra: a script that calls pages.py's own functions on the published HTML and writes nothing the second
   time it runs is the proof that a rebuild would write the same.
 - 2026-12-26: The player "suddenly fast forwarded" (user, after the choir PR). An overloaded audio thread does not drop time: Chrome

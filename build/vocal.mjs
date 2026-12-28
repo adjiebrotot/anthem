@@ -57,7 +57,7 @@ function voiceFor(pitches) {
   return best;
 }
 
-const melisma = (s) => ({ text: '~', onset: [], nucleus: { ...s.nucleus }, coda: [], melisma: true });
+const melisma = (s) => ({ text: '~', onset: [], nucleus: { ...s.nucleus }, coda: [], melisma: true, lang: s.lang });
 const PUNCT = /[,.;:!?]\s*["”»)]*$/;
 
 function sing(job, report) {
@@ -73,10 +73,12 @@ function sing(job, report) {
     // syllables up to a word end), each read in its line's language
     const table = ipaTable(IPA_DIR, job.slug, readFileSync);
     let prev = null;
-    const place = (group, read, two = []) => {
+    const place = (group, read, lineLang, two = []) => {
       group.forEach((w, k) => {
         const parts = read[k] || (prev ? { onset: [], nucleus: prev.nucleus, coda: [] } : { onset: [], nucleus: { ipa: 'ə', stress: 1 }, coda: [] });
         const head = { text: w.text, ...parts, wordEnd: !!(w.word_end || w.line_end), phraseEnd: !!(w.line_end || PUNCT.test(w.text)) };
+        // Preserve language changes for the voicebank even after a seek into a verse.
+        if (lineLang !== lang) head.lang = lineLang;
         if (!read[k] && prev) head.melisma = true;
         if (two[k] && w.notes.length === 1) {     // two syllables on this note: `then` takes its second half
           const [a, b = a] = w.text.split(' ');
@@ -110,7 +112,7 @@ function sing(job, report) {
       if (r) {
         report.ipa++;
         if (!r.exact) report.uneven.push(`${text} (${line.length} notes, ${r.n} IPA syllables)`);
-        place(line, r.parts);
+        place(line, r.parts, l);
         continue;
       }
       report.rules++;
@@ -119,7 +121,7 @@ function sing(job, report) {
         word.push(w);
         if (w.word_end || w === line[line.length - 1]) {
           const texts = word.map((x) => x.text);
-          place(word, readPieces(l, texts, chimera), twoOnANote(l, texts));
+          place(word, readPieces(l, texts, chimera), l, twoOnANote(l, texts));
           word = [];
         }
       }

@@ -135,7 +135,7 @@ function publish(raw, seconds, lufs, out) {
 
 const list = JSON.parse(readFileSync(LIST, 'utf8')), band = process.argv.includes('--orchestra'), only = process.argv.slice(2).filter((x) => x !== '--orchestra');
 mkdirSync(CACHE, { recursive: true }); mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext();         // CHiAKi's models stay in its Cache Storage from song to song
 for (const s of list.samples.filter((x) => !only.length || only.includes(x.slug))) {
   const html = readFileSync(join(DOCS, s.slug, 'index.html'), 'utf8');

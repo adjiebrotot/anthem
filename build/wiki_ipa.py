@@ -43,8 +43,12 @@ ARTICLE = {
     'yemen-anthem': 'National anthem of Yemen',
 }
 # not taken from Wikipedia: CHIMERA reads pinyin itself; India's article transcribes Bengali, the anthem is sung in
-# its Sanskritised form (the spelling rules read that)
-SKIP = {'china-anthem', 'taiwan-anthem', 'india-anthem'}
+# its Sanskritised form (the spelling rules read that). Ghana's second column
+# translates the English into Twi. Read the original with the English dictionary.
+SKIP = {'china-anthem', 'taiwan-anthem', 'india-anthem', 'ghana-anthem'}
+# In these multilingual tables the same IPA column is paired with several
+# translations. Keep only the verified score lines (1-based, as in LANGS).
+IPA_LINES = {'new-zealand-anthem': range(1, 9), 'south-africa-anthem': {1, 2, 5, 6, 9}}
 # letters that only IPA uses: a column rich in them is the transcription
 IPA_CHARS = set('ɐɑɒæɓʙβɔɕçɗɖðʤəɘɚɛɜɝɞɟʄɡɠɢʛɦɧħɥʜɨɪʝɭɬɫɮʟɱɯɰŋɳɲɴøɵɸθœɶʘɹɺɾɻʀʁɽʂʃʈʧʉʊʋⱱʌɣɤʍχʎʏʑʐʒʔʡʕʢǀǁǂǃˈˌːˑʰʲʷ̃‿')
 
@@ -191,6 +195,8 @@ def ipa_lines(slug: str, lines: list[str], txt: str) -> dict[int, str]:
 
     out = {}
     for i, line in enumerate(lines):
+        if slug in IPA_LINES and i + 1 not in IPA_LINES[slug]:
+            continue
         k = key(line)
         if not k:
             continue
