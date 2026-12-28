@@ -187,6 +187,8 @@ Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 - 2026-12-28: PLA March, the first song with Chinese words that is not an anthem (`region='songs'`, own folder: `/china/` is the national anthem's). The voice sings only the first of two pinyin
   syllables on one note, so the arrangement strikes such a note again for the second one. Where the machine cannot reach cdn.jsdelivr.net, `build/letters.py` finds its font in `build/.cache/fonts/`:
   `npm pack @expo-google-fonts/noto-serif-sc@0.4.4` has the same file (`400Regular/NotoSerifSC_400Regular.ttf`, saved as `NotoSerifSC-0.4.4_400Regular.ttf`).
+- 2026-12-28: Gechang Zuguo on a new machine: synth.mjs measures all 133 MIDIs again when `build/.cache/loudness.json` is missing. Copy `docs/assets/sf/loudness.json`
+  there first (same keys and hashes) and only the new MIDI is rendered. With `--no-render` a new piece needs its share picture before the build ends: draw it, then run add.py again.
 - 2026-12-28: Wo de zuguo: its words stop before the tune does (the user's text ends there), so the last 15 notes print without words and the voice
   rests on them, as on the instrumental bars before verse 1. To finish them: `lyrics.txt` in anthem-orchestra, its export, then `build/add.py wo-de-zuguo`.
 - 2026-12-27: Play with vocal in the guessing game (off by default, CHIMERA only). vocal.js is used as it is, a new voice per question. A voice leaves out a note that comes
