@@ -44,6 +44,11 @@ const [cheng] = readPieces('zh', ['cheng!'], () => [{
 }]);
 assert.deepEqual([cheng.voiceLag, cheng.closing, cheng.nasalLead, cheng.onsetShare], [0.09, 0.2, 0.6, undefined]);
 
+// Pinyin with tone marks is read as pinyin without them; ü (with or without one) is the reader's v.
+const asked = [];
+readPieces('zh', ['Wǒ', 'zǔ', 'lǜ', 'nü', 'lè,'], (_fn, { text }) => (asked.push(text), [{ onset: [], nucleus: { ipa: 'a' }, coda: [] }]));
+assert.deepEqual(asked, ['wo1', 'zu1', 'lv1', 'nv1', 'le1']);
+
 // English words with a reading of their own, only where the score has as many syllables
 const en = (...pieces) => readPieces('en', pieces, () => []).map((p) => p && phones(p.onset) + p.nucleus.ipa + phones(p.coda));
 assert.deepEqual(en('Aus', 'tra', 'li', 'an"'), ['ɔ', 'stɹeɪ', 'li', 'ən']);

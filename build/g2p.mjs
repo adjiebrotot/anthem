@@ -594,7 +594,7 @@ export const LANGS = {
   'south-africa-anthem': [[1, 'zu'], [5, 'st'], [10, 'af'], [14, 'en']],
   'asean-anthem': 'en', 'australia-anthem': 'en', 'south-sudan-anthem': 'en', 'united-kingdom-anthem': 'en',
   'united-states-anthem': 'en', 'home': 'en', 'the-road-ahead': 'en', 'where-i-belong': 'en', 'we-are-singapore': 'en',
-  'i-am-australian': 'en',
+  'i-am-australian': 'en', 'pla-march': 'zh', 'wo-he-wo-de-zuguo': 'zh',
   'algeria-anthem': 'ar', 'egypt-anthem': 'ar', 'kuwait-anthem': 'ar', 'morocco-anthem': 'ar', 'oman-anthem': 'ar',
   'sudan-anthem': 'ar', 'yemen-anthem': 'ar', 'austria-anthem': 'de', 'dr-congo-anthem': 'fr',
   'hungary-anthem': 'hu', 'kazakhstan-anthem': 'kk', 'ethiopia-anthem': 'am', 'bangladesh-anthem': 'bn',
@@ -632,9 +632,10 @@ export function readPieces(lang, pieces, chimera) {
     return align(syls.filter((s) => !s.melisma), bare);
   }
   if (lang === 'zh') {
-    // toneless pinyin, one syllable per piece: read with the first (level) tone, the melody carries the pitch
+    // pinyin, one syllable per piece, its tone marks (if any) left out: read with the first (level) tone, the melody
+    // carries the pitch
     return bare.map((p) => {
-      const py = p.toLowerCase().replace(/ü/g, 'v').replace(/[^a-zv]/g, '');
+      const py = p.toLowerCase().normalize('NFD').replace(/u\u0308/g, 'v').replace(/[^a-z]/g, '');
       const s = py ? chimera('lyricsToSyllables', { text: py + '1' }) : [];
       if (s.length !== 1) return shape(readWord('ms', [p])[0]);
       // Keep the pinyin reader's delay from consonant release to voicing.

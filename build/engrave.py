@@ -1,7 +1,8 @@
 """song.json notes -> MusicXML (partwise) for one part, a lead sheet, or the full score.
 
-Times are counted in DIV = 24 divisions per quarter (every meter in the arrangements is x/4), which holds
-sixteenths, thirty-seconds and triplets. The arrangement notes sit on the beat grid but are articulation-shortened
+Times are counted in DIV = 24 divisions per quarter, which holds sixteenths, thirty-seconds and triplets. The bars are
+those of the exported MIDI's time signatures, which may change on the way (6/8 with single 9/8 bars); a compound meter
+(6/8, 9/8, 12/8) is written in dotted quarters. The arrangement notes sit on the beat grid but are articulation-shortened
 (a half note lasts 1.9 beats), so ends are joined to the next onset when the gap is small, then snapped.
 """
 from __future__ import annotations
@@ -225,8 +226,34 @@ def _pitch_at(voice: list[Event], t: int, default: int) -> int:
 
 
 # ------------------------------------------------------------------------------------------------ splitting
-def _aligned(p: int, d: int, bar: int, rest: bool) -> bool:
+COMPOUND = DIV * 3 // 2                # the beat of 6/8, 9/8 and 12/8: a dotted quarter
+
+
+def beat_unit(num: int, den: int) -> int:
+    """The beat a meter is written in: a dotted quarter in 6/8, 9/8 and 12/8, else a quarter."""
+    return COMPOUND if den == 8 and num > 3 and num % 3 == 0 else DIV
+
+
+def _aligned_compound(p: int, d: int, rest: bool) -> bool:
+    """_aligned() in dotted quarters: nothing crosses one of them but a dotted half, and rests keep to the eighths."""
+    q = p % COMPOUND
+    if d == 2 * COMPOUND:
+        return q == 0
+    if d > COMPOUND or q + d > COMPOUND:
+        return False
+    if d == COMPOUND:
+        return True
+    if d == 24:
+        return q == 0 if rest else q % 12 == 0
+    if d in (18, 9):
+        return not rest and q % (d // 3 * 2) == 0
+    return q % d == 0 or (not rest and d == 12 and q % 6 == 0)
+
+
+def _aligned(p: int, d: int, bar: int, rest: bool, unit: int = DIV) -> bool:
     """Can a note (or rest) of `d` divisions start at `p` (from the barline) without hiding the beat?"""
+    if unit == COMPOUND:
+        return _aligned_compound(p, d, rest)
     beat = DIV
     if d >= 96:
         return p == 0 and bar >= 96
@@ -250,11 +277,11 @@ def _aligned(p: int, d: int, bar: int, rest: bool) -> bool:
     return p % 3 == 0
 
 
-def split_plain(p: int, d: int, bar: int, rest: bool) -> list[int]:
+def split_plain(p: int, d: int, bar: int, rest: bool, unit: int = DIV) -> list[int]:
     out = []
     while d > 0:
         for v, _t, _dots in TYPES:
-            if v <= d and _aligned(p, v, bar, rest):
+            if v <= d and _aligned(p, v, bar, rest, unit):
                 out.append(v)
                 p += v
                 d -= v
@@ -335,12 +362,15 @@ def _measure_segments(voice: list[Event], m0: int, m1: int):
 
 
 def _render_voice(voice: list[Event], m0: int, bar: int, voice_no: int, staff: int | None, sp: Speller,
-                  spec: PartSpec, hide_rests: bool) -> tuple[str, int]:
+                  spec: PartSpec, hide_rests: bool, unit: int = DIV) -> tuple[str, int]:
     """One voice of one measure as MusicXML notes. Returns (xml, divisions written)."""
     m1 = m0 + bar
     segs = _measure_segments(voice, m0, m1)
     if hide_rests and all(ev is None for _s, _e, ev, _a, _b in segs):
         return '', 0
+    if len(segs) == 1 and segs[0][2] is None:
+        staff_x = f'<staff>{staff}</staff>' if staff else ''
+        return f'<note><rest measure="yes"/><duration>{bar}</duration><voice>{voice_no}</voice>{staff_x}</note>', bar
     # beats that need a triplet: any boundary off the 32nd grid
     bounds = set()
     for s, e, _ev, _a, _b in segs:
@@ -368,7 +398,7 @@ def _render_voice(voice: list[Event], m0: int, bar: int, voice_no: int, staff: i
         rel = a - m0
         beat = rel // DIV
         trip = beat in trip_beats
-        durs = split_tuplet(z - a) if trip else split_plain(rel, z - a, bar, ev is None)
+        durs = split_tuplet(z - a) if trip else split_plain(rel, z - a, bar, ev is None, unit)
         p = a
         for k, d in enumerate(durs):
             first, last = k == 0, k == len(durs) - 1
@@ -377,7 +407,7 @@ def _render_voice(voice: list[Event], m0: int, bar: int, voice_no: int, staff: i
             p += d
     # tuplet brackets: start/stop per triplet beat
     beat_of = [((pc[0] - m0) // DIV) if pc[5] else None for pc in pieces]
-    beams = _beams(pieces, m0)
+    beams = _beams(pieces, m0, unit)
     for i, (p, d, ev, t_start, t_stop, trip, onset) in enumerate(pieces):
         tup = ''
         if trip:
@@ -394,11 +424,8 @@ def _render_voice(voice: list[Event], m0: int, bar: int, voice_no: int, staff: i
             tm = ''
         dot_x = '<dot/>' * dots
         if ev is None:
-            if d == bar and not trip:
-                xml.append(f'<note><rest measure="yes"/><duration>{d}</duration><voice>{voice_no}</voice>{staff_x}</note>')
-            else:
-                xml.append(f'<note><rest/><duration>{d}</duration><voice>{voice_no}</voice><type>{typ}</type>'
-                           f'{dot_x}{tm}{staff_x}{_notations(tup)}</note>')
+            xml.append(f'<note><rest/><duration>{d}</duration><voice>{voice_no}</voice><type>{typ}</type>'
+                       f'{dot_x}{tm}{staff_x}{_notations(tup)}</note>')
             total += d
             continue
         if onset:
@@ -437,13 +464,13 @@ def _level(d: int, trip: bool) -> int:
     return {12: 1, 18: 1, 6: 2, 9: 2, 3: 3}.get(v, 0)
 
 
-def _beams(pieces, m0: int) -> list[str]:
+def _beams(pieces, m0: int, unit: int = DIV) -> list[str]:
     """MusicXML <beam> elements per piece: notes shorter than a quarter beamed within each beat."""
     out = [''] * len(pieces)
     groups, cur, cur_beat = [], [], None
     for i, (p, d, ev, _ts, _tp, trip, _on) in enumerate(pieces):
         lv = _level(d, trip) if ev is not None else 0
-        beat = (p - m0) // DIV
+        beat = (p - m0) // unit
         if lv and (not cur or beat == cur_beat):
             cur.append(i)
             cur_beat = beat
@@ -486,7 +513,7 @@ def _notations(inner: str) -> str:
     return f'<notations>{inner}</notations>'
 
 
-def tempo_marks(tempo: list, bar: int, total: int) -> dict[int, int]:
+def tempo_marks(tempo: list, bar: int, total: int, unit: int = DIV) -> dict[int, int]:
     """Division -> bpm for the metronome marks worth printing: the first tempo and every change that holds at
     least two bars and moves the tempo by 6 BPM or more from the last mark."""
     pts = [(round(b * DIV), bpm) for b, bpm in tempo]
@@ -499,7 +526,7 @@ def tempo_marks(tempo: list, bar: int, total: int) -> dict[int, int]:
             last = bpm
             continue
         if nxt - t >= 2 * bar and abs(bpm - last) >= 6:
-            tb = (t // DIV) * DIV
+            tb = (t // unit) * unit
             marks[tb] = round(bpm)
             last = bpm
     return marks
@@ -589,14 +616,15 @@ def written_accidentals(xml: str) -> str:
 
 
 def build_score(*, title: str, subtitle: str, composer: str, lyricist: str, arranger: str, parts: list[PartSpec],
-                beats_per_bar: int, total_bars: int, concert_fifths: int, mode: str, tempo: list,
+                bars: list[tuple[int, int]], meters: dict[int, tuple[int, int]], concert_fifths: int, mode: str, tempo: list,
                 rehearsal: dict[int, str], dynamics: dict[str, dict[int, str]], multirest: bool,
                 header_part_name: str = '', keys: dict[int, tuple[int, str]] | None = None) -> str:
-    """keys: key changes after the start, {division at a barline: (concert fifths, mode)}."""
+    """bars: every bar as (its first division, its length); meters: {division at a barline: (beats, beat type)}, the first at 0.
+    keys: key changes after the start, {division at a barline: (concert fifths, mode)}."""
     keys = {k: v for k, v in (keys or {}).items() if k > 0}
-    bar = beats_per_bar * DIV
-    total = total_bars * bar
-    tmarks = tempo_marks(tempo, bar, total)
+    total_bars = len(bars)
+    first_unit = beat_unit(*meters[0])
+    tmarks = tempo_marks(tempo, bars[0][1], sum(bars[-1]), first_unit)
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" '
            '"http://www.musicxml.org/dtds/partwise.dtd">',
@@ -657,26 +685,26 @@ def build_score(*, title: str, subtitle: str, composer: str, lyricist: str, arra
         out.append(f'<part id="{ps.pid}">')
         # which measures are empty (for multi-measure rests)
         empty = []
-        for m in range(total_bars):
-            m0, m1 = m * bar, (m + 1) * bar
+        for m0, length in bars:
+            m1 = m0 + length
             has = any(e.start < m1 and e.end > m0 for vs in staves for v in vs for e in v)
             empty.append(not has)
         runs = {}
         if multirest:
             m = 0
             while m < total_bars:
-                if empty[m] and m * bar not in rehearsal:
+                if empty[m] and bars[m][0] not in rehearsal:
                     k = m
-                    while (k + 1 < total_bars and empty[k + 1] and (k + 1) * bar not in tmarks
-                           and (k + 1) * bar not in rehearsal and (k + 1) * bar not in keys):
+                    while (k + 1 < total_bars and empty[k + 1] and bars[k + 1][0] not in tmarks and bars[k + 1][0] not in meters
+                           and bars[k + 1][0] not in rehearsal and bars[k + 1][0] not in keys):
                         k += 1
                     if k > m:
                         runs[m] = k - m + 1
                     m = k + 1
                 else:
                     m += 1
-        for m in range(total_bars):
-            m0 = m * bar
+        unit = first_unit
+        for m, (m0, bar) in enumerate(bars):
             out.append(f'<measure number="{m + 1}">')
             if m == 0:
                 tr = ''
@@ -693,8 +721,11 @@ def build_score(*, title: str, subtitle: str, composer: str, lyricist: str, arra
                     clefs = _clef_xml(ps.inst.clef if not ps.drums else 'perc')
                 key = '' if ps.drums else f'<key><fifths>{fifths}</fifths><mode>{mode if semis == 0 else "major"}</mode></key>'
                 stv = f'<staves>{nstaves}</staves>' if nstaves > 1 else ''
-                out.append(f'<attributes><divisions>{DIV}</divisions>{key}<time><beats>{beats_per_bar}</beats>'
-                           f'<beat-type>4</beat-type></time>{stv}{clefs}{tr}</attributes>')
+                out.append(f'<attributes><divisions>{DIV}</divisions>{key}<time><beats>{meters[0][0]}</beats>'
+                           f'<beat-type>{meters[0][1]}</beat-type></time>{stv}{clefs}{tr}</attributes>')
+            elif m0 in meters:
+                unit = beat_unit(*meters[m0])
+                out.append(f'<attributes><time><beats>{meters[m0][0]}</beats><beat-type>{meters[m0][1]}</beat-type></time></attributes>')
             if m0 in keys and not ps.drums:
                 kf, km = keys[m0]
                 fifths = transpose_fifths(kf, semis)
@@ -713,7 +744,8 @@ def build_score(*, title: str, subtitle: str, composer: str, lyricist: str, arra
                         off = t - m0
                         fw = f'<offset>{off}</offset>' if off else ''
                         out.append(f'<direction placement="above"><direction-type><metronome parentheses="no">'
-                                   f'<beat-unit>quarter</beat-unit><per-minute>{bpm}</per-minute></metronome>'
+                                   f'<beat-unit>quarter</beat-unit>{"<beat-unit-dot/>" if unit == COMPOUND else ""}'
+                                   f'<per-minute>{round(bpm * DIV / unit)}</per-minute></metronome>'
                                    f'</direction-type>{fw}<sound tempo="{bpm}"/></direction>')
             first_written = True
             for si, vs in enumerate(staves):
@@ -726,7 +758,7 @@ def build_score(*, title: str, subtitle: str, composer: str, lyricist: str, arra
                     rendered = [[]]
                 for vi, v in enumerate(rendered):
                     vno = vi + 1 + 4 * si
-                    xml, dur = _render_voice(v, m0, bar, vno, staff_no, sp, ps, False)
+                    xml, dur = _render_voice(v, m0, bar, vno, staff_no, sp, ps, False, unit)
                     if not first_written:
                         out.append(f'<backup><duration>{bar}</duration></backup>')
                     out.append(xml)

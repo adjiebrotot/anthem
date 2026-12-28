@@ -10,7 +10,7 @@ from pathlib import Path
 
 import mido
 
-from engrave import DIV, Event, PartSpec, _snap, dynamics_marks, find_rolls, key_fifths, let_ring, quantise, voices
+from engrave import COMPOUND, DIV, Event, PartSpec, _snap, beat_unit, dynamics_marks, find_rolls, key_fifths, let_ring, quantise, voices
 from instruments import BY_SLUG, Instrument, instrument_of, is_tremolo, technique_text
 
 
@@ -59,8 +59,8 @@ class Arrangement:
     meta: dict             # anthems.py entry
     desc: dict             # DESCRIPTIONS overview row
     song: dict
-    beats_per_bar: int
-    total_bars: int
+    bars: list                        # every bar: (its first division, its length)
+    meters: dict                      # {division at a barline: (beats, beat type)}, from the exported MIDI
     key: str
     fifths: int
     mode: str
@@ -92,6 +92,46 @@ def _export_notes(path: Path) -> tuple[list[str], list[list[tuple[float, int, in
         names.append(name)
         notes.append(ns)
     return names, notes, ppq
+
+
+def time_signatures(path: Path) -> list[tuple[int, int, int]]:
+    """[(division, beats, beat type)] of the exported MIDI. song.json holds one meter only: a piece whose meter changes
+    (6/8 with single 9/8 bars) is arranged on a grid of short bars, and its MIDI has the real signatures."""
+    mf = mido.MidiFile(path)
+    out, t = {}, 0
+    for msg in mido.merge_tracks(mf.tracks):
+        t += msg.time
+        if msg.type == 'time_signature':
+            out[round(t * DIV / mf.ticks_per_beat)] = (msg.numerator, msg.denominator)
+    return [(at, *m) for at, m in sorted(out.items())]
+
+
+def bar_lines(signatures: list[tuple[int, int, int]], end: int) -> tuple[list, dict]:
+    """Every bar up to `end` as (first division, length), and the meters: {division: (beats, beat type)}."""
+    assert signatures and signatures[0][0] == 0, 'the MIDI file needs a time signature at its start'
+    bars, meters, t, bar = [], {}, 0, 0
+    todo = list(signatures)
+    while t < end:
+        if todo and todo[0][0] <= t:
+            at, num, den = todo.pop(0)
+            assert at == t, f'the time signature at division {at} is not at a barline'
+            bar = num * 4 * DIV // den
+            meters[t] = (num, den)
+        bars.append((t, bar))
+        t += bar
+    return bars, meters
+
+
+def end_rolls(qnotes: list, rolls: set) -> list:
+    """6/8 and the like: a roll lasts to the end of its eighth (or to the next note), not to its last stroke, whose place inside
+    the eighth would have to be written as a triplet."""
+    onsets = sorted({s for s, _e, _p in qnotes})
+    out = []
+    for s, e, p in qnotes:
+        if (s, p) in rolls:
+            e = min([-(-e // 12) * 12] + [o for o in onsets if o >= e][:1])
+        out.append((s, e, p))
+    return out
 
 
 def _match_velocities(track_notes: list[dict], export: list[tuple[float, int, int]]) -> dict:
@@ -132,12 +172,13 @@ def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
     c = meta['country']
     plain = re.sub(r'\s*\(.*?\)', '', re.sub(r'^the\s+', '', c, flags=re.I))
     desc = descs.get(meta.get('desc', '')) or descs.get(c) or descs.get(plain) or next((v for k, v in descs.items() if plain.lower() in k.lower()), {})
-    bpb = song['clock']['meter'][0]
+    num, den = song['clock']['meter']
+    qpb = num * 4 / den                               # quarters in a bar of song.json's one meter
     ks = ana.get('key_signatures') or (form_keys(w / 'form.txt') if meta.get('page') else [])   # songs.py pieces
     key = ks[0][1] if ks else (desc.get('key_meter', 'C major').split(' ')[0])
     fifths, mode = key_fifths(key)
     arr = Arrangement(slug=slug, country_slug=meta.get('page') or slugify(meta['country']), meta=meta, desc=desc, song=song,
-                      beats_per_bar=bpb, total_bars=0, key=key, fifths=fifths, mode=mode,
+                      bars=[], meters={}, key=key, fifths=fifths, mode=mode,
                       tempo=song['clock']['tempo'])
     exp = orch / 'output/orchestra' / f'{slug}.mid'
     arr.export_mid = exp
@@ -146,6 +187,8 @@ def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
     srt = orch / 'output/orchestra' / f'{slug}.srt'
     arr.srt = srt if srt.exists() else None
     names, enotes, _ = _export_notes(exp)
+    signatures = time_signatures(exp)
+    compound = any(beat_unit(n, d) == COMPOUND for _, n, d in signatures)
     used = set()
     last_end = 0
     for t in song['tracks']:
@@ -162,10 +205,12 @@ def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
         src = sorted(notes, key=lambda n: (n['on'], n['pitch']))
         q = quantise(src, drums=bool(t.get('drums')))
         rolls = {(_snap(n['on']), n['pitch']) for n in src if n.get('roll')}
+        if compound:
+            q = end_rolls(q, rolls)
         arr.parts.append(Part(track=t, inst=inst, qnotes=q, vel=vel, export_index=idx, src=src, rolls=rolls))
         last_end = max(last_end, max(e for _s, e, _p in q))
-    bar = bpb * DIV
-    arr.total_bars = max(song['clock']['bars'], -(-last_end // bar))
+    bar = round(qpb * DIV)
+    arr.bars, arr.meters = bar_lines(signatures, max(song['clock']['bars'] * bar, last_end))
     # rehearsal letters at section starts (not the first)
     letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
     k = 0
@@ -181,12 +226,12 @@ def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
     for kbar, kname in ks[1:]:
         if len(src_mel) != len(gsorted):
             break
-        start = (kbar - 1) * bpb
+        start = (kbar - 1) * qpb
         i = next((k for k, n in enumerate(src_mel) if n[0] >= start - 1e-6), None)
         if i is None:
             continue
         at = gsorted[i][0] - (src_mel[i][0] - start)       # arrangement beat of that source barline
-        mbar = round(at / bpb)
+        mbar = round(at / qpb)
         arr.keys[mbar * bar] = key_fifths(kname)
     gnotes = [dict(on=n[0], duration=n[1], pitch=n[2]) for n in g]
     arr.guide = quantise(gnotes)

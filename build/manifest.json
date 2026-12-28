@@ -2771,6 +2771,40 @@
   "title": "Lupang Hinirang",
   "updated": "2026-12-01"
  },
+ "pla-march": {
+  "country": "China",
+  "country_slug": "pla-march",
+  "english": "Military Anthem of the People's Liberation Army",
+  "image": "/pla-march/img/pla-march-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "Bb major, 4/4",
+  "length": "2:34",
+  "native": [
+   "中国人民解放军军歌"
+  ],
+  "parts": 26,
+  "region": "songs",
+  "title": "PLA March",
+  "updated": "2026-12-28"
+ },
  "poland-anthem": {
   "country": "Poland",
   "country_slug": "poland",
@@ -4037,6 +4071,40 @@
   "region": "songs",
   "title": "Where I Belong",
   "updated": "2026-12-25"
+ },
+ "wo-he-wo-de-zuguo": {
+  "country": "China",
+  "country_slug": "wo-he-wo-de-zuguo",
+  "english": "My Motherland and I",
+  "image": "/wo-he-wo-de-zuguo/img/wo-he-wo-de-zuguo-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major, 6/8 with 9/8 bars",
+  "length": "2:38",
+  "native": [
+   "我和我的祖国"
+  ],
+  "parts": 25,
+  "region": "songs",
+  "title": "Wo he wo de zuguo",
+  "updated": "2026-12-28"
  },
  "yemen-anthem": {
   "country": "Yemen",
