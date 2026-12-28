@@ -365,6 +365,32 @@ SONGS = {
              'converse around them, and the choir takes the second over a canon in the woodwinds. The last verse is broad, with a walking bass and the head of the tune at half speed in the brass, '
              'until the whole orchestra and choir join in one unison and the last cadence opens into full harmony.',
         region='songs', ask_first=True),
+    'keranamu-malaysia': dict(
+        country='Malaysia', page='keranamu-malaysia', flag='malaysia', desc='Keranamu Malaysia',
+        title='Keranamu Malaysia', english='Because of You, Malaysia', native=['Keranamu Malaysia'],
+        music='Pak Ngah (Suhaimi Mohd Zain)', words='Siso Kopratasa',
+        adopted='2000', release=('Released', 'It was released in 2000 and was the official National Day song of Malaysia until 2006.'),
+        language='Malay',
+        about='"Keranamu Malaysia" is a Malaysian patriotic song with music by Pak Ngah and words by Siso Kopratasa. '
+              'It came out in 2000 and was the official song of the National Day from 2000 to 2006. '
+              'Pak Ngah was the name used by the composer Suhaimi Mohd Zain (1958 to 2018).',
+        orch='The engine of a nation: a sixteenth-note figure starts almost unheard in the cellos and drives the whole piece, with five hammer strokes as its pillars and a great frame drum, '
+             'the rebana ubi, calling across the stage. The verses are dark and lean, and the chorus opens with trumpets and full choir. Then the engine runs down and stops, voices sing half a chorus '
+             'alone, and it starts again for a last chorus a tone higher and a hammered ending.',
+        region='songs', ask_first=True),
+    'malaysia-madani-rakyat-disantuni': dict(
+        country='Malaysia', page='malaysia-madani-rakyat-disantuni', flag='malaysia', desc='Malaysia Madani Rakyat Disantuni',
+        title='Malaysia Madani Rakyat Disantuni', english='Malaysia Madani, the People Cared For', native=['Malaysia Madani Rakyat Disantuni'],
+        music='Affan Mazlan', words='Affan Mazlan',
+        adopted='2025', release=('Released', 'It was made public on 27 July 2025 in Muar, Johor, at the launch of the National Month.'),
+        language='Malay',
+        about='"Malaysia Madani Rakyat Disantuni" is the theme song of Malaysia\'s National Day and Malaysia Day in 2025, sung by Siti Nurhaliza. '
+              'The music is by the young composer Affan Mazlan, who took the Malay folk song "Kurik Kundi" as an inspiration, and one page that quotes the broadcaster RTM credits the words to Affan Mazlan too. '
+              'Some reports name Mokhzani Ismail as the composer and Affan Mazlan as the arranger.',
+        orch='An open house: one clarinet over plucked strings with the lilt of a joget opens the door, and more people come in with every section. Four guests bring a line and a colour each: hand drums and '
+             'oboes, lion-dance drums and flutes, kompang and violins, gongs and a plucked pattern like a sape. Then all of them play at once around the refrain. A slow chorale with new chords follows, '
+             'and the dance comes back a tone higher. Only the first part of a printed score was at hand, so the bridge and the four guests\' lines were transcribed from the recording.',
+        region='songs', ask_first=True),
 }
 
 
@@ -400,7 +426,7 @@ SONG_TYPE = {
     'halo-halo-bandung': 'patriotic', 'hari-merdeka': 'patriotic', 'berkibarlah-benderaku': 'patriotic',
     'maju-tak-gentar': 'patriotic', 'ibu-kita-kartini': 'patriotic', 'garuda-pancasila': 'patriotic',
     'bagimu-negeri': 'patriotic', 'tanah-airku': 'patriotic', 'dari-sabang-sampai-merauke': 'patriotic',
-    'satu-nusa-satu-bangsa': 'patriotic',
+    'satu-nusa-satu-bangsa': 'patriotic', 'keranamu-malaysia': 'patriotic', 'malaysia-madani-rakyat-disantuni': 'patriotic',
     'asean-anthem': 'official', 'european-union-anthem': 'official', 'olympic-anthem': 'official',
     'internationale-anthem': 'political',
     'friendly-father': 'patriotic', 'home': 'patriotic', 'the-road-ahead': 'patriotic',

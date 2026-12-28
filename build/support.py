@@ -131,6 +131,8 @@ TREATS = {
     'tanah-airku': 'Enjoyed Tanah Airku? A klepon and a cup of kopi tubruk taste like home!',
     'dari-sabang-sampai-merauke': 'Liked the journey? A mie Aceh to start and a papeda to finish, please!',
     'satu-nusa-satu-bangsa': 'Enjoyed the score? One nasi tumpeng to share would be lovely!',
+    'keranamu-malaysia': 'Liked the score? A nasi lemak and a kopi O would keep this engine running!',
+    'malaysia-madani-rakyat-disantuni': 'Enjoyed the open house? A plate of satay and a glass of sirap bandung, please!',
     'yemen': 'Liked the score? A cup of qishr and a slice of bint al-sahn, please!',
     'syria': 'Enjoyed Humat ad-Diyar? A cup of Arabic coffee and some Damascus booza, please!',
     'niger': 'Liked the score? A glass of sweet Tuareg tea would keep me arranging!',
