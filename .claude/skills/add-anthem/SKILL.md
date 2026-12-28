@@ -13,7 +13,7 @@ around it. Read `CLAUDE.md` (rules, lessons) first.
 
 ```bash
 python3 -m venv ~/.anthem-venv && ~/.anthem-venv/bin/pip install verovio==6.4.1 mido Pillow uharfbuzz fonttools brotli
-(cd build && npm install)
+(cd build && npm install)                       # again when build/package.json changed
 git clone --depth 1 https://github.com/adjiebrotot/anthem-orchestra ../anthem-orchestra   # the branch with the piece
 git clone --depth 1 https://github.com/adjiebrotot/orchestra ../orchestra                 # SoundFont (public, real file)
 PY=~/.anthem-venv/bin/python
@@ -57,7 +57,17 @@ It runs, and stops with a clear message at the first failure:
 1. `check.py notes --only`: every engraved note against the arrangement (must be 0 mismatches);
 2. `build.py --only` (creates the country folder, copies the MIDIs, engraves MEI, A4 page counts, the outlines of words the PDF's font does not hold (`build/letters.py`), share image: `build/share.py`, flag + name + the first sung bars; look at it, and if the name or the words read badly, fix share.py, never the PNG);
    on "no loudness for this MIDI yet" it runs `node build/synth.mjs` once and builds again;
-3. `check.py site`: links, JSON-LD, sitemap, score and player files (must say "site ok").
+3. `check.py site`: links, JSON-LD, sitemap, score and player files (must say "site ok");
+4. `check.py sync --only <page folder>`: the shipped score against the shipped MIDI: tempo map, melody, every part, barlines
+   (must say "scores and MIDI in step");
+5. `node build/check-sync.cjs <page folder>`: the page itself, in a browser with the processor slowed 4 times: the lit notes
+   and the cursor must keep up with the orchestra (must say "cursor ok"). With `--no-render` it is skipped: run it by hand
+   on a machine with Chromium before the PR. Run it alone: a busy machine slows the page too.
+
+**If 4 fails**, the data is wrong (a meter, a pickup, a bar, a MIDI newer than the page): fix the arrangement or the build, and
+build again. **If 5 fails and 4 passes**, the player cannot keep up with this score: the fault is in `docs/assets/js/score.js`
+(what it draws per note, or a second clock), for every big score and not for this song. Never publish with either failing, and never
+raise the limits or thin out the arrangement to get past them.
 
 What the build writes for SEO/GEO, with nothing to do by hand: `<title>`/description with the native title and
 local-language words, canonical, Open Graph/Twitter share image, JSON-LD (WebPage, MusicComposition with composer,
@@ -73,6 +83,7 @@ Then:
 - **Look at it**: `python3 -m http.server -d docs 8765`, open `/<country>/`, `/<country>/melody/` and one
   instrument page in Playwright (route `cdn.jsdelivr.net` to a local `npm pack verovio@6.4.1` if offline); press
   play and click a note.
+- **After any change to `score.js`**: `node build/check-sync.cjs` (the two biggest scores), then the new `?v=` hash in every page.
 - Commit `build/` and `docs/` on a branch, push, open a PR (GitHub Pages publishes `main` / `docs`).
 - Append the run's lessons to `CLAUDE.md`.
 
@@ -98,4 +109,5 @@ print(len(fs), 'changed .mei.xml,', n, 'restored (ids only)')
 - No PDFs or page images in `docs/` (the browser draws the score and makes the PDF file).
 - Words in a script not yet in `SCRIPTS` (`build/letters.py`) stop the build: add its Noto font there.
 - Page copy is plain English with no em-dashes (`check.py site` flags them).
+- Put the results of `check.py sync` and `check-sync.cjs` in the PR.
 - Never claim to have listened to the playback; report what the checks say.

@@ -594,7 +594,7 @@ export const LANGS = {
   'south-africa-anthem': [[1, 'zu'], [5, 'st'], [10, 'af'], [14, 'en']],
   'asean-anthem': 'en', 'australia-anthem': 'en', 'south-sudan-anthem': 'en', 'united-kingdom-anthem': 'en',
   'united-states-anthem': 'en', 'home': 'en', 'the-road-ahead': 'en', 'where-i-belong': 'en', 'we-are-singapore': 'en',
-  'i-am-australian': 'en', 'pla-march': 'zh', 'wo-he-wo-de-zuguo': 'zh',
+  'i-am-australian': 'en', 'pla-march': 'zh', 'wo-he-wo-de-zuguo': 'zh', 'wo-de-zuguo': 'zh', 'gechang-zuguo': 'zh',
   'without-the-communist-party': 'zh', 'learn-from-lei-feng': 'zh',
   'algeria-anthem': 'ar', 'egypt-anthem': 'ar', 'kuwait-anthem': 'ar', 'morocco-anthem': 'ar', 'oman-anthem': 'ar',
   'sudan-anthem': 'ar', 'yemen-anthem': 'ar', 'austria-anthem': 'de', 'dr-congo-anthem': 'fr',
@@ -615,7 +615,11 @@ export function langOf(slug, line) {
 
 // English words the CMU dictionary lacks, or syllabifies unlike the score (Aus-tra-li-an is three syllables there): their IPA,
 // a dot between syllables. Used only where the score has as many pieces.
-const EN_WORDS = { 'australian': 'ɔ.ˈstɹeɪ.li.ən', 'bushie': 'ˈbʊʃ.i', 'namatjira': 'næ.mət.ˈdʒɪ.ɹə', 'waltzed': 'wɔltst' };
+const EN_WORDS = {
+  'australian': 'ɔ.ˈstɹeɪ.li.ən', 'bushie': 'ˈbʊʃ.i', 'namatjira': 'næ.mət.ˈdʒɪ.ɹə', 'waltzed': 'wɔltst',
+  // On two notes the unstressed schwa drops out. Hold the final /i/ instead of putting a /j/ after /ɚ/.
+  'every': 'ˈɛ.vɹi', 'history': 'ˈhɪs.tɹi', "history's": 'ˈhɪs.tɹiz'
+};
 
 /** One word's sung syllables: `pieces` are its score syllables (text as printed). `chimera(fn, args)` calls the
  *  engine's JSON interface. Returns one {onset, nucleus, coda} per piece (null: hold the vowel before). */

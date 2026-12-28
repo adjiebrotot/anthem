@@ -119,6 +119,8 @@ TREATS = {
     'without-the-communist-party': 'Liked the score? A bowl of Beijing zhajiang noodles and a jasmine tea, please!',
     'learn-from-lei-feng': 'Enjoyed the score? A steamed bun and a cup of hot soy milk would keep me going!',
     'wo-he-wo-de-zuguo': 'Liked this one? A plate of dumplings and a cup of chrysanthemum tea would help me arrange the next!',
+    'wo-de-zuguo': 'Liked this one? A bowl of rice with river fish and a cup of jasmine tea would help me arrange the next!',
+    'gechang-zuguo': 'Liked this one? A basket of steamed buns and a cup of oolong tea would help me arrange the next!',
     'yemen': 'Liked the score? A cup of qishr and a slice of bint al-sahn, please!',
     'syria': 'Enjoyed Humat ad-Diyar? A cup of Arabic coffee and some Damascus booza, please!',
     'niger': 'Liked the score? A glass of sweet Tuareg tea would keep me arranging!',

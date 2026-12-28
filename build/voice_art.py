@@ -337,7 +337,7 @@ def lengths(d: dict) -> str:
     show = cells[first:first + 7]
     f0, f1 = show[0][1], show[-1][2] - 18
     X = lambda f: (max(f0, min(f1, f)) - f0) / (f1 - f0) * W                                 # noqa: E731
-    names = {'n': 'n', 'ss': 's', 'ao': 'aw', 'tr': 't', 'r': 'r', 'ei': 'ay'}
+    names = {'n': 'n', 's': 's', 'ao': 'aw', 't': 't', 'r': 'r', 'ey': 'ay'}
     body = ''
     edges = [(k['lead'] * k['fps'] + t * k['fps'], k['lead'] * k['fps'] + (t + dur) * k['fps'], w) for t, dur, _m, w in d['line'][1:4]]
     for x, z, w in edges:
@@ -345,7 +345,7 @@ def lengths(d: dict) -> str:
         body += f'<rect class="note" x="{n(p + 1)}" y="4" width="{n(q - p - 2)}" height="34" rx="6"/>' + text((p + q) / 2, 27, w, 'lab', 'middle')
     for s, x, z in show:
         p, q = X(x), X(z)
-        body += f'<rect class="{"vowel" if s in ("ao", "ei") else "cons"}" x="{n(p + 1)}" y="58" width="{n(q - p - 2)}" height="44" rx="6"/>' + text((p + q) / 2, 86, names[s], 'lab' + (' on' if s in ('ao', 'ei') else ''), 'middle')
+        body += f'<rect class="{"vowel" if s in ("ao", "ey") else "cons"}" x="{n(p + 1)}" y="58" width="{n(q - p - 2)}" height="44" rx="6"/>' + text((p + q) / 2, 86, names[s], 'lab' + (' on' if s in ('ao', 'ey') else ''), 'middle')
     for x, _z, _w in edges[1:]:
         body += f'<path class="beat" d="M{n(X(x))} 0V110"/>'
     return svg(112, 'The notes for vance, Aus and tra, and below them the sounds n, s, aw, s, t, r, ay with their lengths. Each vowel starts with its note.', body)

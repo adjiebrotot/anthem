@@ -191,12 +191,78 @@ function inTune(pitch, base, noteDur, fps) {
     for (i = a; i < Math.min(n, a + d); i++) {
       var lo = Math.max(0, i - half), hi = Math.min(n, i + half + 1), off = (sum[hi] - sum[lo]) / (hi - lo);
       var hold = Math.max(0, Math.min(1, ((i - a) / fps - 0.05) / 0.1, (a + d - i) / fps / 0.05));
-      out[i] = pitch[i] - hold * Math.sign(off) * Math.max(0, Math.abs(off) - DRIFT);
+      // The network sometimes scoops into an exposed vowel from a fourth below.
+      // Limit those excursions relative to its *sliding* baseline, leaving small
+      // deviations and vibrato alone. A gradual knee avoids flat-topped bends.
+      var delta = pitch[i] - base[i] - hold * Math.sign(off) * Math.max(0, Math.abs(off) - DRIFT);
+      var excess = Math.abs(delta) - 0.55, room = 1.35 - 0.85 * hold;
+      out[i] = excess <= 0 ? base[i] + delta : base[i] + Math.sign(delta) * (0.55 + room * Math.tanh(excess / room));
     }
     a += d;
   });
   for (i = a; i < n; i++) out[i] = pitch[i];
   return out;
+}
+
+// Spend exactly the frames between two beats. The first phone is the sung
+// vowel. A cluster following a short vowel can otherwise leave it just 12 ms.
+function shareFrames(pred, frames, fps) {
+  var n = pred.length, cut = [], left = frames, weight = pred.reduce(function (a, b) { return a + b; }, 0);
+  if (frames <= n) return pred.map(function (_, i) { return i < frames ? 1 : 0; });
+  var vowel = Math.min(Math.round(0.09 * fps), Math.round(frames * 0.48));
+  for (var i = 0; i < n; i++) {
+    var want = Math.round(left * pred[i] / weight);
+    // Reserve a frame per remaining phone when possible, even at 1.25x.
+    var room = Math.max(0, left - (n - i - 1));
+    var take = Math.min(room, Math.max(i ? 1 : vowel, want));
+    cut.push(take);
+    weight -= pred[i]; left -= take;
+  }
+  return cut;
+}
+
+// A length prediction for a held note can stretch the following unvoiced
+// consonant to a quarter second. Limit noisy transitions in seconds. The
+// phone IDs alone are ambiguous across languages, so use both model inputs.
+function limitConsonants(cut, word, bank, fps) {
+  var p = bank.phonemes, l = bank.languages;
+  for (var i = 1; i < cut.length; i++) {
+    var id = word[2][i], lang = word[3][i], limit = 0;
+    if (lang === l.ms) {
+      // Malay stops have short releases. Keep final h before another
+      // consonant audible without turning it into a separate breath.
+      if (id === p['ms/h'] && i + 1 < cut.length) limit = 0.045;
+      if (id === p['ms/p'] || id === p['ms/t'] || id === p['ms/k']) limit = 0.075;
+    } else if (lang === l.en) {
+      if (id === p['en/p'] || id === p['en/t'] || id === p['en/k']) limit = 0.11;
+      if (id === p['en/s'] || id === p['en/sh']) limit = 0.14;
+    } else if (lang === l.zh) {
+      // Keep the aspiration contrast between Mandarin q and j.
+      if (id === p['zh/x'] || id === p['zh/sh'] || id === p['zh/s']) limit = 0.125;
+      if (id === p['zh/q'] || id === p['zh/ch'] || id === p['zh/c']) limit = 0.145;
+    }
+    if (limit) {
+      var spare = Math.max(0, cut[i] - Math.round(limit * fps));
+      cut[i] -= spare;
+      cut[0] += spare;
+    }
+  }
+}
+
+// The variance network often hits its breathiness ceiling (-20 dB) for
+// entire syllables. Pull very airy vowels toward a clearer singing tone
+// while preserving dynamics in quieter vowels and leaving consonants alone.
+function voiceVowels(air, div, durs, fps) {
+  var at = 0, phone = 0;
+  div.forEach(function (count, word) {
+    var len = durs[phone];
+    if (word) for (var j = 0; j < len; j++) {
+      var edge = Math.min(1, (j + 0.5) / (fps * 0.026), (len - j - 0.5) / (fps * 0.042));
+      var b = air[at + j];
+      air[at + j] -= (0.32 + 0.68 * edge) * Math.max(0, b + 40) * 0.82;
+    }
+    for (var k = 0; k < count; k++) at += durs[phone++];
+  });
 }
 
 /** m.words: [[seconds, tone, [phoneme id ...], [language id ...]] ...], from vowel to vowel: the first holds the sounds before the
@@ -214,7 +280,7 @@ async function sing(m) {
   // each word's sounds share its time as the model says; the first one's consonants keep theirs, after a short silence
   var durs = [], p = 0, lead = SILENT;
   words.forEach(function (w, wi) {
-    var n = w[2].length, d = Array.from(pred.slice(p, p + n), function (x) { return Math.max(x, 0.01); }), sum = 0, k;
+    var n = w[2].length, d = Array.from(pred.slice(p, p + n), function (x) { return Math.max(x, 0.01); }), k;
     p += n;
     if (!wi) {
       for (k = 1; k < n; k++) { d[k] = Math.max(2, Math.round(d[k])); lead += d[k]; }
@@ -222,10 +288,8 @@ async function sing(m) {
       durs = durs.concat(d);
       return;
     }
-    d.forEach(function (x) { sum += x; });
-    var acc = 0, was = 0, cut = d.map(function (x) { acc += x; var e = Math.round(acc / sum * long[wi]), l = e - was; was = e; return l; });
-    // no sound may vanish: take a frame from the longest
-    for (k = 0; k < n; k++) while (cut[k] < 1) { cut[cut.indexOf(Math.max.apply(null, cut))]--; cut[k]++; }
+    var cut = shareFrames(d, long[wi], fps);
+    limitConsonants(cut, w, man, fps);
     durs = durs.concat(cut);
   });
   ids.push(m.silence); langs.push(0); durs.push(TAIL);
@@ -247,6 +311,7 @@ async function sing(m) {
   var tx = await flow('tension-step', rnd.array(T.bins * frames, T.noise), [1, 1, T.bins, frames], vin.tension_cond, 0, steps.tension);
   var bx = await flow('breath-step', rnd.array(B.bins * frames, B.noise), [1, 1, B.bins, frames], vin.breath_cond, 0, steps.breath);
   var air = await run('variance-out', { pitch: pitch, tension_x: f32(tx, [1, 1, T.bins, frames]), breath_x: f32(bx, [1, 1, B.bins, frames]) });
+  voiceVowels(air.breathiness.data, div, durs, fps);
 
   var f0 = Float32Array.from(pitch.data, function (s) { return 440 * Math.pow(2, (s - 69) / 12); });
   var ask = { tokens: tokens, languages: languages, durations: ph, f0: f32(f0), tension: air.tension, breathiness: air.breathiness, gender: f32(fill(frames, 0)),
@@ -265,7 +330,12 @@ async function sound(mel, f0, frames, rnd) {
   var hop = man.hop, S = man.source, bins = man.mel.bins, n = frames * hop, src = new Float32Array(n), phase = 0, w = 2 * Math.PI, i, k;
   var from = S.mix.map(function (x, h) { return h ? rnd.flat() : 0; }), hiss = Math.hypot.apply(null, S.mix);
   for (i = 0; i < n; i++) {
-    phase += f0[Math.floor(i / hop)] / man.rate;
+    // Interpolate between frame centres. A staircase in frequency puts
+    // sidebands on fast slides and vibrato even with continuous phase.
+    var pos = (i + 0.5) / hop - 0.5, frame = Math.floor(pos);
+    var hz = frame < 0 ? f0[0] : frame + 1 >= frames ? f0[frames - 1] :
+      f0[frame] + (pos - frame) * (f0[frame + 1] - f0[frame]);
+    phase += hz / man.rate;
     phase -= Math.floor(phase);
     var y = hiss * 0.003 * rnd();
     for (k = 0; k < S.mix.length; k++) y += S.mix[k] * 0.1 * Math.sin(w * ((k + 1) * phase + from[k]));

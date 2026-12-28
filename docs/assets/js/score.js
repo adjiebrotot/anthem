@@ -148,6 +148,7 @@
     view.setAttribute('aria-busy', 'false');
     curSystem = null;
     pinNames();
+    findBars();
     Object.keys(on).forEach(function (id) { var e = document.getElementById(id); if (e) e.classList.add('playing'); });
     placeCursor(true);
   }
@@ -172,15 +173,46 @@
     names.setAttribute('aria-hidden', 'true');
     names.style.width = w + 'px';
     names.style.height = Math.ceil(svg.getBoundingClientRect().height) + 'px';
-    var copy = svg.cloneNode(true);
-    Array.prototype.forEach.call(copy.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
-    copy.removeAttribute('id');
-    names.appendChild(copy);
+    names.appendChild(withoutBars(svg));
     page.appendChild(names);
     namesW = w;
     function edge() { page.classList.toggle('is-scrolled', scroll.scrollLeft > 2); }
     scroll.addEventListener('scroll', edge, { passive: true });
     edge();
+  }
+  function withoutBars(n) {   // a copy with no ids and none of the music (it would double what the browser has to draw)
+    var c = n.cloneNode(false);
+    if (c.removeAttribute) c.removeAttribute('id');
+    Array.prototype.forEach.call(n.childNodes, function (k) {
+      if (!(k.classList && k.classList.contains('measure'))) c.appendChild(withoutBars(k));
+    });
+    return c;
+  }
+
+  /* Only the measures around the part of the line in view are in the drawing, the rest are switched off. Lighting one
+     note makes the browser lay out, paint and layer everything that is in the SVG again: with all of a big score there
+     (PLA March: 80,000 elements) that took longer than the notes last, and the cursor fell behind the music. */
+  var bars = [], barsX = 0, barNow = null;
+  function findBars() {
+    var scroll = view.querySelector('.score-scroll');
+    bars = []; barNow = null;
+    if (!scroll) return;
+    var left = scroll.querySelector('.score-inner').getBoundingClientRect().left;
+    Array.prototype.forEach.call(scroll.querySelectorAll('g.measure'), function (m) {
+      var r = m.getBoundingClientRect();     // with its slurs and ties, which may reach into the next measures
+      bars.push({ el: m, from: r.left - left, to: r.right - left, off: false });
+    });
+    scroll.addEventListener('scroll', function () {
+      if (Math.abs(scroll.scrollLeft - barsX) > scroll.clientWidth / 8) showBars(scroll);
+    }, { passive: true });
+    showBars(scroll);
+  }
+  function showBars(scroll) {
+    var w = scroll.clientWidth, x = barsX = scroll.scrollLeft;
+    bars.forEach(function (b) {
+      var off = b.el !== barNow && (b.to < x - w || b.from > x + 2 * w);
+      if (off !== b.off) { b.off = off; b.el.style.display = off ? 'none' : ''; }
+    });
   }
 
   // the page's MEI, or with the voice on, the same with the Voice staff and its words (not on the melody page: it is that)
@@ -253,6 +285,7 @@
     if (!note) { cursor.style.display = 'none'; return; }
     var sys = note.closest('.system'), page = note.closest('.score-inner'), meas = resting ? note : note.closest('.measure');
     if (!sys || !page) return;
+    if (meas && meas !== barNow) { barNow = meas; showBars(page.parentNode); }    // the measure being played is always there to be measured
     // the cursor spans the staves of the system (not the tempo marks and titles above them)
     var staves = (meas || sys).querySelectorAll('g.staff'), top = Infinity, bottom = -Infinity;
     Array.prototype.forEach.call(staves, function (st) {
@@ -293,7 +326,7 @@
      the app's SoundFont (Pawchestra: VSCO 2 CE and VCSL over GeneralUser GS), one file per instrument
      (build/synth.mjs): the page loads only the instruments its MIDI plays, on the first press of play. */
   var VENDOR = '/assets/js/vendor/';
-  var seq = null, synthRef = null, ctx = null, loading = null, raf = 0, wantPlay = false, pendingSec = 0, rate = 1, bus = null, master = null, waiting = false;
+  var seq = null, synthRef = null, ctx = null, loading = null, raf = 0, wantPlay = false, pendingSec = 0, moved = false, rate = 1, bus = null, master = null, waiting = false;
   var vvol = parseFloat(store('am-vocal-vol'));     // the voice's volume slider, 0 to 1 (0.5: vocal.js VOICE_DB)
   if (!(vvol >= 0 && vvol <= 1)) vvol = 0.5;
   var mix = 'all', partChannel = view && view.hasAttribute('data-channel') ? +view.getAttribute('data-channel') : -1;
@@ -311,16 +344,33 @@
   var title = bar && bar.querySelector('.pl-title'), titleText = title ? title.textContent : '';
   var total = data ? data.length || 0 : 0;
   function playing() { return !!(seq && !seq.paused); }
-  function now() { return seq ? seq.currentHighResolutionTime : pendingSec; }
-  /* where the music is, for the voice: the sequencer plays in its worklet from the moment our play, jump or speed
-     change reaches it, and its main-thread clock catches up later (after a jump, or when off by over 50 ms). So the
-     voice follows a clock of its own, anchored at those moments (vpos), and only falls back on the sequencer's when
-     the two are far apart (a throttled tab). */
+  /* Where the music is: the one clock of the lit notes, the cursor, the seek bar and the voice. The sequencer plays in its
+     worklet from the moment our play, jump or speed change reaches it, so this clock is anchored at those moments (vpos)
+     and runs on the audio clock. Never read spessasynth's clocks on this side (seq.currentTime,
+     seq.currentHighResolutionTime): they are set from reports the synth sends, taken for the present when they are read,
+     and a page busy drawing a big score reads them late, so the cursor fell half a second behind the music. */
   var vpos = null;
-  function vNow() { return vpos && ctx ? vpos.sec + (ctx.currentTime - vpos.at) * vpos.rate : pendingSec; }
+  function now() { return vpos && ctx ? vpos.sec + (ctx.currentTime - vpos.at) * vpos.rate : pendingSec; }
   function anchor(sec) {
     vpos = ctx ? { sec: sec, at: ctx.currentTime, rate: rate } : null;
     if (voice && vocalOn) voice.play(sec, rate);
+  }
+  /* The check on that clock: once a second the synth says where the sequencer is, with the synth's own time at that
+     moment. How far that time stands from the audio clock is the smallest difference seen lately (every message has it, 30
+     a second, and the quickest one arrives at once), so a report read late still says where the music was when it was
+     made. The two agree within a few ms; when they do not, the synth is right. */
+  var apart = [Infinity, Infinity], apartAt = 0;
+  function listen(list) {
+    var t = ctx.currentTime;
+    if (t - apartAt > 5) { apart = [apart[1], Infinity]; apartAt = t; }
+    list.forEach(function (m) { if (typeof m.currentTime === 'number') apart[1] = Math.min(apart[1], t - m.currentTime); });
+    list.forEach(function (m) {
+      if (m.type !== 'sequencerReturn' || m.data.type !== 'sync' || !vpos || !playing()) return;
+      var made = m.currentTime + Math.min(apart[0], apart[1]);
+      if (made < vpos.at + 0.1) return;          // from before the last play, jump or speed change
+      var off = m.data.data - (vpos.sec + (made - vpos.at) * vpos.rate);
+      if (Math.abs(off) > 0.08) anchor(now() + off);
+    });
   }
   function fetchBuf(url) {
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ': ' + r.status); return r.arrayBuffer(); });
@@ -370,18 +420,8 @@
         if (typeof ch === 'number' && !this.midiChannels[ch]) return;
         return receive.call(this, ev);
       };
-      // Once a second the synth reports where the sequencer is. A page that was busy (redrawing the score) reads the report
-      // late and would take it for now: the lit notes and the voice jumped back, then ahead with the next one. Skip the
-      // late ones (against the usual delay, which may grow a little each time so a real change gets through).
-      var read = synth.handleMessages, delay = Infinity;
-      synth.handleMessages = function (list) {
-        return read.call(this, list.filter(function (m) {
-          if (m.type !== 'sequencerReturn' || m.data.type !== 'sync') return true;
-          var age = ctx.currentTime - m.currentTime;
-          delay = Math.min(delay + 0.05, age);
-          return age - delay < 0.1;
-        }));
-      };
+      var read = synth.handleMessages;
+      synth.handleMessages = function (list) { listen(list); return read.call(this, list); };
       return Promise.resolve(synth.isReady).then(function () {
         return banks.reduce(function (p, b, i) {
           return p.then(function () { return synth.soundBankManager.addSoundBank(b, 'am' + i); });
@@ -439,9 +479,10 @@
   }
   function ended() {
     if (voice) voice.stop();
+    vpos = null;
     if (repeat && seq) {    // play again from the top (the Repeat button turns this off)
-      clearAll(); lastBeat = 0; pendingSec = 0; curSystem = null;
-      setTimeout(function () { if (!seq) return; seq.currentTime = 0; start(); }, 50);
+      clearAll(); lastBeat = 0; pendingSec = 0; curSystem = null; moved = true;
+      setTimeout(function () { if (seq) start(); }, 50);
       return;
     }
     setBtn(false); clearAll(); lastBeat = 0; pendingSec = 0; cursor.style.display = 'none'; ui(0); }
@@ -462,10 +503,7 @@
       var t = now();
       seekTo(secToBeat(t));
       ui(t);
-      if (voice && vocalOn && playing() && vpos) {
-        if (Math.abs(vNow() - seq.currentTime) > 0.35 && ctx.currentTime - vpos.at > 2) anchor(seq.currentTime);
-        voice.tick();
-      }
+      if (voice && vocalOn && playing() && vpos) voice.tick();
       if (playing()) raf = requestAnimationFrame(tick);
       else setBtn(false);
     })();
@@ -474,7 +512,7 @@
     sec = Math.max(0, Math.min(sec, (total || 1e9) - 0.05));
     pendingSec = sec;
     if (seq) seq.currentTime = sec;
-    if (playing()) anchor(sec);
+    if (playing()) anchor(sec); else moved = true;
     curSystem = null;
     showCursor = true;
     seekTo(secToBeat(sec), !playing());
@@ -483,6 +521,8 @@
   function start() {
     if (ctx && ctx.state !== 'running') ctx.resume();
     seq.play();
+    // told to jump while it is paused, spessasynth lands on the next MIDI event and plays ahead of us: say it again
+    if (moved) { seq.currentTime = pendingSec; moved = false; }
     anchor(pendingSec);
     setBtn(true);
     loop();
@@ -503,7 +543,7 @@
     return Promise.all([vocalModule(), chiakiModule()]).then(function (r) {
       return r[1].createVoice({ ctx: ctx, out: master, volume: vvol, worklet: data.vocalWorklet, worker: data.chiaki.worker, words: data.chiaki.words,
         manifest: data.chiaki.manifest, data: words, beatToSec: beatToSec, phrasesOf: r[0].phrasesOf,
-        at: function () { return playing() && vpos ? vNow() : pendingSec; }, rate: function () { return rate; }, tell: tell });
+        at: function () { return now(); }, rate: function () { return rate; }, tell: tell });
     }).catch(function (e) {
       tell('CHiAKi could not sing here (' + e.message + '), so there is no vocal', true);
       throw e;
@@ -535,12 +575,12 @@
   }
   function sing() {
     if (!ctx || !master) return;
-    ensureVoice().then(function (v) { if (vocalOn && playing() && vpos) v.play(vNow(), rate); }, function () {});
+    ensureVoice().then(function (v) { if (vocalOn && playing() && vpos) v.play(now(), rate); }, function () {});
   }
   function toggle() {
     if (waiting) { wantPlay = !wantPlay; setBtn(wantPlay); return; }
     if (playing()) {
-      var at = vpos ? vNow() : seq.currentTime;
+      var at = now();
       seq.pause(); setBtn(false); pendingSec = at; vpos = null;
       if (voice) voice.stop();
       return;
@@ -565,7 +605,7 @@
     var sp = bar.querySelector('.pl-speed');
     if (sp) sp.addEventListener('change', function () {
       rate = parseFloat(sp.value) || 1;
-      var at = vNow();
+      var at = now();
       if (seq) seq.playbackRate = rate;
       if (playing()) anchor(at);
     });
@@ -644,7 +684,7 @@
     if (!page) return null;
     var best = null, bd = 30 * 30;
     Array.prototype.forEach.call(page.querySelectorAll('g.note'), function (x) {
-      if (noteBeat[x.id] === undefined) return;
+      if (noteBeat[x.id] === undefined || !x.getClientRects().length) return;     // none: in a measure switched off (showBars)
       var h = (x.querySelector('.notehead') || x).getBoundingClientRect();
       var dx = e.clientX - (h.left + h.width / 2), dy = e.clientY - (h.top + h.height / 2), d = dx * dx + dy * dy;
       if (d < bd) { bd = d; best = x; }

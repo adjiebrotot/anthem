@@ -12,7 +12,7 @@
      time (onTime);
    - while the music plays CHiAKi sings on through the whole song, so on a slow device the next time around is all there. */
 
-var SUNG = 'chiaki-sung', KEEP = 150e6, REV = 1;     // REV: change it when the same line would now sound different
+var SUNG = 'chiaki-sung', KEEP = 150e6, REV = 3;     // REV: change it when the same line would now sound different
 var VOICE_DB = -9.8;                                 // as loud as the default voice at the slider's middle (vocal.js; measured, LUFS)
 var DECIDE = 1.6;                                    // a line goes to the audio thread this long (s) before it starts
 var PATIENCE = 8;                                    // a voice already in the browser is waited for this long (s)
@@ -149,16 +149,25 @@ export function planLine(line, lang, man, up, len, soundsOf) {
   function id(p) { return ids[p]; }
   function code(p) { return codes[p.split('/')[0]] || 0; }
   var tone = Math.round(line[0][2] + up), words = [[0, tone, ['SP']]], notes = [];
-  line.forEach(function (n, i) {
-    var t = Math.round(len(i) * 1e4) / 1e4, midi = n[2] + up;
-    notes.push([t, midi]);
-    if (i && n[3].melisma) { words[words.length - 1][0] += t; return; }
-    var s = n[3].melisma ? soundsOf(Object.assign({}, n[3], { onset: [], coda: [] }), lang, man.pinyin) : soundsOf(n[3], lang, man.pinyin);
+  function syllable(syl, t, midi) {
+    var s = soundsOf(syl, lang, man.pinyin);
     // the same consonant twice, the end of one word and the start of the next, is said once
     var last = words[words.length - 1][2], on = s.onset.slice();
     if (on.length && last.length > 1 && last[last.length - 1] === on[0]) last.pop();
     words[words.length - 1][2] = last.concat(on);
     words.push([t, Math.round(midi), [s.vowel].concat(s.coda)]);
+  }
+  line.forEach(function (n, i) {
+    var t = Math.round(len(i) * 1e4) / 1e4, midi = n[2] + up, syl = n[3];
+    notes.push([t, midi]);
+    if (i && syl.melisma) { words[words.length - 1][0] += t; return; }
+    if (syl.melisma) syl = Object.assign({}, syl, { onset: [], coda: [] });
+    // Two Pinyin readings can share one written note, e.g. wo‿men.
+    // Give each its own vowel without adding another pitch attack.
+    if ((syl.lang || lang) === 'zh' && /‿/.test(syl.text)) {
+      var parts = syl.text.split('‿');
+      parts.forEach(function (text) { syllable(Object.assign({}, syl, { text: text }), t / parts.length, midi); });
+    } else syllable(syl, t, midi);
   });
   return {
     words: words.map(function (w) { var p = w[2].filter(function (x) { return id(x) !== undefined; }); return [Math.round(w[0] * 1e4) / 1e4, w[1], p.map(id), p.map(code)]; }),
@@ -166,7 +175,7 @@ export function planLine(line, lang, man, up, len, soundsOf) {
   };
 }
 
-/* ------------------------------------------------------------------ the sound: CHiAKi's own mixing notes */
+/* ------------------------------------------------------------------ the sound */
 
 function chain(ctx, node, out) {
   var at = node;
@@ -177,12 +186,11 @@ function chain(ctx, node, out) {
     at = at.connect(b);
   }
   eq('highpass', 80, 0, 0.7);
-  eq('peaking', 300, -2, 1);
-  eq('peaking', 3000, 3, 1.4);
-  eq('peaking', 6000, 2, 1.4);
-  eq('highshelf', 10000, 2);
+  // Keep the fundamental and soften the edge of held vowels without shelving away the sibilants.
+  eq('peaking', 3200, -2.5, 1.1);
+  eq('peaking', 5900, -1.5, 1.6);
   var comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = 0.005; comp.release.value = 0.12; comp.knee.value = 6;
+  comp.threshold.value = -17; comp.ratio.value = 2.2; comp.attack.value = 0.012; comp.release.value = 0.10; comp.knee.value = 8;
   var gate = ctx.createGain(), wet = ctx.createGain(), room = ctx.createConvolver();
   at.connect(comp).connect(gate);
   // the hall of the orchestra, a little of it
@@ -201,6 +209,17 @@ function chain(ctx, node, out) {
   comp.connect(dark).connect(room).connect(wet).connect(gate);
   gate.connect(out);
   return gate;
+}
+
+// Some held vowels stay at full level until the last few frames. Ease off
+// into the rest, recovering before the next beat. A word with a closing
+// consonant or off-glide keeps its own release so it stays intelligible.
+function releaseVowel(gain, words, end) {
+  var last = words[words.length - 1];
+  if (last[2].length !== 1 || last[0] < 0.5) return;
+  gain.setValueAtTime(1, end - Math.min(0.38, last[0] * 0.36));
+  gain.linearRampToValueAtTime(0.52, end - 0.015);
+  gain.linearRampToValueAtTime(1, end + 0.11);
 }
 
 /* ------------------------------------------------------------------ the voice */
@@ -236,7 +255,8 @@ export async function createVoice(o) {
       }, r[3].soundsOf);
       var text = JSON.stringify([man.version, REV, ctx.sampleRate, plan]), len = 0;
       plan.notes.forEach(function (n) { len += n[0]; });
-      return { t: o.beatToSec(ph[0][0]), len: len, plan: plan, key: hash(text, 1).toString(36) + hash(text, 2).toString(36), seed: hash(text, 3) % 4294967296 };
+      // Changing the output sample rate must not draw a new pitch or breath curve.
+      return { t: o.beatToSec(ph[0][0]), len: len, plan: plan, key: hash(text, 1).toString(36) + hash(text, 2).toString(36), seed: hash(JSON.stringify(plan), 3) % 4294967296 };
     });
     all.looked = look(all);
     return all;
@@ -356,7 +376,9 @@ export async function createVoice(o) {
   function send(it) {
     var g = got(it), pcm = new Float32Array(g.pcm.length);
     for (var i = 0; i < pcm.length; i++) pcm[i] = g.pcm[i] / 32768;
-    var frame = Math.round(((it.t - run.t0) / run.rate - g.lead) * ctx.sampleRate);
+    var beat = (it.t - run.t0) / run.rate;
+    releaseVowel(gate.gain, it.plan.words, run.a0 + beat + it.len);
+    var frame = Math.round((beat - g.lead) * ctx.sampleRate);
     node.port.postMessage({ type: 'pcm', run: run.id, part: 'chiaki', frame: frame, more: false, gain: 1, pcm: pcm }, [pcm.buffer]);
   }
 
@@ -424,7 +446,8 @@ export async function createVoice(o) {
   function hush() {
     run = null;
     node.port.postMessage({ type: 'stop' });
-    gate.gain.cancelScheduledValues(ctx.currentTime);
+    if (gate.gain.cancelAndHoldAtTime) gate.gain.cancelAndHoldAtTime(ctx.currentTime);
+    else gate.gain.cancelScheduledValues(ctx.currentTime);
     gate.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
   }
   return voice;

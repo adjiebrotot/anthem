@@ -38,8 +38,8 @@ SONGS = {
     'china': dict(lang='zh-Hans', name='Mandarin', own='起来！起来！起来！|我们万众一心，|冒着敌人的炮火，前进！|冒着敌人的炮火，前进！|前进！前进！进！',
                   note='This is the fast one. “Maozhe diren de” puts five syllables into about a second, so each voice has '
                        'very little time to get from one sound to the next. Mandarin is one of the three languages native to CHiAKi.'),
-    'singapore': dict(lang='ms', name='Malay', note='Malay is on CHiAKi’s experimental list, and it sings here with the '
-                      'sounds of Indonesian, a close relative. CHIMERA shapes its mouth for each sound the same way it does in English. Try the '
+    'singapore': dict(lang='ms', name='Malay', note='CHiAKi uses its experimental Malay setting. Listen to how each singer releases '
+                      'the last vowel of “bersatu”. Then try the '
                       '<i>ng</i> that opens “ngan”, a sound English never puts at the start of a word.'),
     'japan': dict(lang='ja', name='Japanese', own='いわおとなりて|こけのむすまで',
                   note='The slow one, where a voice has nowhere to hide. Follow “mu” and “su”, each stretched over two notes, then the '
@@ -162,14 +162,14 @@ def copy(samples: dict) -> str:
         step('Air goes through', 'To the program the airway is a row of short tubes. The model lungs push, the vocal folds open and close at the pitch '
              'of the note, and it works out the pressure in every tube tens of thousands of times a second. This is an <i>ah</i>.', art.tube(fig)),
         step('Whatever leaves the lips is the voice', 'Nobody recorded the hiss of an <i>s</i>. It appears because the air turns '
-             'turbulent in a narrow gap. On this site a second CHIMERA sings an octave away, and a little stereo spread and room '
-             'echo go on top.', art.sound(fig))])
+             'turbulent in a narrow gap. A quieter second voice sings an octave away. Both voices share the same room echo.', art.sound(fig))])
     chiaki = ''.join([
         step('How long is each sound?', 'The first network shares out the time of every note. The vowel lands on the beat, so the consonants borrow their '
              'time from the note before.', art.lengths(fig)),
         step('Where does the pitch go?', 'The second one draws the pitch as a curve, with the slides and the vibrato a singer would add. '
              'The player here keeps that curve close to the written notes, the blocks behind it.', art.pitch(fig)),
-        step('How tense, how breathy?', 'Two more curves say how hard the voice pushes and how much air escapes with it.', art.air(fig)),
+        step('How tense, how breathy?', 'Two more curves say how hard the voice pushes and how much air escapes with it. '
+             'The player reduces air on breathy vowels. It leaves the hiss of an <i>s</i> alone and controls how long it lasts.', art.air(fig)),
         step('Noise becomes a picture', 'Now the part that gives DiffSinger, the system CHiAKi is built on, its name: diffusion. The network buries a rough sketch in random noise '
              'and cleans it up in a few steps. What is left is a picture of the sound, time from left to right, low to high from the bottom up.',
              art.spectrum(fig, lambda f: v(f'{URL}img/{f}'))),
@@ -212,7 +212,7 @@ that a tongue exists. It works through five steps, each one feeding the next.</p
 <li><b>Similar vowels can blur.</b> A held “ay” drifts towards “ee” unless its mouth is opened by hand, which this site does for English.</li></ul></div>
 <div><h3>CHiAKi</h3>
 <h4 class="vg-pro">Pros</h4><ul>
-<li><b>It phrases like a person.</b> Breathiness, slides and vibrato come out of the network, and nobody has to write rules for them.</li>
+<li><b>It phrases like a person.</b> The network suggests slides, breaths and vibrato. The player softens large scoops and tapers held vowels at the ends of lines.</li>
 <li><b>It is at home in three languages:</b> Japanese, English and Mandarin.</li>
 <li><b>It only has to sing a line once.</b> The player keeps what it sang, so an anthem you heard recently starts straight away at the same speed.</li></ul>
 <h4 class="vg-con">Cons</h4><ul>
@@ -224,7 +224,7 @@ sing live.</li>
 </div></section>
 <section class="card prose" aria-labelledby="tableTitle"><h2 id="tableTitle">CHIMERA and CHiAKi side by side</h2>
 <table class="vg-table"><thead><tr><td></td><th scope="col">CHIMERA</th><th scope="col">CHiAKi</th></tr></thead><tbody>{table}</tbody></table>
-<p class="vg-small">Work was measured while singing lines from the anthems of Australia, China, Singapore and Japan, on a four-core computer without a graphics card.
+<p class="vg-small">These timings come from an earlier run of the four examples on a four-core computer without a graphics card, before the latest changes to phrasing.
 Under 1 second, a voice keeps up with the music. Over 1 second, it falls behind. CHIMERA’s two voices run side by side.</p></section>
 <section class="card prose" aria-labelledby="pickTitle"><h2 id="pickTitle">So which one should sing for you?</h2>
 <p>If you want to learn the tune now, or you are on a phone with a data limit, stay with CHIMERA. It is the default for that reason: you press

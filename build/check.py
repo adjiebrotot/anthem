@@ -2,10 +2,15 @@
 
     ~/.anthem-venv/bin/python build/check.py notes [--only argentina-anthem ...]   every engraved note vs song.json
     ~/.anthem-venv/bin/python build/check.py site                                 links, assets, JSON-LD, sitemap, PDFs
+    ~/.anthem-venv/bin/python build/check.py sync [--only pla-march ...]          the scores against the MIDI they light up with
 
 `notes` engraves each part as the build does, converts it to the MEI the site ships (build.to_mei), lets Verovio play
 it back (renderToMIDI, which undoes the written transposition) and compares onset and pitch of every note with the arrangement's quantised notes. Tied continuations
 are one note; a roll is one note. Any mismatch is listed.
+
+`sync` reads docs/ alone (page folders, not slugs): the player lights a note at its beat in the shipped score while the
+shipped MIDI sounds, so every written note has to begin where the MIDI has it. How well the page keeps up while it plays is
+the browser's half of the question: node build/check-sync.cjs.
 """
 from __future__ import annotations
 
@@ -91,6 +96,101 @@ def check_notes(orch: Path, only: list[str] | None):
         bad += len(miss)
     print(f'{total} notes checked, {bad} parts with mismatches')
     return bad == 0
+
+
+NEAR = 0.3            # beats: the MIDI is played by people, a slow attack starts up to 0.2 early
+
+
+def score_onsets(src: str, pitches: bool = False) -> tuple[list[tuple[float, int | None]], set[float]]:
+    """(beat, pitch) of every note that starts in a score file, by the timemap the page follows (a note tied to the one
+    before does not start), and the beats of its barlines."""
+    mei = (DOCS / src.lstrip('/')).read_text(encoding='utf-8')
+    tk = verovio.toolkit()
+    tk.setOptions({'font': 'Leland', 'breaks': 'none'})
+    tk.loadData(mei)
+    tied = set(re.findall(r'<tie\b[^>]*\bendid="#([^"]+)"', mei))
+    events = tk.renderToTimemap({'includeMeasures': True, 'includeRests': False})
+    return ([(e['qstamp'], tk.getMIDIValuesForElement(i)['pitch'] if pitches else None)
+             for e in events for i in e.get('on', []) if i not in tied],
+            {round(e['qstamp'], 3) for e in events if e.get('measureOn')})
+
+
+def sync_page(page: Path) -> list[str]:
+    """What is out of step on one piece: its tempo map, its melody and each of its parts, against its orchestra MIDI."""
+    from bisect import bisect
+    from build import tempo_map
+    country = page.parent.name
+    h = page.read_text(encoding='utf-8')
+    d = json.loads(re.search(r'id="amPlayer">(.*?)</script>', h, re.S).group(1))
+    mid = DOCS / d['midi'].lstrip('/')
+    errs = []
+    if d['tempo'] != tempo_map(mid):
+        errs.append(f'{country}: the tempo map in the page is not the one of {mid.name}: build it again')
+    mf = mido.MidiFile(mid)
+    channels: dict[int, list] = {}
+    for tr in mf.tracks:
+        t = port = 0
+        for msg in tr:
+            t += msg.time
+            if msg.type == 'midi_port':
+                port = msg.port
+            elif msg.type == 'note_on' and msg.velocity:
+                channels.setdefault(port * 16 + msg.channel, []).append((t / mf.ticks_per_beat, msg.note))
+
+    def out_of_step(want: list, have: dict, name: str):
+        """`have`: {pitch class or None: the beats where the MIDI starts it}"""
+        lost = []
+        for beat, pitch in want:
+            beats = have.get(None if pitch is None else pitch % 12, [])
+            k = bisect(beats, beat)
+            if not any(abs(b - beat) <= NEAR for b in beats[max(0, k - 1):k + 1]):
+                lost.append(beat)
+        if len(lost) > max(1, 0.05 * len(want)):
+            errs.append(f'{country}: {name}: {len(lost)} of {len(want)} notes light up where the MIDI has none, the first at beat {lost[0]:g}')
+
+    # the tune by its pitches (any octave, any instrument): a score that has slipped by a beat or a bar shows here
+    tune: dict = {}
+    for ch, notes in channels.items():
+        if ch % 16 != 9:
+            for b, p in notes:
+                tune.setdefault(p % 12, []).append(b)
+    melody = d.get('voice') or next(iter(re.findall(r'data-src="([^"]+)"', (page.parent / 'melody' / 'index.html').read_text(encoding='utf-8'))), None)
+    # every part on its own channel, and the full score on all of them. No part has a barline that the full score has not (it
+    # has fewer: several bars of rest are one measure): so many notes sound at once in a full score that a lost bar shows only here
+    full = re.search(r'data-src="([^"]+)"', h).group(1)
+    files = {full: None}
+    bars = score_onsets(full)[1]
+    if melody:
+        notes, own = score_onsets(melody, pitches=True)
+        out_of_step(notes, {k: sorted(v) for k, v in tune.items()}, 'melody')
+        if own - bars:
+            errs.append(f'{country}: melody: a barline at beat {min(own - bars):g}, where the full score has none')
+    for sub in sorted(page.parent.glob('*/index.html')):
+        for tag in re.findall(r'<[^>]*\bdata-channel="[^>]*>', sub.read_text(encoding='utf-8')):
+            src = re.search(r'\bdata-src="([^"]+)"', tag)
+            if src:
+                files[src.group(1)] = int(re.search(r'data-channel="(\d+)"', tag).group(1))
+    for src, ch in files.items():
+        beats = sorted({b for c, notes in channels.items() if ch in (None, c) for b, _p in notes})
+        name = src.rsplit('/', 1)[-1].replace('.mei.xml', '')
+        notes, own = score_onsets(src)
+        out_of_step(notes, {None: beats}, name)
+        if own - bars:
+            errs.append(f'{country}: {name}: a barline at beat {min(own - bars):g}, where the full score has none')
+    return errs
+
+
+def check_sync(only: list[str] | None) -> bool:
+    from multiprocessing import Pool
+    pages = [p for p in sorted(DOCS.glob('*/index.html')) if (not only or p.parent.name in only) and 'id="scoreView"' in p.read_text(encoding='utf-8')]
+    if only and len(pages) != len(set(only)):
+        raise SystemExit(f'no score page for {", ".join(sorted(set(only) - {p.parent.name for p in pages}))} (page folders, not slugs)')
+    with Pool() as pool:
+        errs = [e for one in pool.imap(sync_page, pages) for e in one]
+    for e in errs:
+        print(' ', e)
+    print(f'{len(pages)} pieces, ' + ('scores and MIDI in step' if not errs else f'{len(errs)} out of step'))
+    return not errs
 
 
 def check_site():
@@ -232,5 +332,5 @@ if __name__ == '__main__':
     orch = Path(next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--orchestra=')),
                      str(HERE.parent.parent / 'anthem-orchestra')))
     only = sys.argv[sys.argv.index('--only') + 1:] if '--only' in sys.argv else None
-    ok = check_notes(orch, only) if what == 'notes' else check_site()
+    ok = check_notes(orch, only) if what == 'notes' else check_sync(only) if what == 'sync' else check_site()
     sys.exit(0 if ok else 1)

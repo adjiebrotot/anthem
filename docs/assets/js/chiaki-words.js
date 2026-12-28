@@ -63,6 +63,8 @@ var TURKIC = { p: 'id/p', 'pʰ': 'en/p', b: 'id/b', t: 'id/t', 'tʰ': 'en/t', d:
 var BASE = {
   en: { p: 'en/p', b: 'en/b', t: 'en/t', d: 'en/d', k: 'en/k', g: 'en/g', m: 'en/m', n: 'en/n', f: 'en/f', v: 'en/v', s: 'en/s', z: 'en/z', 'ʃ': 'en/sh',
     'ʒ': 'en/zh', h: 'hh', l: 'en/l', 'ɹ': 'en/r', r: 'en/r', 'ɾ': 'en/dx', j: 'en/y', w: 'en/w', 'tʃ': 'en/ch', 'dʒ': 'en/jh',
+    // Final clusters in "its" and "friends" are two English consonants.
+    ts: 'en/t en/s', dz: 'en/d en/z',
     i: 'en/iy', 'ɪ': 'en/ih', e: 'en/eh', 'ɛ': 'en/eh', 'æ': 'en/ae', a: 'en/aa', 'ɑ': 'en/aa', 'ɔ': 'en/ao', o: 'en/ao', 'ʊ': 'en/uh', u: 'en/uw',
     'ʌ': 'en/ah', 'ə': 'en/ax', 'eɪ': 'en/ey', 'aɪ': 'en/ay', 'aʊ': 'en/aw', 'oʊ': 'en/ow', 'ɔɪ': 'en/oy' },
   de: GERMAN,
@@ -97,7 +99,9 @@ var BASE = {
   ps: { 'χ': 'ar/kh', q: 'ar/q', x: 'ar/kh' }, ur: Object.assign({}, INDIC, { q: 'ar/q', x: 'ar/kh' }), hi: INDIC, bn: INDIC, ne: INDIC, si: INDIC,
   tr: TURKIC, az: TURKIC, uz: Object.assign({}, TURKIC, { q: 'ar/q', 'ʁ': 'ar/gh', 'ʋ': 'id/w', v: 'id/w' }),
   kk: Object.assign({}, TURKIC, { q: 'ar/q', 'qʰ': 'ar/q', 'ʁ': 'ar/gh', 'ɣ': 'ar/gh', 'ɫ': 'ru/l' }), mn: Object.assign({}, SLAVIC, { q: 'ar/q', 'ɢ': 'es/g', 'ʊ': 'en/uh', 'ɔ': 'it/oo', 'ə': 'en/ax' }),
-  id: MALAY, ms: MALAY, fil: Object.assign({}, MALAY, { v: 'es/B' }), mg: Object.assign({}, MALAY, { v: 'fr/v' }), my: Object.assign({}, MALAY, { 'ɴ': 'en/ng', c: 'th/j', 'cʰ': 'th/ch' }),
+  // Malay shares phone IDs with Indonesian, but the networks also condition on a separate language ID.
+  id: MALAY, ms: Object.fromEntries(Object.entries(MALAY).map(([ipa, p]) => [ipa, p.replace('id/', 'ms/')])),
+  fil: Object.assign({}, MALAY, { v: 'es/B' }), mg: Object.assign({}, MALAY, { v: 'fr/v' }), my: Object.assign({}, MALAY, { 'ɴ': 'en/ng', c: 'th/j', 'cʰ': 'th/ch' }),
   mi: { p: 'mi/p', t: 'mi/t', k: 'mi/k', m: 'mi/m', n: 'mi/n', 'ŋ': 'mi/ng', h: 'mi/h', w: 'mi/w', 'ɸ': 'mi/f', 'ɾ': 'mi/r', a: 'mi/a', 'ɑ': 'mi/a', e: 'mi/e', i: 'mi/i', o: 'mi/o', u: 'mi/u' },
   sw: AFRICAN, sn: AFRICAN, ny: AFRICAN, zu: Object.assign({}, AFRICAN, { 'ɹ': 'en/r', 'ʀ': 'fr/r' }), so: Object.assign({}, AFRICAN, { q: 'ar/q' }), am: { 'ə': 'en/ax' },
   ja: { p: 'ja/p', b: 'ja/b', t: 'ja/t', d: 'ja/d', k: 'ja/k', g: 'ja/g', m: 'ja/m', n: 'ja/n', s: 'ja/s', z: 'ja/z', 'ɾ': 'ja/r', j: 'ja/y', w: 'ja/w', a: 'ja/a', e: 'ja/e', i: 'ja/i', o: 'ja/o', 'ɯ': 'ja/u', u: 'ja/u' },
@@ -112,6 +116,8 @@ var BASE = {
 };
 BASE['pt-PT'] = Object.assign({}, BASE.pt, { 'ɫ': 'ru/l', 'ɨ': 'fr/ee', 'ʁ': 'fr/r', r: 'es/rr' });
 BASE['ko-MR'] = BASE['ko-RR'] = BASE.ko;
+BASE.st = Object.assign({}, BASE.zu, { 'ɦ': 'sw/h' });
+BASE.af = GERMAN;
 BASE.sr = Object.assign({}, BASE.hr); BASE.nb = BASE.sv; BASE.lo = Object.assign({}, BASE.th, { k: 'th/kk' });
 BASE.zh = {};      // read by its pinyin
 
@@ -209,6 +215,7 @@ function pinyinOf(text, dict) {
 /** A syllable of the -vocal.json as the voicebank's sounds: { onset: [...], vowel, coda: [...], missed: [ipa ...] }.
  *  `dict` is the manifest's pinyin table. */
 export function soundsOf(syl, lang, dict) {
+  lang = syl.lang || lang;
   var missed = [];
   if (lang === 'zh') {
     var p = pinyinOf(syl.text, dict || {});
@@ -221,10 +228,8 @@ export function soundsOf(syl, lang, dict) {
   }
   var n = nucleus(lang, syl.nucleus, missed);
   var on = consonants(lang, syl.onset, false, missed), co = consonants(lang, syl.coda, true, missed);
-  // English r-coloured clusters: the voicebank has "tr" and "dr" as sounds of their own
-  if (lang === 'en') for (var i = 0; i + 1 < on.length; i++) {
-    if (on[i + 1] === 'en/r' && (on[i] === 'en/t' || on[i] === 'en/d')) on.splice(i, 1, on[i] === 'en/t' ? 'en/tr' : 'en/dr');
-  }
+  // Keep the stop and the rhotic separate in English "tr" and "dr".
+  // A composite tr/dr before another r adds a hiss to "street" and "dream".
   return { onset: join(lang, on.concat(n.before), n.vowel), vowel: n.vowel, coda: n.after.concat(co), missed: missed };
 }
 /** the languages this file has a table for (any other uses the common sounds alone) */

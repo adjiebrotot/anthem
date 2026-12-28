@@ -33,8 +33,9 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/game.py` + `docs/assets/js/game.js`, `css/game.css` | `/national-anthem-guessing-game/`: an anthem plays, the reader picks its country from four flags, ten a game. game.py writes every national anthem of the manifest into the page (not the songs, nor `ORGS`) from the anthem pages' player data, so a new anthem joins with the next sitefiles.py, at the Hard level unless its page slug is in `EASY` (well-known) or `BIG` (Medium: 25 million people or a million km2 and up). Options: Chorus only (the `-orchestra-chorus.mid`), Show flag only (names hidden until the answer), Play with vocal (CHIMERA sings the words; `v`, and `cb`: the beats of the chorus in the full anthem), pause and rewind (all four off by default), score by speed (on; locked off while pause is allowed). It starts where the singing starts (`at`), and countries with one tune (`same`, compared by the melodies' intervals: South Africa, Tanzania, Zambia) are never in one question |
 | `build/sitefiles.py` + `docs/assets/js/home.js`, `css/home.css` | home (the search, region chips, cards to the library, the game and the singers' page), `/library/` (`LIBRARY_URL`: every piece by region, the ItemList JSON-LD; `#asia` shows one region, `?q=` a search), `ALIASES` (other names the search finds a country by), 404, privacy redirect, sitemap (with share images), robots.txt, llms.txt, ads.txt, CNAME, .nojekyll |
 | `build/share.py` + `build/render.cjs` | the share image (og:image, sitemap), 1200 x 630: flag, country, the anthem's name (two lines at most, shrunk to fit) and the first sung bars of the melody page with their words, light on the night palette, so it reads in a ~400 px chat preview. Drawn from `docs/` (melody MEI, flag) + `manifest.json`, so `$PY build/share.py [slug ...]` redraws them without anthem-orchestra; build.py calls the same `job()`/`finish()`, so a new anthem gets its card with no extra step. render.cjs is Playwright Chromium. The file name `<title>-orchestra-score.png` is kept (sitemap, og:image) |
-| `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, the PDF's fonts and outlines, no PDF or WebP |
-| `build/add.py` | one command to add or update anthems: preflight (anthem-orchestra files, RIGHTS, FLAGS + file, LANG_OF/WORDS), `check.py notes --only`, `build.py --only` (+ `synth.mjs` on a new MIDI), `check.py site` |
+| `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, the PDF's fonts and outlines, no PDF or WebP; `sync`: every score file vs the MIDI it lights up with (tempo map, melody, each part, barlines), from `docs/` alone |
+| `build/check-sync.cjs` | the player on the real page, in Chromium with the processor slowed 4 times: how far the lit notes are behind the synth (it says where it is from the audio thread), and the frames a second; from the top, after a jump, after a move while paused, at another speed. Fails over 40 ms (clock), 150 ms (lit notes) or under 10 frames a second |
+| `build/add.py` | one command to add or update anthems: preflight (anthem-orchestra files, RIGHTS, FLAGS + file, LANG_OF/WORDS), `check.py notes --only`, `build.py --only` (+ `synth.mjs` on a new MIDI), `check.py site`, `check.py sync --only`, `check-sync.cjs` |
 | `build/manifest.json` | what is on the site (one row per anthem); partial builds merge into it |
 | `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, ads, the Saved dialog of a download), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, the PDF buttons), `pdf.js` (the worker that makes a PDF file, loaded on the first click), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (one file, two places: CHIMERA's Workers, and the AudioWorklet that plays their samples), `chiaki.js` + `chiaki-worker.js` + `chiaki-words.js` (the second singer: when it sings and what is kept; the models in a Worker; its sounds for the IPA), `chiaki/` (its files), `bmc.js` (the support button, the same file as the blog's `assets/js/bmc.js` and the tool site's: change all three together), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
 
@@ -52,6 +53,8 @@ $PY build/chiaki.py Chiaki.zip                   # only to update the second sin
 $PY build/build.py --orchestra ../anthem-orchestra            # all anthems (about 8 min); --only <slug> ... for some
 $PY build/sitefiles.py                           # home, sitemap ... again (build.py runs it)
 $PY build/check.py site                          # must say "site ok"
+$PY build/check.py sync                          # scores and MIDI in step (30 s; --only <page folder> ... for some)
+node build/check-sync.cjs [page folder ...]      # the cursor keeps up with the music (20 s a page; none: the two biggest scores). After any change to score.js
 $PY build/build.py --no-render                   # no Chromium: keeps the share images
 $PY build/share.py [slug ...]                    # redraw share images from docs/ (about 1 s each)
 $PY build/voices.py                              # the page about the two singers (sitefiles.py writes it too; --no-render keeps its share image)
@@ -72,6 +75,10 @@ class `playing`, a band behind the notes follows them (it covers the measure whi
 score's line sideways with the music (never the page), a click on a note plays from there, speed 0.5 to 1.25. Instrument pages highlight their part and
 offer the full orchestra, the part alone or the orchestra without it (channel mute; a part's channel is port * 16 +
 channel, spessasynth's multi-port numbering).
+Two rules keep the lit notes with the music. **One clock:** `now()` runs on the audio clock from the moment of our last play, jump or speed
+change (`anchor()`), checked against the synth's reports by the time they were made (`listen()`); never read `seq.currentTime` or
+`seq.currentHighResolutionTime`. **Little to draw:** only the measures around the part in view are in the drawing (`showBars()`), as lighting
+one note makes the browser lay out and paint all of the SVG again; read a measure's place on the page only while it is on.
 
 **Vocal** (the `Vocal` button, off by default, remembered as `am-vocal`). score.js imports `vocal.js`, which
 compiles CHIMERA (1.2 MB wasm, 425 KB gzipped) once per AudioContext. On the main thread, `planSong` fits the
@@ -80,17 +87,18 @@ IPA where `build/ipa/` has the line, otherwise from spelling. Two Workers runnin
 music (up to 20 s, in quarter-second blocks): the lead, and the opposite register an octave away. The AudioWorklet of the
 same file only mixes their samples: **never render CHIMERA on the audio thread**, the orchestra's synth needs it. If the
 second singer is unavailable or falls behind, only the lead continues until playback restarts; if the lead falls behind,
-it skips to a later line and the music goes on. Both share the vowel envelopes, stereo delays and room in `vocal.js`.
+it skips to a later line and the music goes on. Both share the vowel envelopes and stereo room in `vocal.js`.
+The lead takes a short breath in the available silence. The quieter octave leaves the lead's consonants clear.
+`perform()` shapes the air pressure, mouth opening, approach to pitch and vibrato in the gesture plan.
 With Vocal on, Play loads and warms up the voice together with the orchestra, and the music starts when both are there
 and the audio clock runs at its normal pace (`allReady()`, `settled()` in score.js). Within a line the singer connects short gaps up to 160 ms
 at score tempo. Runs over 24 notes split at a line ending or a long note, with up to 150 ms for a breath.
-English tracks also leave space to breathe at marked phrase ends after at least three seconds of singing
-if the last note lasts at least 450 ms at score tempo. Both registers open sustained English vowels and
+Both singers also leave space at marked phrase ends after 3.5 seconds of singing (3 seconds in English)
+if the last note lasts at least 450 ms at score tempo. Both registers open sustained English and Japanese vowels and
 allow time for sibilants and final consonants. Written beat positions and the source syllables stay intact.
 The engine takes at most 4,000 gestures per call. For synchronization, score.js
 sends the voice an `anchor` in the same task as the sequencer's play, jump or speed change, and the worklet counts from
-the next render quantum, so both start on the same one; every block of samples has its frame from that anchor. score.js keeps its own clock of the music for this (`vpos`): spessasynth's main-thread
-`currentTime` is stale right after a jump and only corrected when 50 ms off. The mixed vocal gain is -14 dB
+the next render quantum, so both start on the same one; every block of samples has its frame from that anchor. The voice follows the player's own clock (`now()`). The mixed vocal gain is -14 dB
 at the midpoint. The slider beside Vocal (`.pl-vvol`, stored as
 `am-vocal-vol`) scales it by (2v)^2, +12 dB at the top and silent at 0. With Vocal on, `withVoice()` merges the
 melody page's MEI (multi-measure rests written out, ids `v-`, its key changes kept for a transposing part) into the
@@ -113,7 +121,12 @@ one, on the processor with up to 3 more Workers for the sound. It sings a line (
   died while the models started (`am-chiaki-try`) opens with Vocal off, and says why. Vocal off or the other singer stops its download and its work.
 Its terms ask for the credit "Vocal: CHiAKi (DiffSinger)", the voicebank version and a link to the terms (the FAQ, `chiaki_answer()` in
 pages.py; `check.py site` looks), and forbid giving the voicebank away by itself or using its portrait here.
-A language needs a `BASE` row in chiaki-words.js only to sound native: without one its IPA is read with the common sounds (`ANY`).
+The voicebank takes both a phone ID and a language ID. Malay and Indonesian share phone IDs but use different
+language IDs. Languages without a `BASE` row in chiaki-words.js use the common sounds (`ANY`).
+On multilingual tracks a syllable's optional `lang` overrides the track language, including on held notes.
+The Worker reserves vowel time in fast clusters, shortens prolonged noisy consonants in English, Malay and Mandarin,
+limits deep pitch scoops, reduces excess air in vowels and interpolates pitch between frames.
+The player fades held open syllables at phrase ends.
 
 **PDFs are not stored, and a click downloads the file** (no print dialog). A PDF button (`data-pdf`, `data-src`,
 `data-full`, `data-print`, `data-footer`) sends its score to `pdf.js` in a worker, so the page and its music keep going:
@@ -170,12 +183,25 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-28: Two branches that each add songs conflict in every generated file. Merge main in, join the rows of songs.py, pages.py, i18n.py and g2p.mjs, join manifest.json and
+  loudness.json by key (not by line), take main's docs/index.html, library, llms.txt and sitemap.xml, copy loudness.json to `build/.cache/`, then run add.py for the new songs: it writes the
+  rest and puts the present `?v=` hashes in their pages. Wo de zuguo and Gechang Zuguo missed that last step: their 40 pages still ask for `score.js?v=bfcf1563` (the present one is 5c67c8ae).
+- 2026-12-28: `check-sync.cjs` can fail on frames alone where the machine is slow (5 to 6 a second after a jump, clock and lit notes in step): run it on a page that is live too. PLA March
+  and Gechang Zuguo failed alike, and `--slow 2` passed for all, so it was the machine and not the new pages.
 - 2026-12-28: Without the Communist Party and Learn from Lei Feng (China, 1943 and 1963; type 'political' in songs.py). `TITLE_SLUG` takes a short file name where the title is long
   or has an apostrophe: set it before the first build, as file names are never renamed. `add.py` still stops when a second new MIDI has no loudness: run synth.mjs and build.py again.
 - 2026-12-28: A quarter before a rest was drawn as an eighth tied to a tiny dotted note (it is played 0.85 to 0.95 beat long): `quantise()` in engrave.py now writes the whole length
   when a rest follows and at most 0.16 beat is missing. The 32nd notes of these two scores fell from 346 to 45, the note check stays at 0 mismatches. The other pages get it when they are built again.
 - 2026-12-28: `cdn.jsdelivr.net` answers 403 on the cloud machine: in Playwright, `page.route` it to `npm pack verovio@6.4.1` or the score never draws and no page error says so.
 - 2026-12-28: Found, not fixed: a small black mark at the top left of every full score, where the pinned names end (a piece of a sign cut by the pinned copy's edge).
+- 2026-12-28: The cursor lagged behind the orchestra, most of all on the newest songs (user). Nothing was wrong with those songs: score, MIDI and tempo map agree in all 131 pieces
+  (`check.py sync`). They are the biggest scores (PLA March 8,449 notes, the middle one 2,397), and lighting one note made Chromium lay out, paint and layer the whole SVG again
+  (160,000 elements, half of them a full copy made for the pinned names): 2 frames a second with a processor 4 times slower. The page then read the synth's once-a-second
+  reports late and set its clock back by them: 437 ms behind. The filter of 2026-12-26 for late reports let them through, as on a busy page all of them are late. Now: one clock
+  of our own, and only the measures in view in the drawing (3 ms, 37 frames a second). `check-sync.cjs` fails on the old player; add.py runs it on every new piece.
+- 2026-12-28: The move made while paused, then Play (spessasynth lands on the next MIDI event), is fixed in score.js too: `start()` plays, then jumps again (`moved`).
+- 2026-12-28: Measuring sync: a synth message's `currentTime` is the synth's own clock, about 0.1 s behind the audio clock on some runs (it starts when the processor does), so the two
+  must not be compared directly. Verovio's timemap lists tied-over notes as onsets too: leave out the `endid` of every `<tie>`. In a full score some note is always near, so a lost bar shows only in the barlines.
 - 2026-12-28: Wo he wo de zuguo, the first piece whose meter changes (6/8 with single 9/8 bars). `data.py` now reads the bars from the exported MIDI's time signatures
   (song.json has one meter only: this one is arranged on a grid of 3/8 bars), and `engrave.py` writes 6/8, 9/8 and 12/8 in dotted quarters: beams, rests and the tempo mark.
   Before that a 6/8 piece came out as 6/4: Bangladesh, Kuwait and Nepal still show 6/4, with two bars of music in one, empty bars at the end and rehearsal letters in the
@@ -186,6 +212,10 @@ Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 - 2026-12-28: PLA March, the first song with Chinese words that is not an anthem (`region='songs'`, own folder: `/china/` is the national anthem's). The voice sings only the first of two pinyin
   syllables on one note, so the arrangement strikes such a note again for the second one. Where the machine cannot reach cdn.jsdelivr.net, `build/letters.py` finds its font in `build/.cache/fonts/`:
   `npm pack @expo-google-fonts/noto-serif-sc@0.4.4` has the same file (`400Regular/NotoSerifSC_400Regular.ttf`, saved as `NotoSerifSC-0.4.4_400Regular.ttf`).
+- 2026-12-28: Gechang Zuguo on a new machine: synth.mjs measures all 133 MIDIs again when `build/.cache/loudness.json` is missing. Copy `docs/assets/sf/loudness.json`
+  there first (same keys and hashes) and only the new MIDI is rendered. With `--no-render` a new piece needs its share picture before the build ends: draw it, then run add.py again.
+- 2026-12-28: Wo de zuguo: its words stop before the tune does (the user's text ends there), so the last 15 notes print without words and the voice
+  rests on them, as on the instrumental bars before verse 1. To finish them: `lyrics.txt` in anthem-orchestra, its export, then `build/add.py wo-de-zuguo`.
 - 2026-12-27: Play with vocal in the guessing game (off by default, CHIMERA only). vocal.js is used as it is, a new voice per question. A voice leaves out a note that comes
   less than about 0.75 s after its start: the full anthem starts 0.9 s before the singing, and a chorus MIDI gets that much silence in front (`delayed()` in game.js). A chorus MIDI is a
   slice of the full one, so `chorus_at()` in game.py finds its beats by comparing notes. Spain has no words: the orchestra plays alone and nothing says why, as that would tell the answer.
@@ -245,8 +275,9 @@ Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 - 2026-12-26: CHiAKi sang some notes 1 to 4.5 semitones low. More solver steps change nothing (it is the pitch model's own expression), and its `expr` input below 0.5
   takes the vibrato away. `inTune()` in chiaki-worker.js holds only the slow drift in the middle of a note: no note over 0.5 semitone off, the vibrato stays.
 - 2026-12-26: `check-vocal.cjs` fails ("check phrase timing") when another job uses every core: run it alone before looking for a bug.
-- 2026-12-26: Found, not fixed: `build/ipa/ghana-anthem.tsv` holds Wikipedia's Twi translation, not IPA, so parts of Ghana's English words are sung as Twi by
-  both singers (`check-g2p.mjs` lets the stray capitals through).
+- 2026-12-27: Ghana uses the English dictionary. The second column on Wikipedia is a Twi translation. `wiki_ipa.py` skips that
+  page and keeps verified IPA lines for New Zealand and South Africa, where adjacent verses use different languages.
+  `check-g2p.mjs` checks every missed sound including capitals.
 - 2026-12-26: Pages changed without anthem-orchestra: a script that calls pages.py's own functions on the published HTML and writes nothing the second
   time it runs is the proof that a rebuild would write the same.
 - 2026-12-26: The player "suddenly fast forwarded" (user, after the choir PR). An overloaded audio thread does not drop time: Chrome
