@@ -277,9 +277,10 @@ def vocal_job(arr: Arrangement, out: Path, tr: dict | None = None) -> dict:
 
 
 # file names where slugify() would drop letters (Kazakh ı: "Menıñ" -> "menn") or the title is long; Turkey's published "istiklal-mars"
-# keeps its lossy name (URLs are never renamed)
+# keeps its lossy name (URLs are never renamed). Three Chinese songs were published by their pinyin titles: their files keep them
 TITLE_SLUG = {'kazakhstan-anthem': 'menin-qazaqstanym', 'without-the-communist-party': 'without-the-communist-party',
-              'learn-from-lei-feng': 'learn-from-lei-feng'}
+              'learn-from-lei-feng': 'learn-from-lei-feng', 'wo-de-zuguo': 'wo-de-zuguo', 'wo-he-wo-de-zuguo': 'wo-he-wo-de-zuguo',
+              'gechang-zuguo': 'gechang-zuguo'}
 
 
 def build_one(orch: Path, slug: str, anthems: dict, descs: dict, jobs: list, vocal_jobs: list) -> Built:

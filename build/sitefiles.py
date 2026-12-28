@@ -18,7 +18,7 @@ from pages import (kind, kind_of, BRAND, DOCS, MANIFEST, PERSON, PUB, REGION_NAM
                    LIBRARY_URL, ad, country_title, crumbs_ld, e, flag, faq_ld, footer, head, header, v as asset)
 
 from rights import CR, RIGHTS  # noqa: E402
-from songs import SONGS, TYPES, is_song, song_type  # noqa: E402
+from songs import INTERNATIONAL, SONGS, TYPES, chinese_names, group, is_song, song_type  # noqa: E402
 import game  # noqa: E402
 import voices  # noqa: E402
 
@@ -41,16 +41,22 @@ def region_of(k: str, v: dict) -> str:
     return v['region'] if song_type(k) == 'anthem' else OTHER
 
 
-def row(k: str, v: dict, hidden: bool = False) -> str:
-    """One piece in a list: flag, country, title (a song that is not a national anthem: title, country).
-    data-search holds what home.js looks in: the name and ALIASES, then after a | the rest, which counts for less
-    (the title in its own script and in English, what kind of song it is)."""
+def row(k: str, v: dict, hidden: bool = False, grouped: bool = False) -> str:
+    """One piece in a list: flag, country, title (a song that is not a national anthem: title, then its country and its title in its
+    own script; `grouped`: it stands under its country's name, so the country is left out).
+    data-search holds what home.js looks in: the name, ALIASES and a song's Chinese names (characters, pinyin, pinyin in one
+    word), then after a | the rest, which counts for less (the title in its own script and in English, what kind of song it is)."""
     nat = v['native'][0] if v.get('native') and v['native'][0] != v['title'] else ''
     country = cap(country_title(v['country']))
     a, b = (country, v['title']) if song_type(k) == 'anthem' else (v['title'], country)
     tidy = lambda *x: ' '.join(' '.join(x).lower().split())
     tag = '' if song_type(k) == 'anthem' else TYPES[song_type(k)][0]
-    search = f"{tidy(a, ALIASES.get(v['country_slug'], ''))} | {tidy(b, v['country'], nat, v.get('english') or '', tag)}"
+    zh = chinese_names(k)
+    names = [*zh, zh[3].replace(' ', '')] if zh else []
+    if song_type(k) != 'anthem':
+        own = ' · '.join(x for x in (nat, zh[2] if zh and grouped else '') if x)
+        b = (own or tag) if grouped and is_song(k) else ' · '.join(x for x in (country, own) if x)
+    search = f"{tidy(a, ALIASES.get(v['country_slug'], ''), *names)} | {tidy(v['title'], v['country'], nat, v.get('english') or '', tag)}"
     return (f'<a class="an-row" href="/{v["country_slug"]}/" data-search="{e(search)}"{" hidden" if hidden else ""}>'
             f'{flag(v["country_slug"])}<span><b>{e(a)}</b><small>{e(b)}</small></span></a>')
 
@@ -94,6 +100,22 @@ def regions(items_k: list) -> list[tuple[str, str, list]]:
     if lost:
         raise SystemExit(f'{lost} pieces have a region that is not in REGION_ORDER')
     return [x for x in out if x[2]]
+
+
+def song_groups(rows: list) -> list[tuple[str, list]]:
+    """(name, rows) of "Other songs": International first, then the countries by name."""
+    out: dict[str, list] = {}
+    for k, v in sorted(rows, key=lambda kv: kv[1]['title'].lower()):
+        out.setdefault(group(k, country_title(v['country'])), []).append((k, v))
+    return sorted(out.items(), key=lambda kv: (kv[0] != INTERNATIONAL, kv[0]))
+
+
+def region_rows(r: str, rows: list) -> str:
+    """The rows of one region of the library; "Other songs" has a heading per country (#songs-china)."""
+    if r != OTHER:
+        return f'<div class="an-rows">{"".join(row(k, v) for k, v in rows)}</div>'
+    return ''.join(f'<section class="lib-sub" aria-labelledby="songs-{(i := n.lower().replace(" ", "-"))}"><h3 id="songs-{i}">{e(n)} <span>{len(x)}</span></h3>'
+                   f'<div class="an-rows">{"".join(row(k, v, grouped=True) for k, v in x)}</div></section>' for n, x in song_groups(rows))
 
 
 def first_image(items_k: list) -> str:
@@ -185,12 +207,12 @@ def library(man: dict) -> str:
          'inLanguage': 'en', 'isPartOf': {'@id': SITE + '/#website'}, 'dateModified': TODAY.isoformat(),
          'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(items_k), 'itemListElement': [
              {'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/{v["country_slug"]}/',
-              'name': f'{v["title"]} ({kind_of(k)[0]} {country_title(v["country"])})'} for i, (k, v) in enumerate(items_k)]}},
+              'name': f'{v["title"]} ({", ".join([*chinese_names(k)[:1], kind_of(k)[0] + " " + country_title(v["country"])])})'} for i, (k, v) in enumerate(items_k)]}},
         crumbs_ld([('Home', '/'), ('Library', LIBRARY_URL)])]}
     chips = f'<a class="chip" href="#all" aria-current="true">All songs <span>{len(items_k)}</span></a>' + ''.join(
         f'<a class="chip" href="#{r}">{n} <span>{len(x)}</span></a>' for r, n, x in groups)
     lists = ''.join(f'<section class="lib-region" id="{r}" aria-labelledby="h-{r}"><h2 id="h-{r}">{n} <span>{len(x)}</span></h2>'
-                    f'<div class="an-rows">{"".join(row(k, v) for k, v in x)}</div></section>' for r, n, x in groups)
+                    f'{region_rows(r, x)}</section>' for r, n, x in groups)
     body = f'''<main class="container">
 <div class="page-title"><h1>{LIBRARY_NAME}</h1>
   <p class="geo">{n_anthems} national anthems{f' and {n_other} other songs' if n_other else ''}, arranged for full orchestra. Pick one to read the score, play it and download the parts.</p></div>
@@ -337,15 +359,17 @@ def llms(man: dict) -> str:
              'CHiAKi, a neural network) make a voice, their pros and cons, and the same lines of four anthems sung by both.',
              f'- {SITE}{game.URL} : a game: listen to a national anthem and pick its country from four flags.',
              '- The melodies are the official tunes, note for note; only the orchestration is new.', '',
-             '## Anthems', '']
-    for k, v in [kv for kv in items_k if not is_song(kv[0])] + ([('', None)] if any(is_song(k) for k, _ in items_k) else []) + [kv for kv in items_k if is_song(kv[0])]:
-        if v is None:
-            lines += ['', '## Non-anthem', '']
-            continue
+             '## National anthems', '']
+
+    def line(k: str, v: dict) -> str:
         nat = v['native'][0] if v.get('native') and v['native'][0] != v['title'] else ''
-        lines.append(f'- [{v["title"]}]({SITE}/{v["country_slug"]}/): {kind_of(k)[1].replace("the ", "", 1)} {country_title(v["country"])}'
-                     + (f' ({nat})' if nat else '') + f'; {v.get("key_meter", "")}, {v.get("length", "")}; '
-                     f'instruments: {", ".join(v["insts"])}.')
+        names = ', '.join(chinese_names(k)) or nat
+        return (f'- [{v["title"]}]({SITE}/{v["country_slug"]}/): {kind_of(k)[1].replace("the ", "", 1)} {country_title(v["country"])}'
+                + (f' ({names})' if names else '') + f'; {v.get("key_meter", "")}, {v.get("length", "")}; '
+                f'instruments: {", ".join(v["insts"])}.')
+    lines += [line(k, v) for k, v in items_k if song_type(k) == 'anthem']
+    for name, rows in song_groups([kv for kv in items_k if song_type(kv[0]) != 'anthem']):
+        lines += ['', f'## Other songs: {name}', ''] + [line(k, v) for k, v in rows]
     return '\n'.join(lines) + '\n'
 
 

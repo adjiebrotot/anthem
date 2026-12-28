@@ -26,6 +26,7 @@ import verovio  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from pages import FLAGS, country_title, kind  # noqa: E402
+from songs import SONGS  # noqa: E402
 
 ROOT = HERE.parent
 DOCS = ROOT / 'docs'
@@ -119,6 +120,8 @@ def job(slug: str, country_slug: str, country: str, title: str, melody_mei: Path
     CACHE.mkdir(parents=True, exist_ok=True)
     k = kind(slug)
     label = 'Song' if k == 'Song' else k[0] + k[1:].lower()   # 'National anthem', 'Anthem', 'Song'
+    if SONGS.get(slug, {}).get('zh'):
+        label += ' · ' + SONGS[slug]['native'][0]              # who knows a song by its Chinese title sees it in the preview
     page = CACHE / f'{slug}.html'
     page.write_text(card_html(country_title(country), label, title, FLAGS.get(country_slug, ''),
                               melody_svg(melody_mei)))

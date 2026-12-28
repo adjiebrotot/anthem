@@ -31,7 +31,8 @@ If the arrangement is not on anthem-orchestra's default branch yet, check out it
 - a `DESCRIPTIONS.md` overview row and section (key, meter, length, parts, character).
 
 A piece that is not an anthem gets an entry in `build/songs.py` instead of anthems.py (country = whose flag it shows,
-`page` = its own folder, `desc` = its DESCRIPTIONS.md name, region `songs`): it is listed under "Non-anthem".
+`page` = its own folder, `desc` = its DESCRIPTIONS.md name, region `songs`): the library lists it under "Other songs", by country. A Chinese song gets its English title
+and a `zh` row (its Chinese names and two facts in Chinese; see the top of songs.py).
 
 ## 2. Three small rows in this repo (the preflight lists exactly which are missing)
 

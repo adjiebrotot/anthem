@@ -17,7 +17,7 @@ import random
 import re
 
 from rights import CR, composer, licence, lyricist, rights
-from songs import is_song
+from songs import chinese_names, is_song, toneless
 from support import message as treat
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -259,14 +259,14 @@ def crumbs_ld(items: list[tuple[str, str]]) -> dict:
 
 
 def faq_block(qas: list[tuple[str, str]]) -> str:
-    items = ''.join(f'<div class="faq-item"{f' id="{i}"' if i else ''}><h3>{e(q)}</h3>'
-                    f'{a if a.startswith("<p>") else f"<p>{a}</p>"}</div>' for q, a, i in map(_qa3, qas))
+    items = ''.join(f'<div class="faq-item"{f' id="{i}"' if i else ''}{f' lang="{l}"' if l else ''}><h3>{e(q)}</h3>'
+                    f'{a if a.startswith("<p>") else f"<p>{a}</p>"}</div>' for q, a, i, l in map(_qa4, qas))
     return f'<section class="card faq-card" aria-labelledby="faqTitle"><h2 id="faqTitle">Questions</h2><div class="faq-list">{items}</div></section>'
 
 
-def _qa3(qa):
-    """(question, answer) or (question, answer, element id)."""
-    return qa if len(qa) == 3 else (*qa, '')
+def _qa4(qa):
+    """(question, answer), with an element id and the language (where it is not English) if it has them."""
+    return (*qa, '', '')[:4]
 
 
 def faq_ld(qas) -> dict:
@@ -276,8 +276,8 @@ def faq_ld(qas) -> dict:
         a = re.sub(r'</(p|blockquote)>|<br/?>', ' ', a)
         return html.unescape(re.sub(r'\s+', ' ', re.sub('<[^>]+>', '', a))).strip()
     return {'@type': 'FAQPage', 'mainEntity': [
-        {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': text(a)}}
-        for q, a, _ in map(_qa3, qas)]}
+        {'@type': 'Question', 'name': q, **({'inLanguage': l} if l else {}), 'acceptedAnswer': {'@type': 'Answer', 'text': text(a)}}
+        for q, a, _, l in map(_qa4, qas)]}
 
 
 # ------------------------------------------------------------------------------------------------ anthem pages
@@ -304,6 +304,11 @@ class Ctx:
         self.kind = 'the ' + self.Kind.lower()           # the national anthem / the anthem
         self.KindOf, self.kindof = kind_of(b.arr.slug)   # National Anthem of / Song from, the national anthem of / a song from
         self.song = is_song(b.arr.slug)
+        # a song known by its Chinese title (songs.py `zh`): the characters and the pinyin stand beside the English title
+        self.zh = self.m.get('zh')
+        self.hanzi, self.pinyin = self.native if self.zh else ('', '')
+        self.named = f'{self.title} ({self.hanzi})' if self.zh else self.title                  # titles and headings
+        self.named_full = f'{self.title} ({self.hanzi}, {self.pinyin})' if self.zh else self.title    # running text
         self.kw_of = 'song from' if self.song else 'national anthem of'   # search keywords
         self.home = 'Home' if self.song else 'Anthems'   # the first breadcrumb
         self.home_url = '/' if self.song else LIBRARY_URL
@@ -316,6 +321,11 @@ class Ctx:
         self.status, self.holder, self.year = rights(b.arr.slug)
         self.lic_name, self.lic_url = licence(b.arr.slug)
         self.owner = self.holder or f'its rights holders in {self.ct}'
+
+    def person(self, name: str) -> str:
+        """"Liu Chi (刘炽)" on the page of a song with a Chinese title, else the name as it is."""
+        han = (self.zh or {}).get('people', {}).get(name)
+        return f'{name} ({han})' if han else name
 
     def inst_word(self, slug):
         if not self.w:
@@ -343,7 +353,7 @@ def agents_ld(name: str):
 
 def composition_ld(c: Ctx) -> dict:
     m = c.m
-    alt = [x for x in c.native if x != c.title][:3]
+    alt = chinese_names(c.arr.slug) or [x for x in c.native if x != c.title][:3]
     if m.get('english'):
         alt.insert(0, m['english'])
     d = {'@type': 'MusicComposition', '@id': f'{SITE}{c.base}#anthem', 'name': c.title, 'alternateName': alt,
@@ -355,6 +365,9 @@ def composition_ld(c: Ctx) -> dict:
         d['composer'] = comp
     if lyr := agents_ld(lyricist(c.arr.slug, m.get('words', ''), m.get('language', ''))):
         d['lyricist'] = lyr
+    for who in (d.get('composer'), d.get('lyricist')):     # one writer each in the songs with `zh`
+        if c.zh and isinstance(who, dict) and who['name'] in c.zh['people']:
+            who['alternateName'] = c.zh['people'][who['name']]
     return d
 
 
@@ -525,9 +538,13 @@ def facts_card(c: Ctx) -> str:
     rows = [('Song' if c.song else 'Anthem', c.title)]
     if m.get('english'):
         rows.append(('In English', m['english']))
-    rows += [('Country', c.ct), ('Music', m['music'])]
+    if c.zh:
+        also = '; '.join(also_names(c))
+        rows += [('Chinese title', c.hanzi + (f' ({c.zh["trad"]})' if c.zh['trad'] != c.hanzi else '')), ('Pinyin', c.pinyin)]
+        rows += [('Also known as', also)] if also else []
+    rows += [('Country', c.ct), ('Music', c.person(m['music']))]
     if m.get('words') and 'instrumental' not in m['language'].lower():
-        rows.append(('Words', m['words']))
+        rows.append(('Words', c.person(m['words'])))
     rows += [(c.release[0] if c.song else 'Adopted', m['adopted']), ('Language', m['language'])]
     if c.key_meter:
         rows.append(('Key, meter', c.key_meter))
@@ -556,13 +573,54 @@ def inst_grid(c: Ctx, current: str) -> str:
     return f'<section class="card ig-section" aria-labelledby="igTitle"><h2 id="igTitle">Other parts of {e(c.title)}</h2><div class="ig-grid">{"".join(cards)}</div></section>'
 
 
-def about_sections(c: Ctx) -> str:
+def also_names(c: Ctx) -> list[str]:
+    """Other names of a song with a Chinese title: 'A Big River (一条大河)'."""
+    return [f'{en} ({han})' if en and han else en or han for en, han in c.zh['also']]
+
+
+def zh_part(c: Ctx, current: str) -> str:
+    """What this page's score is, in Chinese: 管弦乐总谱, 旋律谱, 小提琴谱."""
+    return '管弦乐总谱' if current == 'full-score' else '旋律谱' if current == 'melody' else f'{c.inst_word(current)}谱'
+
+
+def zh_card(c: Ctx, current: str) -> str:
+    """The page in Chinese, for a reader (or a search) that knows the song only by its Chinese title; '' for the other pieces."""
+    if not c.zh:
+        return ''
+    part = zh_part(c, current)
+    words = '，音符下方附汉字歌词和拼音' if c.arr.lyrics else ''
+    this = {'full-score': f'本页是这首歌的管弦乐总谱（五线谱，共{len(c.arr.parts)}个声部）', 'melody': f'本页是这首歌的旋律谱（五线谱{words}）'}.get(
+        current, f'本页是这首歌管弦乐改编版的{part}（五线谱）')
+    links = '、'.join(f'<a href="{c.base}{u}">{t}</a>' for k, u, t in (
+        ('full-score', '', '管弦乐总谱'), ('melody', 'melody/', '旋律谱（附歌词和拼音）' if c.arr.lyrics else '旋律谱')) if k != current)
+    return f'''
+<section class="card prose" lang="zh-Hans" aria-labelledby="zhTitle"><h2 id="zhTitle">《{c.hanzi}》{part}（五线谱）与 MIDI</h2>
+<p>{e(c.zh['about'])}</p>
+<p>{this}，可在线查看，并随乐队播放逐音高亮。总谱、旋律谱和各乐器分谱的 PDF 以及 MIDI 均可免费下载。另见：{links}。编曲：adjiebrotot。</p></section>'''
+
+
+def zh_faq(c: Ctx) -> list:
+    """The song's names, in English, and the way to the files, in Chinese."""
+    if not c.zh:
+        return []
+    also = also_names(c)
+    names = (f'In Chinese it is {c.hanzi} ({c.pinyin}, typed without tone marks as "{toneless(c.pinyin)}")'
+             + (f', or {c.zh["trad"]} in traditional characters' if c.zh['trad'] != c.hanzi else '') + '.'
+             + (f' It is also known as {", ".join(also[:-1]) + " and " + also[-1] if len(also) > 1 else also[0]}.' if also else ''))
+    free = (f'可以。《{c.hanzi}》的总谱、旋律谱和各乐器分谱（五线谱，不是简谱）PDF，以及乐队和旋律 MIDI，都可以在本站免费下载，无需注册。'
+            f'编曲采用 {lic_link(c)} 许可，使用时请注明编曲者 adjiebrotot'
+            + ('；词曲版权归原权利人所有，演出、录音或出版前请先取得其许可。' if c.status == CR else '。'))
+    return [(f'What is the Chinese title of {c.title}?', e(names, quote=False), 'chinese-title'),
+            (f'《{c.hanzi}》的五线谱和 MIDI 可以免费下载吗？', free, '', 'zh-Hans')]
+
+
+def about_sections(c: Ctx, current: str) -> str:
     m = c.m
     return f'''<section class="card prose" aria-labelledby="aboutTitle"><h2 id="aboutTitle">About {e(c.title)}</h2>
 <p>{e(m['about'])}</p></section>
 <section class="card prose" aria-labelledby="arrTitle"><h2 id="arrTitle">About this orchestral arrangement</h2>
 <p>{e(m['orch'])}</p>
-<p>The melody is the {'original' if c.song else 'official'} tune, note for note; only the orchestration is new. {e(c.key_meter)}{', ' + e(c.length) if c.length else ''}, {len(c.arr.parts)} parts.</p></section>'''
+<p>The melody is the {'original' if c.song else 'official'} tune, note for note; only the orchestration is new. {e(c.key_meter)}{', ' + e(c.length) if c.length else ''}, {len(c.arr.parts)} parts.</p></section>{zh_card(c, current)}'''
 
 
 def more_anthems(c: Ctx, seed: str) -> str:
@@ -593,7 +651,7 @@ def layout(c: Ctx, *, h1: str, lead: str, crumbs_items, viewer: str, side_dl: st
   <aside class="am-side">{facts_card(c)}<div class="side-ad">{ad(SLOT_SIDE, fmt='vertical', cls='ad-side')}</div></aside>
 </div>
 {inst_grid(c, current)}
-{about_sections(c)}
+{about_sections(c, current)}
 {faq_block(faq)}
 {more_anthems(c, seed)}
 {ad(SLOT_MULTI2, fmt='autorelaxed', cls='ad-multi')}
@@ -720,9 +778,10 @@ def common_faq(c: Ctx, what: str) -> list[tuple[str, str]]:
     m = c.m
     qa = [(f'Can I use this arrangement of {c.title}, and how do I credit it?', licence_answer(c), 'credit'),
           (f'Who wrote {c.title}?',
-           f'The music is by {e(m["music"])}' + (f' and the words by {e(m["words"])}' if m.get('words') and 'instrumental' not in m['language'].lower() else '')
+           f'The music is by {e(c.person(m["music"]))}' + (f' and the words by {e(c.person(m["words"]))}' if m.get('words') and 'instrumental' not in m['language'].lower() else '')
            + (f' and the words by {e(m["words"])} (this arrangement plays the tune without them)' if c.song and m.get('words') and not c.arr.lyrics else '')
            + (f'. {e(c.release[1])}' if c.song else f'. It was adopted {e(m["adopted"])}.'))]
+    qa[1:1] = zh_faq(c)
     if inspiration(c):
         qa.append(('What inspired the orchestration?', inspiration(c)))
     if c.arr.sung:     # a song with no words has no Vocal button
@@ -743,6 +802,17 @@ def page_ld(c: Ctx, url: str, title: str, desc: str, items, faq, extra: list) ->
         composition_ld(c), *extra, crumbs_ld(items), faq_ld(faq)]}
 
 
+def h1_name(c: Ctx) -> str:
+    return f'{e(c.title)} <span lang="zh-Hans">({c.hanzi})</span>' if c.zh else e(c.title)
+
+
+def zh_keywords(c: Ctx, what: str = '') -> list[str]:
+    """Search words for a song with a Chinese title: all its names on the main page, else the pinyin with the page's subject."""
+    if not c.zh:
+        return []
+    return [f'{toneless(c.pinyin)} {what} sheet music'] if what else [*chinese_names(c.arr.slug), f'{toneless(c.pinyin)} sheet music']
+
+
 def inst_page(c: Ctx, g) -> str:
     inst = g.inst
     parts = g.parts
@@ -750,13 +820,15 @@ def inst_page(c: Ctx, g) -> str:
     many = len(parts) > 1
     name = inst.name
     url = f'{c.base}{inst.slug}/'
-    title = f'{c.title} {name} Sheet Music (PDF) & MIDI | {c.KindOf} {c.ct}'
-    desc = (f'Free {name.lower()} sheet music and MIDI of {c.title}, {c.kindof} {c.country}, from a full '
+    title = f'{c.named} {name} Sheet Music (PDF) & MIDI | {c.KindOf} {c.ct}'
+    desc = (f'Free {name.lower()} sheet music and MIDI of {c.named_full}, {c.kindof} {c.country}, from a full '
             f'orchestral arrangement: {", ".join(p.label for p in parts)}. Read it along with the orchestra, then '
             f'download the PDF or MIDI.' + (f' {nat[:1].upper() + nat[1:]}.' if nat else ''))
-    h1 = f'{e(c.title)}: {e(name)} Sheet Music'
+    h1 = f'{h1_name(c)}: {e(name)} Sheet Music'
     lead_bits = [f'{c.KindOf} {c.flag}{e(c.ct)}']
-    if c.native and c.native[0] != c.title:
+    if c.zh:
+        lead_bits.append(f'<span lang="zh-Latn">{e(c.pinyin)}</span>')
+    elif c.native and c.native[0] != c.title:
         lead_bits.append(f'<span lang="und">{e(c.native[0])}</span>')
     if nat:
         lead_bits.append(e(nat))
@@ -767,14 +839,14 @@ def inst_page(c: Ctx, g) -> str:
             + (f'. Parts are written for the {e(inst.name.lower())} {e(inst.transpose_name)}, so they read a transposition above the sounding pitch; the full score is in concert pitch.' if inst.transpose_name else '.'))]
     faq += common_faq(c, f'{name.lower()} sheet music')
     lead_sentence = (f'<p class="geo">The {e(name.lower())} part{"s" if many else ""} of a {len(c.arr.parts)}-part '
-                     f'orchestral arrangement of {e(c.title)}, {c.kindof} {e(c.country)}.</p>')
+                     f'orchestral arrangement of {e(c.named_full)}, {c.kindof} {e(c.country)}.</p>')
     ld = page_ld(c, url, title, desc, items, faq,
                  [doc_ld(f'{c.title} {p.label} (MIDI)', p.mid, 'audio/midi', lic=c.lic_url) for p in parts if p.mid])
     viewer = score_viewer(c, parts, inst.slug, name.lower() + (' parts' if many else ' part'))
     body = layout(c, h1=h1, lead=lead + lead_sentence, crumbs_items=items, viewer=viewer,
                   side_dl=download_card(c, parts, whole_extra(c)), current=inst.slug, faq=faq)
     kw = ', '.join(x for x in [f'{c.title} {name.lower()} sheet music', f'{c.title} {name.lower()} pdf',
-                              f'{c.title} {name.lower()} midi', f'{c.kw_of} {c.ct} {name.lower()}', nat] if x)
+                              f'{c.title} {name.lower()} midi', f'{c.kw_of} {c.ct} {name.lower()}', *zh_keywords(c, name.lower()), nat] if x)
     return head(title=title, desc=desc, url=url, image=c.b.image, jsonld=ld, keywords=kw) + header() + body + footer(treat(c.b.country))
 
 
@@ -783,21 +855,23 @@ def country_page(c: Ctx) -> str:
     fs = c.b.full
     nat = native_phrase(c.arr.slug, None, c.ntitle)
     url = c.base
-    title = f'{c.title} Sheet Music & MIDI: {c.KindOf} {c.ct} (Full Orchestra)'
-    desc = (f'{c.title}, {c.kindof} {c.country}, for full orchestra: read the score as the orchestra plays it, '
+    title = f'{c.named} Sheet Music & MIDI: {c.KindOf} {c.ct} (Full Orchestra)'
+    desc = (f'{c.named_full}, {c.kindof} {c.country}, for full orchestra: read the score as the orchestra plays it, '
             f'then download the sheet music of every instrument ({len(c.arr.parts)} parts), the melody'
             + (' with lyrics' if c.arr.lyrics else '') + ' and the MIDI, free.'
             + (f' {nat[:1].upper() + nat[1:]}.' if nat else ''))
-    h1 = f'{e(c.title)}: {c.KindOf} <span class="nowrap">{c.flag}{e(c.ct)}</span>'
+    h1 = f'{h1_name(c)}: {c.KindOf} <span class="nowrap">{c.flag}{e(c.ct)}</span>'
     bits = []
     if c.m.get('english'):
         bits.append(e(c.m['english']))
-    if c.native and c.native[0] != c.title:
+    if c.zh:
+        bits.insert(0, f'<span lang="zh-Latn">{e(c.pinyin)}</span>')
+    elif c.native and c.native[0] != c.title:
         bits.append(f'<span lang="und">{e(c.native[0])}</span>')
     bits.append(f'Full orchestra score, {len(c.arr.parts)} parts')
     lead = ' · '.join(bits)
-    lead_sentence = (f'<p class="geo">{e(c.title)} is {c.kindof} {e(c.country)}, with music by '
-                     f'{e(c.m["music"])}. Full score for {len(c.arr.parts)}-part orchestra, in concert pitch.</p>')
+    lead_sentence = (f'<p class="geo">{e(c.named_full)} is {c.kindof} {e(c.country)}, with music by '
+                     f'{e(c.person(c.m["music"]))}. Full score for {len(c.arr.parts)}-part orchestra, in concert pitch.</p>')
     items = [(c.home, c.home_url), (c.crumb, url)]
     faq = common_faq(c, 'sheet music')
     ld = page_ld(c, url, title, desc, items, faq,
@@ -806,7 +880,7 @@ def country_page(c: Ctx) -> str:
     body = layout(c, h1=h1, lead=lead + lead_sentence, crumbs_items=items, viewer=viewer,
                   side_dl=download_card(c, [fs], whole_extra(c, full_pdf=False)), current='full-score', faq=faq)
     kw = ', '.join([f'{c.kw_of} {c.ct}', f'{c.title} sheet music', f'{c.title} midi', f'{c.title} orchestra',
-                    f'{c.title} full score', *c.native[:3]] + ([nat] if nat else []))
+                    f'{c.title} full score', *(zh_keywords(c) or c.native[:3])] + ([nat] if nat else []))
     return head(title=title, desc=desc, url=url, image=c.b.image, jsonld=ld, keywords=kw) + header() + body + footer(treat(c.b.country))
 
 
@@ -816,12 +890,12 @@ def melody_page(c: Ctx) -> str:
     nat = native_phrase(c.arr.slug, 'melody', c.ntitle)
     url = f'{c.base}melody/'
     words = ' with lyrics' if c.arr.lyrics else ''
-    title = f'{c.title} Melody Sheet Music{" & Lyrics" if c.arr.lyrics else ""} (PDF, MIDI) | {c.KindOf} {c.ct}'
-    desc = (f'The melody of {c.title}, {c.kindof} {c.country}, as a lead sheet{words}: read it as the orchestra '
+    title = f'{c.named} Melody Sheet Music{" & Lyrics" if c.arr.lyrics else ""} (PDF, MIDI) | {c.KindOf} {c.ct}'
+    desc = (f'The melody of {c.named_full}, {c.kindof} {c.country}, as a lead sheet{words}: read it as the orchestra '
             f'plays, then download the PDF and the MIDI, free.' + (f' {nat[:1].upper() + nat[1:]}.' if nat else ''))
-    h1 = f'{e(c.title)}: Melody{" and Lyrics" if c.arr.lyrics else ""}'
-    lead = f'{c.KindOf} {c.flag}{e(c.ct)} · lead sheet{words}' + (f' · {e(nat)}' if nat else '')
-    lead_sentence = (f'<p class="geo">The melody of {e(c.title)}, {c.kindof} {e(c.country)}, on one staff'
+    h1 = f'{h1_name(c)}: Melody{" and Lyrics" if c.arr.lyrics else ""}'
+    lead = f'{c.KindOf} {c.flag}{e(c.ct)} · lead sheet{words}' + (f' · <span lang="zh-Latn">{e(c.pinyin)}</span>' if c.zh else '') + (f' · {e(nat)}' if nat else '')
+    lead_sentence = (f'<p class="geo">The melody of {e(c.named_full)}, {c.kindof} {e(c.country)}, on one staff'
                      + (' with the words under the notes' if c.arr.lyrics else '') + '.</p>')
     items = [(c.home, c.home_url), (c.crumb, c.base), ('Melody', url)]
     faq = common_faq(c, 'melody sheet music')
@@ -831,7 +905,8 @@ def melody_page(c: Ctx) -> str:
     body = layout(c, h1=h1, lead=lead + lead_sentence, crumbs_items=items, viewer=viewer,
                   side_dl=download_card(c, [mel], whole_extra(c, melody=False)), current='melody', faq=faq)
     kw = ', '.join(x for x in [f'{c.title} melody', f'{c.title} lyrics sheet music' if c.arr.lyrics else '',
-                              f'{c.title} lead sheet', f'{c.kw_of} {c.ct} melody', nat] if x)
+                              f'{c.title} lead sheet', f'{c.kw_of} {c.ct} melody', *zh_keywords(c, 'melody'), nat,
+                              f'{c.hanzi} 歌词 拼音' if c.zh and c.arr.lyrics else ''] if x)
     return head(title=title, desc=desc, url=url, image=c.b.image, jsonld=ld, keywords=kw) + header() + body + footer(treat(c.b.country))
 
 
