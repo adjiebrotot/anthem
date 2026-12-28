@@ -15,6 +15,26 @@ BY_SA = ('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/')
 BY = ('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/')
 
 RIGHTS = {
+    # Ismail Marzuki (credited with music and words) died on 25 May 1958 (en.wikipedia.org/wiki/Ismail_Marzuki): 70 years after his death end with 2028. Authorship disputed (Lumban Tobing named by Remy Sylado, detik.com); no death date found for him.
+    'halo-halo-bandung': (CR, None, 1946),
+    # Music and words by Husein Mutahar, who died in Jakarta on 9 June 2004 (id.wikipedia, Husein Mutahar): in copyright to the end of 2074.
+    'hari-merdeka': (CR, None, 1946),
+    # Ibu Sud (Saridjah Niung) died in 1993: in copyright in Indonesia until the end of 2063
+    'berkibarlah-benderaku': (CR, None, 1947),
+    # Music and words by Cornel Simanjuntak, who died on 15 September 1946 (id.wikipedia.org/wiki/Cornel_Simanjuntak), more than 70 years ago. Tune of 1944 (as 'Maju Putra-Putri Indonesia'), present words 1945 by Antara and Detik; Kompas gives 1942.
+    'maju-tak-gentar': (PD, None, 1945),
+    # Music and words by Wage Rudolf Supratman, who died on 17 August 1938 (en.wikipedia.org/wiki/Wage_Rudolf_Supratman), more than 70 years ago. Written after the first Indonesian Women's Congress (December 1928); 1929 is the year given by tirto.id and detik.com.
+    'ibu-kita-kartini': (PD, None, 1929),
+    # Music and words credited to Prahar and Sudharnoto. Sudharnoto died on 11 January 2000 (antaranews.com, id.wikipedia): in copyright at least to the end of 2070. Prahar's dates were not found.
+    'garuda-pancasila': (CR, None, 1956),
+    # Music and words by Kusbini, who died on 28 February 1991 (tirto.id/bagimu-negeri-jiwa-raga-kusbini-dhV3): in copyright to the end of 2061 where the term is life plus 70 years. R. J. Semedi claimed the song in 1978 and later withdrew the claim (same article).
+    'bagimu-negeri': (CR, None, 1942),
+    # Music and words by Ibu Sud (Saridjah Niung), who died in 1993: in copyright in Indonesia until the end of 2063. Written in 1927 (detik.com).
+    'tanah-airku': (CR, None, 1927),
+    # R. Soerarjo (music and words) died on 4 May 1993 (Radar Kediri, radarkediri.jawapos.com/catatan-minggu/781284416/r-soerarjo): 70 years after his death end with 2063. Authorship disputed: the W. R. Soepratman foundation says Soepratman (died 1938) wrote it in 1926 (CNN Indonesia, September 2023).
+    'dari-sabang-sampai-merauke': (CR, None, 1942),
+    # Music and words by Liberty Manik, who died on 16 September 1993 (id.wikipedia, Liberty Manik): in copyright in Indonesia until the end of 2063. First broadcast in 1947 by RRI Yogyakarta (id.wikipedia).
+    'satu-nusa-satu-bangsa': (CR, None, 1947),
     'angola-anthem': (CR, None, 1975),
     'cameroon-anthem': (CR, None, 1957),
     'cape-verde-anthem': (CR, None, 1996),

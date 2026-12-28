@@ -225,6 +225,146 @@ SONGS = {
              'in the brass on each long note. A harp runs like a river under a verse for horn, woodwinds and violins. The third refrain starts as a '
              'hush, the last verse gallops in D minor over a climbing bass, and choir, bells and full orchestra end the song.',
         region='songs', ask_first=True),
+    'halo-halo-bandung': dict(
+        country='Indonesia', page='halo-halo-bandung', flag='indonesia', desc='Halo-Halo Bandung',
+        title='Halo-Halo Bandung', english='Hello, Hello Bandung', native=['Halo-Halo Bandung'],
+        music='Ismail Marzuki', words='Ismail Marzuki',
+        adopted='1946', release=('First made public', 'It was first made public on 1 May 1946, according to the newspaper Kompas.'),
+        language='Indonesian',
+        about='"Halo-Halo Bandung" is an Indonesian patriotic song about the burning of southern Bandung, which Indonesian fighters set on fire as they left the city on 24 March 1946. '
+              'It is commonly credited to Ismail Marzuki (1914 to 1958), but the authorship is disputed: others have named a soldier, Lumban Tobing, or the fighters of Bandung together. '
+              'Earlier versions of the words, one of them in Sundanese, were a song of longing for the city, and the last lines were changed after the fire.',
+        orch='A sea of fire: a solo flute turns over harp and plucked strings, and flickering sixteenths spread from the clarinets to the whole orchestra. The word "Halo" becomes a call between a near '
+             'and a far trumpet. The tune comes three times, lean at first, then as a fast march over galloping low strings, then a tone higher. After a sudden silence everybody hammers out the last line '
+             'once more, and it is cut off.',
+        region='songs', ask_first=True),
+    'hari-merdeka': dict(
+        country='Indonesia', page='hari-merdeka', flag='indonesia', desc='Hari Merdeka',
+        title='Hari Merdeka', english='Independence Day',
+        native=['Hari Merdeka'],
+        music='Husein Mutahar', words='Husein Mutahar',
+        adopted='1946', release=('Written', 'It was written in 1946, the year after Indonesia proclaimed its independence.'),
+        language='Indonesian',
+        about='"Hari Merdeka" ("Independence Day"), also known as "17 Agustus Tahun 45", is a national song of Indonesia with music and words by Husein Mutahar. '
+              'Mutahar wrote it in 1946 as an adjutant of President Sukarno, who had asked for a song for the morning. '
+              'Its first line gives the date of the Proclamation of Independence, 17 August 1945.',
+        orch='A street parade that grows from one drum to a whole city: a side drum and a piccolo start alone, and a wind band without strings plays the '
+             'first verse. The strings run in for the second, claps, bells and plucked strings carry a quiet middle part, and the last verse is a tone '
+             'higher, with trumpets against trombones, a piccolo descant and the choir.',
+        region='songs', ask_first=True),
+    'berkibarlah-benderaku': dict(
+        country='Indonesia', page='berkibarlah-benderaku', flag='indonesia', desc='Berkibarlah Benderaku',
+        title='Berkibarlah Benderaku', english='Fly, My Flag',
+        native=['Berkibarlah Benderaku'],
+        music='Ibu Sud (Saridjah Niung)', words='Ibu Sud (Saridjah Niung)',
+        adopted='1947', release=('Written', 'It was written in 1947, during the war for Indonesia\'s independence.'),
+        language='Indonesian',
+        about='"Berkibarlah Benderaku" is an Indonesian patriotic song about the red and white flag, with words and music by Ibu Sud, the pen name of Saridjah Niung. '
+              'It was written in 1947 and is linked to Jusuf Ronodipuro of Radio Republik Indonesia, who refused when Dutch soldiers ordered the flag at the radio building '
+              'to be taken down. In 1963 it was listed by the education ministry among seven compulsory national songs.',
+        orch='The flag climbs the pole: the tune starts in the double basses and moves up through cellos, violas and violins, a key higher in each verse, while a turning figure pulls '
+             'it up like a rope. After a silence a solo trumpet plays a flag call, answered by timpani. Then ripples in woodwinds, violins and harp move against the tune with no bass '
+             'below them, and the low instruments return only for the last verse, with the choir, trumpets and piccolo at the top.',
+        region='songs', ask_first=True),
+    'maju-tak-gentar': dict(
+        country='Indonesia', page='maju-tak-gentar', flag='indonesia', desc='Maju Tak Gentar',
+        title='Maju Tak Gentar', english='Advance Without Fear',
+        native=['Maju Tak Gentar'],
+        music='Cornel Simanjuntak', words='Cornel Simanjuntak',
+        adopted='1945', release=('Written', 'Its present words were written in 1945, at the start of Indonesia\'s war of independence, to a tune of 1944.'),
+        language='Indonesian',
+        about='"Maju Tak Gentar" is a struggle song from Indonesia, with music and words by Cornel Simanjuntak (1921 to 1946). '
+              'The tune began in 1944, during the Japanese occupation, as the propaganda song "Maju Putra-Putri Indonesia"; Simanjuntak gave it its present title and words during the revolution. '
+              'He was shot in the thigh in fighting in Jakarta, and died of tuberculosis in Yogyakarta on 15 September 1946.',
+        orch='Bamboo spears against guns: frame drums and slit drums open the piece, trombones and tuba growl the first two notes of the tune, and the men sing with cellos and double basses '
+             'in bare octaves, without chords. After the first refrain everything stops for a heartbeat, a solo cello and a bassoon. Trombones and trumpets then pile up entries of the '
+             'tune\'s first notes, and the last pass moves up to C major with the brass on the tune, violins in repeated notes and one last blow.',
+        region='songs', ask_first=False),
+    'ibu-kita-kartini': dict(
+        country='Indonesia', page='ibu-kita-kartini', flag='indonesia', desc='Ibu Kita Kartini',
+        title='Ibu Kita Kartini', english='Our Mother Kartini',
+        native=['Ibu Kita Kartini'],
+        music='Wage Rudolf Supratman', words='Wage Rudolf Supratman',
+        adopted='1929', release=('Written', 'It was written in 1929, after the first Indonesian Women\'s Congress of December 1928.'),
+        language='Indonesian',
+        about='"Ibu Kita Kartini" (Our Mother Kartini) is an Indonesian national song by Wage Rudolf Supratman, who also wrote the national anthem, "Indonesia Raya". '
+              'It honours Raden Ajeng Kartini (1879 to 1904), who argued for the education of Javanese women, and its first title was "Raden Adjeng Kartini". '
+              'Supratman wrote it after the first Indonesian Women\'s Congress in Yogyakarta in December 1928, and the second congress, in December 1929, recognised it.',
+        orch='A solo viola opens over a slow gong cycle, as if someone were writing letters at night, and the first verse is an oboe answered by viola and violin. '
+             'The women of the choir sing the second verse while harp, soft mallets and plucked strings interlock like a gamelan and then double their speed. '
+             'The third verse rises from C major to E major with full strings, the men join the women, and the trumpets and the only cymbal crash wait for the last refrain. '
+             'Then the solo viola and the gong return.',
+        region='songs', ask_first=False),
+    'garuda-pancasila': dict(
+        country='Indonesia', page='garuda-pancasila', flag='indonesia', desc='Garuda Pancasila',
+        title='Garuda Pancasila', english='Garuda of the Five Principles',
+        native=['Garuda Pancasila'],
+        music='Prahar and Sudharnoto', words='Prahar and Sudharnoto',
+        adopted='1956', release=('Written', 'It was written in 1956, when Sudharnoto headed the music section of Radio Republik Indonesia in Jakarta.'),
+        language='Indonesian',
+        about='"Garuda Pancasila" is a national song of Indonesia, written in 1956 and first called "Mars Pancasila" (Pancasila March). '
+              'Printed scores credit it to Prahar and Sudharnoto (1925 to 2000), though some writers name Sudharnoto alone. '
+              'Its title is also the name of the national emblem: the Garuda, a mythical bird, with a shield for Pancasila, the five principles of the Indonesian state.',
+        orch='Five separate chords open the piece, one for each principle, in low strings, woodwinds, choir, trumpets and then the whole orchestra. '
+             'A wing-beat of triplets then swings up and down through cellos, violas and violins under the tune, which comes three times. '
+             'The second time has a trumpet counter-melody and harp runs; after three still bars for the choir, the last verse is a tone higher over a diving line of trombones and tuba. '
+             'The five chords return as the ending.',
+        region='songs', ask_first=True),
+    'bagimu-negeri': dict(
+        country='Indonesia', page='bagimu-negeri', flag='indonesia', desc='Bagimu Negeri',
+        title='Bagimu Negeri', english='For You, My Country',
+        native=['Bagimu Negeri'],
+        music='Kusbini', words='Kusbini',
+        adopted='1942', release=('Written', 'It was written in 1942, during the Japanese occupation.'),
+        language='Indonesian',
+        about='"Bagimu Negeri" (For You, My Country) is an Indonesian national song of four lines by Kusbini (1910 to 1991), written in 1942 during the Japanese occupation. '
+              'According to Tirto, Kusbini discussed its text with Sukarno, and the composer Saridjah Niung (Ibu Sud) first sang it in a broadcast of the Japanese military radio. '
+              'It became a national song in 1960; a rival claim to it, made by R. J. Semedi in 1978, was later withdrawn.',
+        orch='The basses of the choir hold one B flat, the tenors join them, and the choir sings the first pass alone in four parts. '
+             'In the second pass a solo cello has the tune over trombones, tuba, bassoons and clarinets, the strings enter one section at a time and the men of the choir join in. '
+             'The third pass is a slow procession with a kettledrum on every bar and a violin line above the choir. '
+             'Trumpets and trombones then play the last line four times as slowly, the choir sings it once more, and the piece ends on the B flat it began with.',
+        region='songs', ask_first=True),
+    'tanah-airku': dict(
+        country='Indonesia', page='tanah-airku', flag='indonesia', desc='Tanah Airku',
+        title='Tanah Airku', english='My Homeland',
+        native=['Tanah Airku'],
+        music='Ibu Sud (Saridjah Niung)', words='Ibu Sud (Saridjah Niung)',
+        adopted='1927', release=('Written', 'It was written in 1927.'),
+        language='Indonesian',
+        about='"Tanah Airku" (My Homeland) is an Indonesian national song by Ibu Sud, the name used by Saridjah Niung (1908 to 1993), who also wrote "Berkibarlah Benderaku" and many songs for children. '
+              'She wrote it in 1927. The singer promises not to forget the homeland, however far the journey and however beautiful other countries are.',
+        orch='A ship going home, told by a piano and an orchestra. The piano opens alone, with waves in the left hand, and sings the first verse with a solo cello answering. The second verse is a gentle '
+             'keroncong, with plucked strings between the beats and the violins on the tune. A stormy bridge and a short cadenza lead from G to B flat major, where strings in octaves, choir and full piano '
+             'chords bring the first verse back. The piano ends the piece alone with the first phrase, under high violins.',
+        region='songs', ask_first=True),
+    'dari-sabang-sampai-merauke': dict(
+        country='Indonesia', page='dari-sabang-sampai-merauke', flag='indonesia', desc='Dari Sabang Sampai Merauke',
+        title='Dari Sabang Sampai Merauke', english='From Sabang to Merauke', native=['Dari Sabang Sampai Merauke'],
+        music='R. Soerarjo', words='R. Soerarjo',
+        adopted='1942', release=('Written', 'It was written on 20 May 1942, according to the newspaper Radar Kediri.'),
+        language='Indonesian',
+        about='"Dari Sabang Sampai Merauke" is an Indonesian patriotic song that names the country from Sabang in the far west to Merauke in the far east. '
+              'Raden Soerarjo (1915 to 1993), a teacher at a Taman Siswa school in Nganjuk, wrote it in 1942 as "Dari Barat Sampai ke Timur" (From West to East), and President Sukarno asked for the '
+              'present title in a speech in Makassar in 1963. The authorship is disputed: the W. R. Soepratman foundation says that Soepratman wrote the song in 1926.',
+        orch='A flight over the islands from west to east. Each half of the tune is a place with its own rhythm, written in the manner of its music: frame drums and oboes for Aceh, bells and a tuned '
+             'riff for Minangkabau and Batak country, an interlock with a gong for Java, offbeat syllables of the men and sudden stops for Bali, flutes in thirds for Sulawesi and Maluku, log drums under low '
+             'voices for Papua. A rising signal of three notes crosses the orchestra between them. At the end the whole tune comes over all the rhythms in layers.',
+        region='songs', ask_first=True),
+    'satu-nusa-satu-bangsa': dict(
+        country='Indonesia', page='satu-nusa-satu-bangsa', flag='indonesia', desc='Satu Nusa Satu Bangsa',
+        title='Satu Nusa Satu Bangsa', english='One Homeland, One Nation',
+        native=['Satu Nusa Satu Bangsa'],
+        music='Liberty Manik', words='Liberty Manik',
+        adopted='1947', release=('First broadcast', 'It was first broadcast in 1947 by the radio station RRI Yogyakarta.'),
+        language='Indonesian',
+        about='"Satu Nusa Satu Bangsa" (One Homeland, One Nation) is an Indonesian national song by Liberty Manik (1924 to 1993), a composer and music teacher from North Sumatra. '
+              'He wrote it in Semarang, and RRI Yogyakarta first broadcast it in 1947. It takes its idea from the Youth Pledge of 28 October 1928, in which young people from across the islands '
+              'named one homeland, one nation and one language.',
+        orch='Many voices that become one. The strings open with a fugue on the first two bars of the tune, one section after another. The cellos and violas sing the first verse while an oboe and a bassoon '
+             'converse around them, and the choir takes the second over a canon in the woodwinds. The last verse is broad, with a walking bass and the head of the tune at half speed in the brass, '
+             'until the whole orchestra and choir join in one unison and the last cadence opens into full harmony.',
+        region='songs', ask_first=True),
 }
 
 
@@ -257,6 +397,10 @@ TYPES = {  # key: (one, the home page's heading for the group)
     'patriotic': ('Patriotic song', 'Patriotic songs'),
 }
 SONG_TYPE = {
+    'halo-halo-bandung': 'patriotic', 'hari-merdeka': 'patriotic', 'berkibarlah-benderaku': 'patriotic',
+    'maju-tak-gentar': 'patriotic', 'ibu-kita-kartini': 'patriotic', 'garuda-pancasila': 'patriotic',
+    'bagimu-negeri': 'patriotic', 'tanah-airku': 'patriotic', 'dari-sabang-sampai-merauke': 'patriotic',
+    'satu-nusa-satu-bangsa': 'patriotic',
     'asean-anthem': 'official', 'european-union-anthem': 'official', 'olympic-anthem': 'official',
     'internationale-anthem': 'political',
     'friendly-father': 'patriotic', 'home': 'patriotic', 'the-road-ahead': 'patriotic',

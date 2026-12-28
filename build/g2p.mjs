@@ -271,8 +271,13 @@ L.ga = [
   ['ph', 'f'], ['sh', 'h'], ['th', 'h'], ['s(?=[eéií])', 'ʃ'], ['(?<=[eéií])s', 'ʃ'], ['nn', 'n'], ['ll', 'l'],
   ['á', 'a'], ['é', 'e'], ['í', 'i'], ['ó', 'o'], ['ú', 'u'], ['e' + END, 'ə'], ['c', 'k'], ['r', 'ɾ'],
 ];
-// These common Indonesian words use a full e where the open-syllable rule predicts a schwa.
-L.id = [['(?<=^indon)e(?=sia)', 'e'], ['(?<=^merd)e(?=ka)', 'e'], ...L.ms];
+// These common Indonesian words use a full e where the open-syllable rule predicts a schwa; before n and a consonant (dengan,
+// menjadi, gentar, engkau) and in neg'ri the e is a schwa.
+L.id = [
+  ['(?<=indon)e(?=sia)', 'e'], ['(?<=merd)e(?=ka)', 'e'], ['(?<=^bend)e(?=ra)', 'e'], ['(?<=^pend)e(?=kar)', 'e'],
+  ['(?<=^m)e(?=rah' + END + ')', 'e'], ['(?<=b)e(?=la' + END + ')', 'e'], ['(?<=^b)e(?=ta' + END + ')', 'e'],
+  ['e(?=n' + C + ')', 'ə'], ['(?<=^n)e(?=g.?ri)', 'ə'], ...L.ms,
+];
 // Hungarian: digraphs first; plain s is [ʃ], sz [s]; short a is the rounded [ɒ]
 L.hu = [
   ['ccs', 'tʃ'], ['cs', 'tʃ'], ['dzs', 'dʒ'], ['dz', 'd z'], ['ggy', 'ɟ'], ['gy', 'ɟ'], ['lly', 'j'], ['ly', 'j'],
@@ -596,6 +601,10 @@ export const LANGS = {
   'united-states-anthem': 'en', 'home': 'en', 'the-road-ahead': 'en', 'where-i-belong': 'en', 'we-are-singapore': 'en',
   'i-am-australian': 'en', 'pla-march': 'zh', 'wo-he-wo-de-zuguo': 'zh', 'wo-de-zuguo': 'zh', 'gechang-zuguo': 'zh',
   'without-the-communist-party': 'zh', 'learn-from-lei-feng': 'zh',
+  'halo-halo-bandung': 'id', 'hari-merdeka': 'id', 'berkibarlah-benderaku': 'id',
+  'maju-tak-gentar': 'id', 'ibu-kita-kartini': 'id', 'garuda-pancasila': 'id',
+  'bagimu-negeri': 'id', 'tanah-airku': 'id', 'dari-sabang-sampai-merauke': 'id',
+  'satu-nusa-satu-bangsa': 'id',
   'algeria-anthem': 'ar', 'egypt-anthem': 'ar', 'kuwait-anthem': 'ar', 'morocco-anthem': 'ar', 'oman-anthem': 'ar',
   'sudan-anthem': 'ar', 'yemen-anthem': 'ar', 'austria-anthem': 'de', 'dr-congo-anthem': 'fr',
   'hungary-anthem': 'hu', 'kazakhstan-anthem': 'kk', 'ethiopia-anthem': 'am', 'bangladesh-anthem': 'bn',

@@ -259,6 +259,37 @@
   "title": "Azərbaycan marşı",
   "updated": "2026-12-12"
  },
+ "bagimu-negeri": {
+  "country": "Indonesia",
+  "country_slug": "bagimu-negeri",
+  "english": "For You, My Country",
+  "image": "/bagimu-negeri/img/bagimu-negeri-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "B flat major, 4/4",
+  "length": "2:55",
+  "native": [
+   "Bagimu Negeri"
+  ],
+  "parts": 20,
+  "region": "songs",
+  "title": "Bagimu Negeri",
+  "updated": "2026-12-28"
+ },
  "bahrain-anthem": {
   "country": "Bahrain",
   "country_slug": "bahrain",
@@ -386,6 +417,39 @@
   "region": "europe",
   "title": "La Brabançonne",
   "updated": "2026-12-12"
+ },
+ "berkibarlah-benderaku": {
+  "country": "Indonesia",
+  "country_slug": "berkibarlah-benderaku",
+  "english": "Fly, My Flag",
+  "image": "/berkibarlah-benderaku/img/berkibarlah-benderaku-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "D to E, F and G major, 4/4",
+  "length": "3:07",
+  "native": [
+   "Berkibarlah Benderaku"
+  ],
+  "parts": 25,
+  "region": "songs",
+  "title": "Berkibarlah Benderaku",
+  "updated": "2026-12-28"
  },
  "bolivia-anthem": {
   "country": "Bolivia",
@@ -908,6 +972,40 @@
   "title": "Kde domov můj",
   "updated": "2026-12-12"
  },
+ "dari-sabang-sampai-merauke": {
+  "country": "Indonesia",
+  "country_slug": "dari-sabang-sampai-merauke",
+  "english": "From Sabang to Merauke",
+  "image": "/dari-sabang-sampai-merauke/img/dari-sabang-sampai-merauke-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major, then C, F and D, 4/4",
+  "length": "3:04",
+  "native": [
+   "Dari Sabang Sampai Merauke"
+  ],
+  "parts": 31,
+  "region": "songs",
+  "title": "Dari Sabang Sampai Merauke",
+  "updated": "2026-12-28"
+ },
  "denmark-anthem": {
   "country": "Denmark",
   "country_slug": "denmark",
@@ -1225,6 +1323,40 @@
   "title": "Friendly Father",
   "updated": "2026-12-24"
  },
+ "garuda-pancasila": {
+  "country": "Indonesia",
+  "country_slug": "garuda-pancasila",
+  "english": "Garuda of the Five Principles",
+  "image": "/garuda-pancasila/img/garuda-pancasila-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F, then G major, 4/4",
+  "length": "2:49",
+  "native": [
+   "Garuda Pancasila"
+  ],
+  "parts": 24,
+  "region": "songs",
+  "title": "Garuda Pancasila",
+  "updated": "2026-12-28"
+ },
  "gechang-zuguo": {
   "country": "China",
   "country_slug": "gechang-zuguo",
@@ -1426,6 +1558,73 @@
   "title": "La Dessalinienne",
   "updated": "2026-12-09"
  },
+ "halo-halo-bandung": {
+  "country": "Indonesia",
+  "country_slug": "halo-halo-bandung",
+  "english": "Hello, Hello Bandung",
+  "image": "/halo-halo-bandung/img/halo-halo-bandung-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F major, last pass in G, 4/4",
+  "length": "2:50",
+  "native": [
+   "Halo-Halo Bandung"
+  ],
+  "parts": 28,
+  "region": "songs",
+  "title": "Halo-Halo Bandung",
+  "updated": "2026-12-28"
+ },
+ "hari-merdeka": {
+  "country": "Indonesia",
+  "country_slug": "hari-merdeka",
+  "english": "Independence Day",
+  "image": "/hari-merdeka/img/hari-merdeka-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "E-flat, then F major, 2/4",
+  "length": "2:50",
+  "native": [
+   "Hari Merdeka"
+  ],
+  "parts": 26,
+  "region": "songs",
+  "title": "Hari Merdeka",
+  "updated": "2026-12-28"
+ },
  "home": {
   "country": "Singapore",
   "country_slug": "home-singapore",
@@ -1527,6 +1726,39 @@
   "region": "songs",
   "title": "I Am Australian",
   "updated": "2026-12-26"
+ },
+ "ibu-kita-kartini": {
+  "country": "Indonesia",
+  "country_slug": "ibu-kita-kartini",
+  "english": "Our Mother Kartini",
+  "image": "/ibu-kita-kartini/img/ibu-kita-kartini-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "C major, then E major, 4/4",
+  "length": "3:19",
+  "native": [
+   "Ibu Kita Kartini"
+  ],
+  "parts": 26,
+  "region": "songs",
+  "title": "Ibu Kita Kartini",
+  "updated": "2026-12-28"
  },
  "india-anthem": {
   "country": "India",
@@ -2114,6 +2346,36 @@
   "region": "africa",
   "title": "Ry Tanindrazanay malala ô",
   "updated": "2026-12-12"
+ },
+ "maju-tak-gentar": {
+  "country": "Indonesia",
+  "country_slug": "maju-tak-gentar",
+  "english": "Advance Without Fear",
+  "image": "/maju-tak-gentar/img/maju-tak-gentar-orchestra-score.png",
+  "insts": [
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "B-flat major (minor-side chords), then C major, 4/4",
+  "length": "3:02",
+  "native": [
+   "Maju Tak Gentar"
+  ],
+  "parts": 26,
+  "region": "songs",
+  "title": "Maju Tak Gentar",
+  "updated": "2026-12-28"
  },
  "malawi-anthem": {
   "country": "Malawi",
@@ -3068,6 +3330,37 @@
   "title": "State Anthem of the Russian Federation",
   "updated": "2026-12-24"
  },
+ "satu-nusa-satu-bangsa": {
+  "country": "Indonesia",
+  "country_slug": "satu-nusa-satu-bangsa",
+  "english": "One Homeland, One Nation",
+  "image": "/satu-nusa-satu-bangsa/img/satu-nusa-satu-bangsa-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "B-flat major, 4/4",
+  "length": "3:05",
+  "native": [
+   "Satu Nusa Satu Bangsa"
+  ],
+  "parts": 20,
+  "region": "songs",
+  "title": "Satu Nusa Satu Bangsa",
+  "updated": "2026-12-28"
+ },
  "saudi-arabia-anthem": {
   "country": "Saudi Arabia",
   "country_slug": "saudi-arabia",
@@ -3575,6 +3868,39 @@
   "region": "asia",
   "title": "Sanmin Zhuyi",
   "updated": "2026-12-24"
+ },
+ "tanah-airku": {
+  "country": "Indonesia",
+  "country_slug": "tanah-airku",
+  "english": "My Homeland",
+  "image": "/tanah-airku/img/tanah-airku-orchestra-score.png",
+  "insts": [
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "harp",
+   "piano",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "G major, then B-flat major, 4/4",
+  "length": "3:07",
+  "native": [
+   "Tanah Airku"
+  ],
+  "parts": 23,
+  "region": "songs",
+  "title": "Tanah Airku",
+  "updated": "2026-12-28"
  },
  "tanzania-anthem": {
   "country": "Tanzania",
