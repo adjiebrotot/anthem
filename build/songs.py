@@ -136,6 +136,34 @@ SONGS = {
              'and violins sing the first verse, cellos the second over waves of violas, and the choir takes the tune halfway through it. In the '
              'refrains two tunes sound at once, the voice\'s and a higher one in the violins, and the full orchestra ends the song slowly.',
         region='songs', ask_first=True),
+    'wo-de-zuguo': dict(                          # not wo-he-wo-de-zuguo, "My Motherland and I"
+        country='China', page='wo-de-zuguo', flag='china', desc='Wo de zuguo',
+        title='Wo de zuguo', english='My Motherland',
+        native=['我的祖国', 'Wǒ de zǔguó'],
+        music='Liu Chi', words='Qiao Yu',
+        adopted='1956', release=('Film song', 'It was written in 1956 for the film "Shangganling" ("Battle on Shangganling Mountain").'),
+        language='Chinese (Mandarin)',
+        about='"Wo de zuguo" (我的祖国, "My Motherland") is a song from China, with music by Liu Chi and words by Qiao Yu, written in 1956 for the film '
+              '"Shangganling" and first sung by Guo Lanying. Qiao Yu\'s own title for it was "A Big River". It is a different song from "Wo he wo de zuguo" '
+              '("My Motherland and I"). This arrangement plays the whole song: three verses, each with its refrain.',
+        orch='The river widens: one violin sings the first verse over a rippling harp, and flutes and plucked basses join it. The boatmen\'s '
+             'long, short, short starts in the low strings. The choir enters with the refrain, which grows each time it returns: trumpets and running '
+             'violins, then piccolo, bells and full drums. The last verse opens as a quiet chorale and turns dark before the full orchestra ends the song.',
+        region='songs', ask_first=True),
+    'gechang-zuguo': dict(
+        country='China', page='gechang-zuguo', flag='china', desc='Gechang Zuguo',
+        title='Gechang Zuguo', english='Ode to the Motherland',
+        native=['歌唱祖国', 'Gēchàng zǔguó'],
+        music='Wang Shen', words='Wang Shen',
+        adopted='1950', release=('Published', 'It was written in 1950 and published in the "People\'s Daily" on 15 September 1951.'),
+        language='Chinese (Mandarin)',
+        about='"Gechang Zuguo" (歌唱祖国, "Ode to the Motherland") is a patriotic song from China with words and music by Wang Shen (also spelled Wang Xin). '
+              'He began it in September 1950, after he saw the flags on Tiananmen Square. This arrangement plays the whole song: four refrains and '
+              'three verses. The choir sings the refrains and the first verse, and the orchestra plays the other two verses alone.',
+        orch='Mountains and rivers: far horns play the first line and trumpets answer. The men begin the first refrain and everybody joins, with a peak '
+             'in the brass on each long note. A harp runs like a river under a verse for horn, woodwinds and violins. The third refrain starts as a '
+             'hush, the last verse gallops in D minor over a climbing bass, and choir, bells and full orchestra end the song.',
+        region='songs', ask_first=True),
 }
 
 
@@ -157,7 +185,7 @@ SONG_TYPE = {
     'internationale-anthem': 'political',
     'friendly-father': 'patriotic', 'home': 'patriotic', 'the-road-ahead': 'patriotic',
     'i-am-australian': 'patriotic', 'we-are-singapore': 'patriotic',
-    'where-i-belong': 'patriotic', 'pla-march': 'official', 'wo-he-wo-de-zuguo': 'patriotic',
+    'where-i-belong': 'patriotic', 'pla-march': 'official', 'wo-he-wo-de-zuguo': 'patriotic', 'wo-de-zuguo': 'patriotic', 'gechang-zuguo': 'patriotic',
 }
 
 

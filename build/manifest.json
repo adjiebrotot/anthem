@@ -1225,6 +1225,41 @@
   "title": "Friendly Father",
   "updated": "2026-12-24"
  },
+ "gechang-zuguo": {
+  "country": "China",
+  "country_slug": "gechang-zuguo",
+  "english": "Ode to the Motherland",
+  "image": "/gechang-zuguo/img/gechang-zuguo-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F major, 2/4",
+  "length": "3:37",
+  "native": [
+   "歌唱祖国"
+  ],
+  "parts": 28,
+  "region": "songs",
+  "title": "Gechang Zuguo",
+  "updated": "2026-12-28"
+ },
  "germany-anthem": {
   "country": "Germany",
   "country_slug": "germany",
@@ -4071,6 +4106,41 @@
   "region": "songs",
   "title": "Where I Belong",
   "updated": "2026-12-25"
+ },
+ "wo-de-zuguo": {
+  "country": "China",
+  "country_slug": "wo-de-zuguo",
+  "english": "My Motherland",
+  "image": "/wo-de-zuguo/img/wo-de-zuguo-orchestra-score.png",
+  "insts": [
+   "piccolo",
+   "flute",
+   "oboe",
+   "clarinet",
+   "bassoon",
+   "horn",
+   "trumpet",
+   "trombone",
+   "tuba",
+   "timpani",
+   "percussion",
+   "glockenspiel",
+   "harp",
+   "choir",
+   "violin",
+   "viola",
+   "cello",
+   "double-bass"
+  ],
+  "key_meter": "F major, 4/4 with 2/4 bars",
+  "length": "3:34",
+  "native": [
+   "我的祖国"
+  ],
+  "parts": 30,
+  "region": "songs",
+  "title": "Wo de zuguo",
+  "updated": "2026-12-28"
  },
  "wo-he-wo-de-zuguo": {
   "country": "China",
