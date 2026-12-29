@@ -43,7 +43,8 @@ def region_of(k: str, v: dict) -> str:
 
 def row(k: str, v: dict, hidden: bool = False, grouped: bool = False) -> str:
     """One piece in a list: flag, country, title (a song that is not a national anthem: title, then its country and its title in its
-    own script; `grouped`: it stands under its country's name, so the country is left out).
+    own script; `grouped`: it stands under its country's name, so the country is left out, and
+    one with no other name shows its title alone; an international one always names whose it is).
     data-search holds what home.js looks in: the name, ALIASES and a song's Chinese names (characters, pinyin, pinyin in one
     word), then after a | the rest, which counts for less (the title in its own script and in English, what kind of song it is)."""
     nat = v['native'][0] if v.get('native') and v['native'][0] != v['title'] else ''
@@ -55,10 +56,10 @@ def row(k: str, v: dict, hidden: bool = False, grouped: bool = False) -> str:
     names = [*zh, zh[3].replace(' ', '')] if zh else []
     if song_type(k) != 'anthem':
         own = ' · '.join(x for x in (nat, zh[2] if zh and grouped else '') if x)
-        b = (own or tag) if grouped and is_song(k) else ' · '.join(x for x in (country, own) if x)
+        b = own if grouped and is_song(k) else ' · '.join(x for x in (country, own) if x)
     search = f"{tidy(a, ALIASES.get(v['country_slug'], ''), *names)} | {tidy(v['title'], v['country'], nat, v.get('english') or '', tag)}"
     return (f'<a class="an-row" href="/{v["country_slug"]}/" data-search="{e(search)}"{" hidden" if hidden else ""}>'
-            f'{flag(v["country_slug"])}<span><b>{e(a)}</b><small>{e(b)}</small></span></a>')
+            f'{flag(v["country_slug"])}<span><b>{e(a)}</b>{f"<small>{e(b)}</small>" if b else ""}</span></a>')
 
 
 def search_box(label: str) -> str:

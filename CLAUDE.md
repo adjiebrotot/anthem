@@ -183,6 +183,9 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-29: In the library's "Other songs" a song with no other name shows its title alone, not "Patriotic song" (user); one with a name in its own script keeps it, and the
+  international ones name whose they are (ASEAN, European Union ...). The kind of song still counts in the search. A change to `row(grouped=True)` touches `/library/` only:
+  write `sitefiles.library()` alone and no other page changes.
 - 2026-12-28: Two Malaysian songs (Keranamu Malaysia, Malaysia Madani Rakyat Disantuni; `/malaysia/` stays the anthem's). `L.ms` now names the Malay words with a full e (merdeka, megah, desa, selesa,
   berkereta, membezakan, generasi, ekonomi), the schwa in men- before a consonant, and spells out "IT". `L.id` ends with `L.ms`, so Indonesian gets them too, after its own rules.
 - 2026-12-28: The bridge and the four calls of Malaysia Madani Rakyat Disantuni were transcribed from the recording, not from a score; its page says so. The uncertain notes are listed by bar in anthem-orchestra
