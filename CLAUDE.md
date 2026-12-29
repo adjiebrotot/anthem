@@ -233,8 +233,9 @@ Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
   `npm pack @expo-google-fonts/noto-serif-sc@0.4.4` has the same file (`400Regular/NotoSerifSC_400Regular.ttf`, saved as `NotoSerifSC-0.4.4_400Regular.ttf`).
 - 2026-12-28: Gechang Zuguo on a new machine: synth.mjs measures all 133 MIDIs again when `build/.cache/loudness.json` is missing. Copy `docs/assets/sf/loudness.json`
   there first (same keys and hashes) and only the new MIDI is rendered. With `--no-render` a new piece needs its share picture before the build ends: draw it, then run add.py again.
-- 2026-12-28: Wo de zuguo: its words stop before the tune does (the user's text ends there), so the last 15 notes print without words and the voice
-  rests on them, as on the instrumental bars before verse 1. To finish them: `lyrics.txt` in anthem-orchestra, its export, then `build/add.py wo-de-zuguo`.
+- Wo de zuguo's source text stops at bar 59. Until the full text is supplied, data.adjust_song_lyrics reprises the first refrain's closing line
+  in bars 59–61 for the melody and optional voice. The high octave in bar 62 remains instrumental. A complete lyrics-map.json supersedes the reprise.
+  The same function fills the matching repeats in Maju Tak Gentar and Bagimu Negeri and applies spelling and syllable corrections before engraving and vocal synthesis.
 - 2026-12-27: Play with vocal in the guessing game (off by default, CHIMERA only). vocal.js is used as it is, a new voice per question. A voice leaves out a note that comes
   less than about 0.75 s after its start: the full anthem starts 0.9 s before the singing, and a chorus MIDI gets that much silence in front (`delayed()` in game.js). A chorus MIDI is a
   slice of the full one, so `chorus_at()` in game.py finds its beats by comparing notes. Spain has no words: the orchestra plays alone and nothing says why, as that would tell the answer.
