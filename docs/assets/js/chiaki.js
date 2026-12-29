@@ -67,7 +67,7 @@ function hire(o, man, base) {
   function without(msg) {
     if (c.gpu !== true || crew !== c) return false;
     if (window.console) console.warn('CHiAKi, without the graphics card:', msg);
-    keep(NOGPU, man.version);
+    if (!document.hidden) keep(NOGPU, man.version);     // an iPhone lets no page in the background use the card: that is not the card's fault
     var j = c.job;
     c.w.terminate();
     c.job = null; c.ready = false; c.gpu = false; c.loaded = 0; c.sang = c.known = false; c.pace = 1; c.started = 0; c.fails = 0;

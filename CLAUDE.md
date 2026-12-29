@@ -35,6 +35,7 @@ hand (rebuild instead). **At the end of every run, append new lessons to the log
 | `build/share.py` + `build/render.cjs` | the share image (og:image, sitemap), 1200 x 630: flag, country, the anthem's name (two lines at most, shrunk to fit) and the first sung bars of the melody page with their words, light on the night palette, so it reads in a ~400 px chat preview. Drawn from `docs/` (melody MEI, flag) + `manifest.json`, so `$PY build/share.py [slug ...]` redraws them without anthem-orchestra; build.py calls the same `job()`/`finish()`, so a new anthem gets its card with no extra step. render.cjs is Playwright Chromium. The file name `<title>-orchestra-score.png` is kept (sitemap, og:image) |
 | `build/check.py` | `notes`: every note of the shipped MEI vs the arrangement; `site`: links, JSON-LD, sitemap, score files, player files, the PDF's fonts and outlines, no PDF or WebP; `sync`: every score file vs the MIDI it lights up with (tempo map, melody, each part, barlines), from `docs/` alone |
 | `build/check-sync.cjs` | the player on the real page, in Chromium with the processor slowed 4 times: how far the lit notes are behind the synth (it says where it is from the audio thread), and the frames a second; from the top, after a jump, after a move while paused, at another speed. Fails over 40 ms (clock), 150 ms (lit notes) or under 10 frames a second |
+| `build/check-background.cjs` | the player with its tab really hidden (it drives Chromium itself, as Playwright keeps pages visible): the music, Repeat and the voice go on, the lock screen's name and buttons, the system's own pause, an audio context taken away and given back |
 | `build/add.py` | one command to add or update anthems: preflight (anthem-orchestra files, RIGHTS, FLAGS + file, LANG_OF/WORDS), `check.py notes --only`, `build.py --only` (+ `synth.mjs` on a new MIDI), `check.py site`, `check.py sync --only`, `check-sync.cjs` |
 | `build/manifest.json` | what is on the site (one row per anthem); partial builds merge into it |
 | `docs/assets/` | design system copied from adjiebrotot/tool (fonts, dark/light tokens, theme.js, dropdown) + `site.css`, `site.js` (theme, menus, ads, the Saved dialog of a download), `img/flags/` (one SVG flag per country, from the flag-icons npm package, MIT; `FLAGS` in pages.py maps a country slug to its file), `score.js` (viewer, player, the PDF buttons), `pdf.js` (the worker that makes a PDF file, loaded on the first click), `vocal.js` (the voice's planner and the Voice staff merge, imported on the first Vocal), `voice-worklet.js` (one file, two places: CHIMERA's Workers, and the AudioWorklet that plays their samples), `chiaki.js` + `chiaki-worker.js` + `chiaki-words.js` (the second singer: when it sings and what is kept; the models in a Worker; its sounds for the IPA), `chiaki/` (its files), `bmc.js` (the support button, the same file as the blog's `assets/js/bmc.js` and the tool site's: change all three together), `js/vendor/` (spessasynth, `chimera/` wasm + LICENSE), `sf/` (SoundFont per preset), the logo |
@@ -55,6 +56,7 @@ $PY build/sitefiles.py                           # home, sitemap ... again (buil
 $PY build/check.py site                          # must say "site ok"
 $PY build/check.py sync                          # scores and MIDI in step (30 s; --only <page folder> ... for some)
 node build/check-sync.cjs [page folder ...]      # the cursor keeps up with the music (20 s a page; none: the two biggest scores). After any change to score.js
+node build/check-background.cjs [page folder ...] # the music plays on out of sight (50 s a page). After any change to play, pause or the audio in score.js
 $PY build/build.py --no-render                   # no Chromium: keeps the share images
 $PY build/share.py [slug ...]                    # redraw share images from docs/ (about 1 s each)
 $PY build/voices.py                              # the page about the two singers (sitefiles.py writes it too; --no-render keeps its share image)
@@ -79,6 +81,13 @@ Two rules keep the lit notes with the music. **One clock:** `now()` runs on the 
 change (`anchor()`), checked against the synth's reports by the time they were made (`listen()`); never read `seq.currentTime` or
 `seq.currentHighResolutionTime`. **Little to draw:** only the measures around the part in view are in the drawing (`showBars()`), as lighting
 one note makes the browser lay out and paint all of the SVG again; read a measure's place on the page only while it is on.
+
+**In the background** (the section of that name in score.js). A phone stops Web Audio, all our sound, when it cannot see the page. Two things keep it
+playing: `navigator.audioSession.type = 'playback'` (iPhone, works since iOS 17.5) and an `<audio>` element that plays with the orchestra (`hold()`: a 20 Hz hum
+at -66 dB, 20 s in a loop, made in the page), which makes the page a media player to Android. `navigator.mediaSession` gives the lock screen the anthem's name (from the
+`<h1>` and `<title>`), the flag, the buttons and the seek bar. The system pauses the element for a call or another player, and the orchestra follows
+(`pause`/`play` events of `hum`). On pause the AudioContext sleeps after 3 s (`rest()`): a context suspended by the page is no player to iOS, so the lock screen's Play
+reaches our handler. Every way to stop goes through `pause()` or `rest()`, every way to go on through `start()`. While hidden, `listen()` feeds the voice.
 
 **Vocal** (the `Vocal` button, off by default, remembered as `am-vocal`). score.js imports `vocal.js`, which
 compiles CHIMERA (1.2 MB wasm, 425 KB gzipped) once per AudioContext. On the main thread, `planSong` fits the
@@ -183,6 +192,12 @@ what is missing, then `$PY build/add.py <slug> ...` checks the notes, builds, me
 
 Append new entries at the top. Format: `YYYY-MM-DD: lesson (context / fix)`.
 
+- 2026-12-29: The music stopped when the browser was minimized on a phone (user). Read in the engines' source, not in forums: WebKit interrupts an AudioContext in the background unless
+  the page's audio session type is 'playback' (`AudioContext::shouldOverrideBackgroundPlaybackRestriction`), and Chrome counts only media elements over 5 s as a player. A MediaStream in an
+  `<audio>` element, the usual advice, is "one-shot" to Chrome: no notification. Firefox wants more than -72 dB, so a silent file does not do there.
+- 2026-12-29: Not tried on a real phone from here. What was: Chromium with a D-Bus of its own (`xvfb-run dbus-run-session`, `gdbus call` on `org.mpris.MediaPlayer2...`) shows the page as the
+  system sees it. The old player was not there at all; the new one has its name and flag, and the system's Pause, Play and +10 s work. (Seek takes an `int64`, else Chrome drops it and says nothing.)
+- 2026-12-29: The game and the page about the two singers still stop in the background: they have players of their own.
 - 2026-12-29: In the library's "Other songs" a song with no other name shows its title alone, not "Patriotic song" (user); one with a name in its own script keeps it, and the
   international ones name whose they are (ASEAN, European Union ...). The kind of song still counts in the search. A change to `row(grouped=True)` touches `/library/` only:
   write `sitefiles.library()` alone and no other page changes.
