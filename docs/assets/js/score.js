@@ -7,6 +7,8 @@
    Vocal: a voice sings the melody and its words with the orchestra, and the score gets a Voice staff with the words (the
    melody page has them already). Two singers to choose from: the default, CHIMERA (vocal.js), and CHiAKi (chiaki.js), a
    much larger one: until it is ready, the orchestra plays with no vocal.
+   Out of sight (another tab, the app in the background, the phone locked) the music plays on, with the system's own
+   player on the lock screen: "in the background" below.
    PDF: the score again at A4, made into a file by pdf.js in a worker and saved as a download (the Saved dialog,
    site.js). Nothing is stored as PDF. */
 (function () {
@@ -359,7 +361,7 @@
      moment. How far that time stands from the audio clock is the smallest difference seen lately (every message has it, 30
      a second, and the quickest one arrives at once), so a report read late still says where the music was when it was
      made. The two agree within a few ms; when they do not, the synth is right. */
-  var apart = [Infinity, Infinity], apartAt = 0;
+  var apart = [Infinity, Infinity], apartAt = 0, fed = 0;
   function listen(list) {
     var t = ctx.currentTime;
     if (t - apartAt > 5) { apart = [apart[1], Infinity]; apartAt = t; }
@@ -371,6 +373,8 @@
       var off = m.data.data - (vpos.sec + (made - vpos.at) * vpos.rate);
       if (Math.abs(off) > 0.08) anchor(now() + off);
     });
+    // a page out of sight draws nothing (loop) and its timers are slowed down, these messages are not: they keep the voice fed
+    if (document.hidden && voice && vocalOn && vpos && playing() && Math.abs(t - fed) > 0.25) { fed = t; voice.tick(); }
   }
   function fetchBuf(url) {
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ': ' + r.status); return r.arrayBuffer(); });
@@ -389,7 +393,13 @@
   function audio() {      // once: a second try after a failed load goes on with it
     var AC = window.AudioContext || window.webkitAudioContext;
     if (ctx || !AC || !window.AudioWorkletNode) return ctx;
+    // iPhone: a page that says it is a player goes on playing in the background (and with the ring switch off)
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     ctx = new AC();
+    ctx.addEventListener('statechange', function () {     // "in the background" below
+      if (ctx.state === 'running') { if (cut) start(); }
+      else if (playing()) setTimeout(silenced, 1000);
+    });
     // the orchestra app's level: the piece's gain to -16 LUFS (build.py, measured by build/synth.mjs), then a limiter
     bus = ctx.createGain(); master = ctx.createDynamicsCompressor();
     bus.gain.value = Math.pow(10, (data.gain || 0) / 20);
@@ -477,6 +487,93 @@
       return ensureVoice().then(function () { say(''); }, function () {});
     }).then(settled);
   }
+  /* ------------------------------ in the background
+     A phone stops the sound of a page it cannot see, unless the page is a player to it, and only a media element makes it
+     one (Web Audio, all our sound, does not count: Android's Chrome then has no notification and is put to sleep). So
+     while the orchestra plays, an <audio> element plays along: a hum of 20 Hz at -66 dB, 20 seconds in a loop, which
+     nobody hears. Total silence would not do for Firefox, nor less than 5 seconds for Chrome and Safari. With it come the
+     lock screen's name, flag, buttons and seek bar (navigator.mediaSession), and the system's say: it pauses that element
+     for a call, another player or an unplugged headphone, and the orchestra follows. */
+  var hum = null, held = false, cut = false, restTimer = 0, sys = navigator.mediaSession || null, shown = false;
+  function humFile() {
+    var rate = 8000, n = rate * 20, v = new DataView(new ArrayBuffer(44 + n * 2));
+    function text(at, s) { for (var i = 0; i < s.length; i++) v.setUint8(at + i, s.charCodeAt(i)); }
+    text(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); text(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true); text(36, 'data'); v.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(16 * Math.sin(2 * Math.PI * 20 * i / rate)), true);
+    return URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' }));
+  }
+  function hold(yes) {       // first called inside the click: a browser lets the element play from then on
+    held = yes;
+    if (!yes) { if (hum && !hum.paused) hum.pause(); return; }
+    if (!hum) {
+      hum = document.createElement('audio');
+      hum.loop = true; hum.disableRemotePlayback = true; hum.src = humFile();
+      // not our doing: the system stopped it, or lets it go on
+      hum.addEventListener('pause', function () { if (held && hum.paused && playing()) pause(); });
+      hum.addEventListener('play', function () { if (!held && !hum.paused && synthRef && !playing()) start(); });
+      body.appendChild(hum);
+    }
+    if (hum.paused) { var p = hum.play(); if (p) p.catch(function () {}); }
+  }
+  /* The sound was cut off under us. 'suspended': the pause button of the lock screen reached the audio itself. Else the
+     system took it (a call, or an iPhone that does not know audioSession, in the background): go on when it is given back */
+  function silenced() {
+    if (!playing() || ctx.state === 'running') return;
+    var taken = ctx.state !== 'suspended';
+    pause(); cut = taken;
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || !ctx) return;
+    if (cut) { ctx.resume().catch(function () {}); return; }
+    if (!playing()) return;
+    // back on an iPhone the audio may say that it runs and stand still: off and on again starts it
+    var at = ctx.currentTime;
+    setTimeout(function () {
+      if (playing() && ctx.currentTime === at) ctx.suspend().then(function () { return ctx.resume(); }).catch(function () {});
+    }, 700);
+  });
+  /* what the system shows: "La Marseillaise", "National Anthem of France" and the flag */
+  function present() {
+    if (!sys || shown) return;
+    shown = true;
+    function on(name, f) { try { sys.setActionHandler(name, f); } catch (e) {} }     // each browser knows its own few
+    on('play', function () { if (!playing() && !(waiting && wantPlay)) toggle(); });
+    on('pause', function () { if (playing() || (waiting && wantPlay)) toggle(); });
+    on('seekto', function (d) { jump(d.seekTime); });
+    on('seekbackward', function (d) { jump(now() - (d.seekOffset || 10)); });
+    on('seekforward', function (d) { jump(now() + (d.seekOffset || 10)); });
+    if (!window.MediaMetadata) return;
+    var h1 = document.querySelector('h1'), flag = document.querySelector('main .flag, .flag');
+    function card(src, size) {
+      sys.metadata = new window.MediaMetadata({ title: (h1 ? h1.textContent : document.title).split(': ')[0], album: 'Anthem Madness',
+        artist: document.title.split(/ \| |: /).pop().replace(/ \([^)]*\)$/, ''), artwork: [{ src: src, sizes: size + 'x' + size, type: 'image/png' }] });
+    }
+    card('/assets/img/anthem-madness-square.png', 1024);
+    if (flag) fetchText(flag.getAttribute('src')).then(function (svg) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas'), g = c.getContext('2d');
+        c.width = c.height = 512;
+        g.fillStyle = '#0F1728'; g.fillRect(0, 0, 512, 512);
+        g.drawImage(img, 48, 100, 416, 312);
+        card(c.toDataURL('image/png'), 512);
+      };
+      img.src = 'data:image/svg+xml,' + encodeURIComponent(svg.replace(/<svg /, '<svg width="640" height="480" '));     // Firefox draws none without a size
+    }).catch(function () {});
+  }
+  function tell(state) {
+    if (!sys) return;
+    if (state) sys.playbackState = state;
+    try { sys.setPositionState({ duration: total, playbackRate: rate, position: Math.max(0, Math.min(now(), total)) }); } catch (e) {}
+  }
+  function rest() {          // paused: once the last notes have rung out the audio sleeps, and the lock screen's Play comes to us
+    hold(false);
+    tell('paused');
+    clearTimeout(restTimer);
+    restTimer = setTimeout(function () { if (ctx && !playing() && !waiting && ctx.state === 'running') ctx.suspend().catch(function () {}); }, 3000);
+  }
   function ended() {
     if (voice) voice.stop();
     vpos = null;
@@ -485,7 +582,7 @@
       setTimeout(function () { if (seq) start(); }, 50);
       return;
     }
-    setBtn(false); clearAll(); lastBeat = 0; pendingSec = 0; cursor.style.display = 'none'; ui(0); }
+    setBtn(false); clearAll(); lastBeat = 0; pendingSec = 0; cursor.style.display = 'none'; ui(0); rest(); }
   function setBtn(p) {
     if (!btn) return;
     btn.classList.toggle('is-playing', p);
@@ -517,16 +614,26 @@
     showCursor = true;
     seekTo(secToBeat(sec), !playing());
     ui(sec);
+    if (shown) tell();
   }
   function start() {
-    if (ctx && ctx.state !== 'running') ctx.resume();
+    clearTimeout(restTimer); cut = false;
+    ctx.resume().catch(function () {});      // always: it may be on its way to sleep (rest)
+    hold(true);
     seq.play();
     // told to jump while it is paused, spessasynth lands on the next MIDI event and plays ahead of us: say it again
     if (moved) { seq.currentTime = pendingSec; moved = false; }
     anchor(pendingSec);
     setBtn(true);
+    tell('playing');
     loop();
     if (vocalOn && !voice) sing();
+  }
+  function pause() {
+    var at = now();
+    seq.pause(); setBtn(false); pendingSec = at; vpos = null; cut = false;
+    if (voice) voice.stop();
+    rest();
   }
   /* the voice: loaded with the orchestra when Vocal is on, or when the reader turns it on. CHiAKi is ready at once when this
      song was sung here before; else the orchestra plays without a voice until it is (chiaki.js). CHIMERA never sings for it */
@@ -578,21 +685,17 @@
     ensureVoice().then(function (v) { if (vocalOn && playing() && vpos) v.play(now(), rate); }, function () {});
   }
   function toggle() {
-    if (waiting) { wantPlay = !wantPlay; setBtn(wantPlay); return; }
-    if (playing()) {
-      var at = now();
-      seq.pause(); setBtn(false); pendingSec = at; vpos = null;
-      if (voice) voice.stop();
-      return;
-    }
+    if (waiting) { wantPlay = !wantPlay; setBtn(wantPlay); hold(wantPlay); return; }
+    if (playing()) { pause(); return; }
+    cut = false; hold(true); present();
     try { if (window.gtag && !toggle.sent) { toggle.sent = 1; window.gtag('event', 'play_score', { page_path: location.pathname }); } } catch (e) {}
     if (synthRef && (voice || !vocalOn)) { start(); return; }
     wantPlay = waiting = true;
     setBtn(true);
     bar.classList.add('pl-wait');
     function done() { waiting = false; bar.classList.remove('pl-wait'); }
-    allReady().then(function () { done(); if (wantPlay) start(); }, done);
-    if (ctx && ctx.state !== 'running') ctx.resume();   // inside the click: browsers start audio only on a gesture
+    allReady().then(function () { done(); if (wantPlay) start(); else rest(); }, function () { done(); rest(); });
+    if (ctx) { clearTimeout(restTimer); ctx.resume().catch(function () {}); }   // inside the click: browsers start audio only on a gesture
   }
 
   if (bar && data && data.midi) {
@@ -608,6 +711,7 @@
       var at = now();
       if (seq) seq.playbackRate = rate;
       if (playing()) anchor(at);
+      if (shown) tell();
     });
     var mx = bar.querySelector('.pl-mix');
     if (mx) mx.addEventListener('change', function () { mix = mx.value; applyMix(); });
