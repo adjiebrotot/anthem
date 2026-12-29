@@ -241,6 +241,7 @@ def load(orch: Path, slug: str, anthems: dict, descs: dict) -> Arrangement:
         pos = {orig: k for k, orig in enumerate(order)}  # guide index -> quantised index
         lines = json.loads(lm.read_text())['lines']
         arr.lyrics, arr.sung = place_lyrics(lines, pos)
+        adjust_song_lyrics(arr)
         # the words in other languages (build/lyrics/<slug>.<code>.txt), on the same notes
         for f in sorted((Path(__file__).parent / 'lyrics').glob(f'{slug}.*.txt')):
             tr = read_translation(f, lines)
@@ -382,6 +383,68 @@ def place_lyrics(lines: list, pos: dict) -> tuple[dict, list]:
                 sung.append(dict(text=s['text'], word_end=bool(s['word_end']), line=line['n'],
                                  line_end=si == len(sylls) - 1, notes=notes))
     return lyrics, sung
+
+
+def adjust_song_lyrics(arr: Arrangement) -> None:
+    """Keep local corrections together for the lead sheet and the optional singing voice."""
+    # Corrections to the supplied syllables. Keep the same attacks, including held vowels.
+    edits = {
+        'home': (('where', 'e', 'ver'), ('wher', 'ev', 'er')),
+        'the-road-ahead': (('e', 'vry'), ('e', 'very')),
+        'asean-anthem': (('Look', "'in"), ('Look', 'ing')),
+        'wo-he-wo-de-zuguo': (('wéi', 'xiào,'), ('wēi', 'xiào,')),
+        'i-am-australian': (('red', 'soil'), ('red', 'soil')),
+    }
+    if arr.slug in edits:
+        old, new = edits[arr.slug]
+        for i in range(len(arr.sung) - len(old) + 1):
+            group = arr.sung[i:i + len(old)]
+            if tuple(s['text'] for s in group) != old:
+                continue
+            for s, text in zip(group, new):
+                lyric = arr.lyrics[s['notes'][0]]
+                s['text'] = lyric.get('under', lyric)['text'] = text
+                if arr.slug == 'i-am-australian':  # two separate words
+                    lyric['syllabic'] = 'single'
+                    s['word_end'] = True
+
+    # Source beat, repeat beat and length in quarters. The optional voice follows
+    # the repeated tune even when a solo instrument plays it in the orchestration.
+    repeats = {'maju-tak-gentar': (24, 128, 32), 'bagimu-negeri': (12, 48, 16),
+               'wo-de-zuguo': (84, 224, 12)}
+    if arr.slug not in repeats:
+        return
+    start, repeat, length = repeats[arr.slug]
+
+    def passage(beat):
+        return [(i, t - beat * DIV, pitch) for i, (t, _, pitch) in enumerate(arr.guide)
+                if beat * DIV <= t < (beat + length) * DIV]
+
+    src, dst = passage(start), passage(repeat)
+    # My Motherland's export stops on the first syllable of bar 59.
+    # Reprise the first refrain's closing line until a complete map is supplied.
+    final = arr.slug == 'wo-de-zuguo'
+    if not src or len(src) != len(dst) or any(a != b or (not final and p != q)
+            for (_, a, p), (_, b, q) in zip(src, dst)):
+        return
+    mapping = {a[0]: b[0] for a, b in zip(src, dst)}
+    targets = set(mapping.values())
+    present = [s for s in arr.sung if targets.intersection(s['notes'])]
+    if final:
+        if len(present) != 1 or present[0]['text'] != 'tǔ' or present[0]['notes'] != [dst[0][0]]:
+            return
+    elif present:
+        return
+    source = [s for s in arr.sung if s['notes'][0] in mapping]
+    if [i for s in source for i in s['notes']] != list(mapping):
+        return
+    for s in present:
+        arr.sung.remove(s)
+    for s in source:
+        indices = [mapping[i] for i in s['notes']]
+        arr.lyrics[indices[0]] = arr.lyrics[s['notes'][0]].copy()
+        arr.sung.append(dict(s, notes=indices))
+    arr.sung.sort(key=lambda s: s['notes'][0])
 
 
 def read_translation(path: Path, lines: list) -> dict:
